@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Beat Bingo — TV Games</title>
   <script src="../shared/qr.js"></script>
+  <script src="./songs.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);})()"></script>
   <style>
     :root {
@@ -91,9 +92,7 @@
       border: none;
       box-shadow: 0 10px 28px rgba(168, 85, 247, 0.38);
     }
-    .btn-purple:hover:not(:disabled) {
-      background: linear-gradient(135deg, #c084fc, #818cf8);
-    }
+    .btn-purple:hover:not(:disabled) { background: linear-gradient(135deg, #c084fc, #818cf8); }
 
     .btn-green {
       background: linear-gradient(135deg, #22c55e, #16a34a);
@@ -102,11 +101,8 @@
       box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
     }
 
-    .btn-lg {
-      padding: 15px 26px;
-      font-size: 18px;
-      border-radius: 16px;
-    }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-lg { padding: 15px 26px; font-size: 18px; border-radius: 16px; }
 
     .pill {
       display: inline-flex;
@@ -142,21 +138,22 @@
       padding: 18px 28px 24px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .tv-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .tv-brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .tv-title {
@@ -194,19 +191,13 @@
       border: 1px solid rgba(250, 204, 21, 0.35);
       color: #fef08a;
       font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
     }
 
-    /* Lobby grid */
     .tv-lobby {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(320px, 430px) 1fr;
-      gap: 24px;
+      grid-template-columns: minmax(310px, 410px) 1fr;
+      gap: 22px;
       align-items: stretch;
     }
 
@@ -214,7 +205,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 24px;
+      padding: 22px;
       backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
@@ -224,12 +215,12 @@
       align-items: center;
       text-align: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
 
     .qr-box {
       background: #ffffff;
-      padding: 16px;
+      padding: 14px;
       border-radius: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(168, 85, 247, 0.25);
       display: inline-flex;
@@ -237,11 +228,11 @@
       justify-content: center;
     }
 
-    .qr-box svg { display: block; max-width: 240px; max-height: 240px; }
+    .qr-box svg { display: block; max-width: 220px; max-height: 220px; }
 
     .big-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(36px, 4vw, 52px);
+      font-size: clamp(34px, 3.8vw, 50px);
       font-weight: 900;
       letter-spacing: 0.22em;
       color: #fde047;
@@ -260,36 +251,81 @@
       width: 100%;
     }
 
-    .lobby-right {
-      justify-content: space-between;
-      gap: 20px;
-    }
+    .lobby-right { justify-content: space-between; gap: 18px; }
 
     .section-h {
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.12em;
       color: var(--muted);
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
+    /* Music source cards in lobby */
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .source-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+    }
+    .source-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-1px); }
+    .source-card.active {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.18);
+    }
+    .source-card-title { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .source-card-desc { font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
+
+    .genre-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .genre-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .genre-pill.active {
+      background: #a855f7;
+      border-color: #c084fc;
+      color: #fff;
+    }
+
     .lobby-players {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 12px;
-      min-height: 92px;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      min-height: 76px;
     }
 
     .lobby-player-chip {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 16px;
+      padding: 10px 13px;
+      border-radius: 14px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
       animation: popIn 0.25s cubic-bezier(.2,.9,.3,1.2);
@@ -300,46 +336,34 @@
       to { opacity: 1; transform: scale(1); }
     }
 
-    .player-avatar {
-      font-size: 28px;
-      line-height: 1;
-    }
-
-    .player-name {
-      font-weight: 700;
-      font-size: 16px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
+    .player-avatar { font-size: 26px; line-height: 1; }
+    .player-name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 
     .cat-legend {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
     }
 
     .cat-chip {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
+      padding: 8px 11px;
+      border-radius: 12px;
       background: rgba(255, 255, 255, 0.05);
       border-left: 5px solid var(--cat-color);
     }
-
-    .cat-chip-icon { font-size: 22px; }
-    .cat-chip-title { font-weight: 800; font-size: 14px; }
-    .cat-chip-sub { font-size: 12px; color: var(--muted); }
+    .cat-chip-icon { font-size: 20px; }
+    .cat-chip-title { font-weight: 800; font-size: 13px; }
+    .cat-chip-sub { font-size: 11px; color: var(--muted); }
 
     /* Main TV Gameplay Grid */
     .tv-game {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr minmax(330px, 430px);
-      gap: 22px;
+      grid-template-columns: 1fr minmax(320px, 420px);
+      gap: 20px;
       align-items: stretch;
     }
 
@@ -347,15 +371,15 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 18px;
+      gap: 16px;
       position: relative;
       overflow: hidden;
     }
 
     .wheel-wrap {
       position: relative;
-      width: min(470px, 56vh, 88vw);
-      height: min(470px, 56vh, 88vw);
+      width: min(460px, 55vh, 88vw);
+      height: min(460px, 55vh, 88vw);
       display: grid;
       place-items: center;
     }
@@ -384,8 +408,8 @@
 
     .wheel-center-btn {
       position: absolute;
-      width: 96px;
-      height: 96px;
+      width: 94px;
+      height: 94px;
       border-radius: 50%;
       border: 4px solid #fde047;
       background: radial-gradient(circle at 30% 30%, #3b0764, #0f172a);
@@ -410,8 +434,8 @@
     .active-cat-card {
       width: 100%;
       max-width: 780px;
-      border-radius: 24px;
-      padding: 26px 28px;
+      border-radius: 22px;
+      padding: 22px 26px;
       background: linear-gradient(135deg, var(--active-bg-1), var(--active-bg-2));
       border: 2px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
@@ -419,30 +443,120 @@
     }
 
     .active-cat-eyebrow {
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.16em;
       font-weight: 800;
       opacity: 0.92;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .active-cat-title {
-      font-size: clamp(28px, 3.6vw, 48px);
+      font-size: clamp(26px, 3.4vw, 44px);
       font-weight: 900;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .active-cat-prompt {
-      font-size: clamp(16px, 1.6vw, 22px);
+      font-size: clamp(15px, 1.5vw, 20px);
       opacity: 0.95;
-      line-height: 1.4;
+      line-height: 1.35;
+    }
+
+    /* Countdown number */
+    .countdown-big {
+      font-size: clamp(90px, 14vw, 170px);
+      font-weight: 900;
+      line-height: 1;
+      color: #fde047;
+      text-shadow: 0 0 50px rgba(250, 204, 21, 0.6);
+      animation: countPop 0.85s ease-out;
+    }
+    @keyframes countPop {
+      0% { transform: scale(1.45); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Audio Equalizer Bar for TV MusicBox */
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.16);
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+    }
+    .eq-bars span {
+      width: 4px;
+      background: #fde047;
+      border-radius: 2px;
+      height: 6px;
+      transition: height 0.15s ease;
+    }
+    .eq-bars.playing span {
+      animation: eqBounce 0.65s infinite ease-in-out alternate;
+    }
+    .eq-bars.playing span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bars.playing span:nth-child(4) { animation-delay: 0.1s; }
+    .eq-bars.playing span:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes eqBounce {
+      0% { height: 5px; }
+      100% { height: 22px; }
+    }
+
+    /* Revealed Official Track Card */
+    .track-reveal-card {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(59,130,246,0.2));
+      border: 1.5px solid rgba(192, 132, 252, 0.5);
+      text-align: left;
+      flex-wrap: wrap;
+    }
+    .track-reveal-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .track-art {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.1);
+      flex-shrink: 0;
+    }
+    .track-year-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fde047;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(250,204,21,0.4);
     }
 
     .timer-display {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(40px, 5vw, 64px);
+      font-size: clamp(36px, 4.5vw, 58px);
       font-weight: 900;
       color: #fde047;
       text-shadow: 0 0 24px rgba(250, 204, 21, 0.4);
@@ -461,7 +575,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border);
@@ -479,13 +593,13 @@
     .auto-grade-bar {
       width: 100%;
       max-width: 820px;
-      padding: 16px 20px;
-      border-radius: 18px;
+      padding: 14px 18px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
     }
 
@@ -497,13 +611,13 @@
     }
 
     .auto-grade-btn {
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
       border: 1.5px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.08);
       color: #fff;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
     }
     .auto-grade-btn.selected {
@@ -517,9 +631,9 @@
       width: 100%;
       max-width: 860px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      max-height: 44vh;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 10px;
+      max-height: 40vh;
       overflow-y: auto;
       padding: 4px;
     }
@@ -528,24 +642,18 @@
       background: rgba(255, 255, 255, 0.07);
       border: 2px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 13px;
       text-align: left;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
     .review-card:hover { transform: translateY(-2px); }
-    .review-card.correct {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: #22c55e;
-    }
-    .review-card.wrong {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.45);
-    }
+    .review-card.correct { background: rgba(34, 197, 94, 0.18); border-color: #22c55e; }
+    .review-card.wrong { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); }
     .review-card.round-winner {
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(34, 197, 94, 0.22));
       border-color: #fde047;
@@ -579,27 +687,11 @@
       align-self: flex-start;
     }
 
-    .review-answer-text {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      word-break: break-word;
-    }
-
-    .review-meta {
-      font-size: 13px;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .review-answer-text { font-size: 19px; font-weight: 800; color: #fff; word-break: break-word; }
+    .review-meta { font-size: 13px; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
     /* Sidebar Mini Bingo Cards on TV */
-    .players-sidebar {
-      gap: 12px;
-      overflow-y: auto;
-      max-height: calc(100vh - 115px);
-    }
+    .players-sidebar { gap: 10px; overflow-y: auto; max-height: calc(100vh - 115px); }
 
     .mini-player-card {
       background: rgba(255, 255, 255, 0.055);
@@ -611,37 +703,12 @@
       justify-content: space-between;
       gap: 12px;
     }
+    .mini-player-card.almost { border-color: #f97316; box-shadow: 0 0 22px rgba(249, 115, 22, 0.25); }
+    .mini-player-card.winner { border-color: #fde047; background: rgba(250, 204, 21, 0.15); box-shadow: 0 0 28px rgba(250, 204, 21, 0.35); }
 
-    .mini-player-card.almost {
-      border-color: #f97316;
-      box-shadow: 0 0 22px rgba(249, 115, 22, 0.25);
-    }
-
-    .mini-player-card.winner {
-      border-color: #fde047;
-      background: rgba(250, 204, 21, 0.15);
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.35);
-    }
-
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 14px);
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .mini-cell {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
-      opacity: 0.28;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-    .mini-cell.marked {
-      opacity: 1;
-      box-shadow: 0 0 6px currentColor;
-      border-color: #fff;
-    }
+    .mini-grid { display: grid; grid-template-columns: repeat(5, 14px); gap: 3px; flex-shrink: 0; }
+    .mini-cell { width: 14px; height: 14px; border-radius: 3px; opacity: 0.28; border: 1px solid rgba(255,255,255,0.2); }
+    .mini-cell.marked { opacity: 1; box-shadow: 0 0 6px currentColor; border-color: #fff; }
 
     .almost-badge {
       display: inline-block;
@@ -669,14 +736,16 @@
 
     .modal {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: #13152e;
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 22px;
       padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       box-shadow: 0 28px 80px rgba(0,0,0,0.65);
     }
 
@@ -684,33 +753,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 12px 14px;
+      gap: 14px;
+      padding: 11px 14px;
       border-radius: 14px;
       background: rgba(255,255,255,0.05);
     }
-    .setting-row label { font-weight: 700; font-size: 15px; display: block; }
+    .setting-row label { font-weight: 700; font-size: 14px; display: block; }
     .setting-row small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
-    .setting-row select, .setting-row input[type="checkbox"] {
-      accent-color: #a855f7;
-      cursor: pointer;
-    }
+    .setting-row select, .setting-row input[type="checkbox"] { accent-color: #a855f7; cursor: pointer; }
     .setting-row select {
       background: #0b0d1f;
       color: #fff;
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 10px;
       font-weight: 700;
+      font-size: 13px;
     }
 
-    /* Confetti canvas */
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 40;
-    }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
 
     /* =====================================================
        MOBILE PLAYER LAYOUT
@@ -721,10 +782,10 @@
       min-height: 100dvh;
       max-width: 520px;
       margin: 0 auto;
-      padding: 14px 14px 28px;
+      padding: 12px 12px 104px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .mobile-card {
@@ -735,31 +796,21 @@
       backdrop-filter: blur(12px);
     }
 
-    .avatar-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin: 10px 0 16px;
-    }
-
+    .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 8px 0 12px; }
     .avatar-opt {
-      font-size: 26px;
-      padding: 8px 0;
+      font-size: 25px;
+      padding: 7px 0;
       border-radius: 12px;
       border: 2px solid transparent;
       background: rgba(255,255,255,0.06);
       cursor: pointer;
       text-align: center;
     }
-    .avatar-opt.selected {
-      border-color: #fde047;
-      background: rgba(250, 204, 21, 0.2);
-      transform: scale(1.06);
-    }
+    .avatar-opt.selected { border-color: #fde047; background: rgba(250, 204, 21, 0.2); transform: scale(1.06); }
 
     .input-field {
       width: 100%;
-      padding: 14px 16px;
+      padding: 13px 15px;
       border-radius: 14px;
       border: 1.5px solid rgba(255,255,255,0.2);
       background: rgba(0, 0, 0, 0.35);
@@ -768,41 +819,47 @@
       font-weight: 600;
       outline: none;
     }
-    .input-field:focus {
-      border-color: #c084fc;
-      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.25);
-    }
+    .input-field:focus { border-color: #c084fc; box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.25); }
 
     .mobile-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 9px 12px;
       border-radius: 16px;
       background: rgba(255,255,255,0.06);
       border: 1px solid var(--border);
     }
 
+    .dj-toggle-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dj-toggle-btn.active {
+      background: linear-gradient(135deg, #a855f7, #6366f1);
+      border-color: #c084fc;
+      color: #fff;
+    }
+
     .action-banner {
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
       border: 1.5px solid var(--border);
       background: rgba(255,255,255,0.06);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-
-    .choice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
-    .choice-grid.decades {
-      grid-template-columns: repeat(4, 1fr);
-    }
+    .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .choice-grid.decades { grid-template-columns: repeat(4, 1fr); }
 
     .choice-btn {
       padding: 14px 10px;
@@ -814,18 +871,9 @@
       font-size: 16px;
       cursor: pointer;
     }
-    .choice-btn.selected {
-      background: #fde047;
-      color: #0b0717;
-      border-color: #fde047;
-    }
+    .choice-btn.selected { background: #fde047; color: #0b0717; border-color: #fde047; }
 
-    .year-stepper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
+    .year-stepper { display: flex; align-items: center; justify-content: center; gap: 8px; }
     .year-stepper button {
       padding: 10px 12px;
       border-radius: 10px;
@@ -837,9 +885,9 @@
     }
     .year-big {
       font-family: ui-monospace, monospace;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
-      width: 110px;
+      width: 108px;
       text-align: center;
       background: rgba(0,0,0,0.35);
       color: #fde047;
@@ -855,7 +903,6 @@
       border-radius: 22px;
       padding: 12px;
     }
-
     .bingo-header-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -867,12 +914,7 @@
       letter-spacing: 0.12em;
       color: #fde047;
     }
-
-    .bingo-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
+    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 
     .bingo-cell {
       aspect-ratio: 1 / 1;
@@ -883,45 +925,32 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 22px;
+      font-size: 21px;
       position: relative;
       transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
       user-select: none;
       cursor: default;
     }
-
-    .bingo-cell .cell-sub {
-      font-size: 9px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      opacity: 0.85;
-    }
-
-    .bingo-cell.unmarked {
-      opacity: 0.72;
-    }
-
+    .bingo-cell .cell-sub { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.88; }
+    .bingo-cell.unmarked { opacity: 0.72; }
     .bingo-cell.marked {
       opacity: 1;
       border-color: #ffffff;
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45), 0 6px 18px rgba(0,0,0,0.4);
     }
-
     .bingo-cell.marked::after {
       content: '✓';
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 900;
       color: #ffffff;
       background: rgba(0, 0, 0, 0.28);
       border-radius: 12px;
       text-shadow: 0 2px 10px rgba(0,0,0,0.7);
     }
-
     .bingo-cell.pickable {
       opacity: 1 !important;
       cursor: pointer;
@@ -929,15 +958,8 @@
       animation: pulsePick 1.05s infinite ease-in-out;
       z-index: 2;
     }
-
-    .bingo-cell.dimmed {
-      opacity: 0.26 !important;
-    }
-
-    .bingo-cell.win-line {
-      border: 3px solid #fde047 !important;
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85) !important;
-    }
+    .bingo-cell.dimmed { opacity: 0.26 !important; }
+    .bingo-cell.win-line { border: 3px solid #fde047 !important; box-shadow: 0 0 22px rgba(250, 204, 21, 0.85) !important; }
 
     @keyframes pulsePick {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
@@ -953,19 +975,69 @@
       font-size: 11px;
       color: #cbd5e1;
     }
-    .legend-mini span {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
+    .legend-mini span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); }
+
+    /* Sticky DJ Remote Bar at bottom of phone */
+    .dj-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 30;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 16, 38, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1.5px solid rgba(192, 132, 252, 0.45);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+    .dj-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #e9d5ff;
+    }
+    .dj-dock-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dj-dock-btns .btn { flex: 1; min-width: 110px; padding: 11px 12px; font-size: 14px; }
+
+    .dj-grade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .dj-grade-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid var(--border);
+      color: #fff;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .dj-grade-item.good { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); }
+    .dj-grade-item.win { border-color: #fde047; background: rgba(250, 204, 21, 0.18); }
 
     @media (max-width: 980px) {
-      .tv-lobby, .tv-game {
-        grid-template-columns: 1fr;
-      }
+      .tv-lobby, .tv-game { grid-template-columns: 1fr; }
       .players-sidebar { max-height: none; }
     }
   </style>
@@ -973,6 +1045,7 @@
 <body>
   <div class="bg-aurora"></div>
   <canvas id="confettiCanvas"></canvas>
+  <audio id="tvAudioEl" preload="auto" playsinline></audio>
 
   <!-- ==================== TV HOST ROOT ==================== -->
   <div id="tvRoot" class="hidden">
@@ -981,19 +1054,20 @@
         <a href="../index.html" class="btn">← Hub</a>
         <div class="tv-title">🪩 BEAT BINGO</div>
         <div class="room-badge" id="tvRoomBadge">----</div>
+        <span class="pill" id="tvSourcePill" style="border-color:rgba(192,132,252,0.5);color:#e9d5ff;">🎵 TV Muziekbox</span>
         <span class="pill" id="tvModePill" style="border-color:rgba(250,204,21,0.45);color:#fef08a;">⚡ Snelste wint</span>
         <span class="pill" id="tvConnPill"><span class="dot warn" id="tvConnDot"></span><span id="tvConnText">Verbinden…</span></span>
       </div>
       <div class="tv-controls">
         <button class="btn" id="tvOpenTestTabBtn" title="Test direct een speler in een nieuw tabblad">📱 Test speler</button>
         <button class="btn" id="tvSettingsBtn">⚙️ Instellingen</button>
-        <button class="btn" id="tvSoundBtn">🔊 Geluid aan</button>
+        <button class="btn" id="tvSoundBtn">🔊 SFX aan</button>
         <button class="btn" id="tvFsBtn">⛶ Fullscreen</button>
       </div>
     </header>
 
     <div id="tvFileBanner" class="tv-banner hidden">
-      <span>💡 <strong>Lokale modus (file://):</strong> Telefoons kunnen alleen via een echte web-URL (zoals GitHub Pages) de QR-code scannen. Op deze laptop kun je wel meteen met meerdere spelers testen via <strong>📱 Test speler</strong>!</span>
+      <span>💡 <strong>Lokale modus (file://):</strong> Telefoons kunnen alleen via een echte web-URL (zoals GitHub Pages) de QR-code scannen. Op deze laptop kun je wel meteen testen via <strong>📱 Test speler</strong>!</span>
     </div>
 
     <!-- LOBBY -->
@@ -1004,14 +1078,14 @@
           <div class="qr-box" id="tvQrContainer"></div>
         </div>
         <div>
-          <div style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.14em;font-weight:700;">Kamercode</div>
+          <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.14em;font-weight:700;">Kamercode</div>
           <div class="big-code" id="tvBigCode">----</div>
         </div>
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="join-url-line" id="tvJoinUrlText"></div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn" id="tvCopyUrlBtn">📋 Kopieer link</button>
-            <button class="btn" id="tvSwitchToMobileBtn">📱 Zelf op dit scherm meedoen</button>
+            <button class="btn btn-sm" id="tvCopyUrlBtn">📋 Kopieer link</button>
+            <button class="btn btn-sm" id="tvSwitchToMobileBtn">📱 Zelf op dit scherm meedoen</button>
           </div>
         </div>
       </div>
@@ -1019,11 +1093,34 @@
       <div class="card-panel lobby-right">
         <div>
           <div class="section-h">
-            <span>Spelers in de kamer</span>
+            <span>1. Kies hoe jullie muziek afspelen</span>
+            <span id="tvCatalogInfo">1.100+ hits geladen</span>
+          </div>
+          <div class="source-grid">
+            <button type="button" class="source-card active" id="srcMuziekboxBtn">
+              <div class="source-card-title">🎵 TV Muziekbox <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.2);color:#86efac;">AANRADER</span></div>
+              <div class="source-card-desc">De TV speelt zelf 30s Apple-previews af via HDMI — niemand hoeft de app uit! Inclusief automatisch onthullen & nakijken.</div>
+            </button>
+            <button type="button" class="source-card" id="srcPhysicalBtn">
+              <div class="source-card-title">🃏 Eigen muziekkaarten</div>
+              <div class="source-card-desc">Gebruik je fysieke muziekkaarten. Zet <strong>🎧 DJ</strong> aan op je mobiel om de TV vanaf de bank te bedienen met eerlijke 3-2-1 start!</div>
+            </button>
+          </div>
+          <div class="genre-pills" id="tvGenrePills">
+            <button type="button" class="genre-pill active" data-genre="all">🎶 Alles (Rock + Pop + NL)</button>
+            <button type="button" class="genre-pill" data-genre="rock">🎸 Rock</button>
+            <button type="button" class="genre-pill" data-genre="pop">🎤 Pop & Classics</button>
+            <button type="button" class="genre-pill" data-genre="nl">🇳🇱 Nederlands</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-h">
+            <span>2. Spelers in de kamer</span>
             <span id="tvPlayerCount">0 spelers</span>
           </div>
           <div class="lobby-players" id="tvLobbyPlayers">
-            <div style="color:var(--muted);font-size:15px;grid-column:1/-1;padding:24px 0;">
+            <div style="color:var(--muted);font-size:14px;grid-column:1/-1;padding:16px 0;">
               Wachten op spelers… Scan de QR-code op je telefoon om een unieke 5×5 bingokaart te krijgen!
             </div>
           </div>
@@ -1037,9 +1134,9 @@
           <div class="cat-legend" id="tvCatLegend"></div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border);">
-          <div style="font-size:14px;color:var(--muted);">
-            <strong>⚡ Snelste wint:</strong> Juiste antwoord + snelste tijd wint het vakje op je 5×5 bingokaart!
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+          <div style="font-size:13px;color:var(--muted);">
+            <strong>⚡ Snelste wint:</strong> Juiste antwoord + snelste tijd wint het vakje (dichtstbij bij Jaartal)!
           </div>
           <button class="btn btn-primary btn-lg" id="tvStartGameBtn">🚀 Start Beat Bingo</button>
         </div>
@@ -1050,7 +1147,7 @@
     <section id="tvGameView" class="tv-game hidden">
       <div class="card-panel stage-panel" id="tvStagePanel">
         <!-- Sub-view: Wheel -->
-        <div id="stageWheel" style="display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;">
+        <div id="stageWheel" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;">
           <div style="font-size:14px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);font-weight:800;" id="tvRoundHeader">
             RONDE 1 · DRAAI HET RAD
           </div>
@@ -1068,28 +1165,45 @@
           </div>
         </div>
 
-        <!-- Sub-view: Ready (start song before stopwatch starts!) -->
-        <div id="stageReady" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;">
+        <!-- Sub-view: Ready -->
+        <div id="stageReady" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;">
           <div class="active-cat-card" id="tvReadyCatCard">
             <div class="active-cat-eyebrow" id="tvReadyCatEyebrow">RONDE 1 · GROEN</div>
             <div class="active-cat-title" id="tvReadyCatTitle">🎤 Artiest / Band</div>
             <div class="active-cat-prompt" id="tvReadyCatPrompt">Wie zingt of speelt dit nummer?</div>
           </div>
-          <div style="font-size:17px;color:#cbd5e1;max-width:640px;line-height:1.5;">
-            🪩 <strong>Scan je muziekkaartje of zet het nummer klaar.</strong> Zodra de muziek speelt, open je de antwoorden — dan start de stopwatch voor iedereen tegelijk!
-          </div>
+
+          <div id="tvReadyStatusText" style="font-size:16px;color:#cbd5e1;max-width:660px;line-height:1.5;"></div>
+
           <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
             <button class="btn btn-green btn-lg" id="tvOpenAnswersBtn">▶️ Start muziek & open antwoorden (Spatie)</button>
+            <button class="btn hidden" id="tvReadySkipSongBtn">⏭ Ander nummer</button>
             <button class="btn" id="tvReadyRespinBtn">🔄 Opnieuw draaien</button>
           </div>
         </div>
 
+        <!-- Sub-view: Countdown 3-2-1 -->
+        <div id="stageCountdown" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;">
+          <div id="tvCountCatLabel" style="font-size:22px;font-weight:900;"></div>
+          <div class="countdown-big" id="tvCountNum">3</div>
+          <div style="font-size:18px;color:#cbd5e1;font-weight:700;">Vingers boven het scherm… klaar voor de start!</div>
+        </div>
+
         <!-- Sub-view: Answering -->
-        <div id="stageAnswering" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;">
+        <div id="stageAnswering" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;">
           <div class="active-cat-card" id="tvActiveCatCard">
             <div class="active-cat-eyebrow" id="tvActiveCatEyebrow">RONDE 1 · GROEN</div>
             <div class="active-cat-title" id="tvActiveCatTitle">🎤 Artiest / Band</div>
-            <div class="active-cat-prompt" id="tvActiveCatPrompt">Zet het nummer op en luister goed!</div>
+            <div class="active-cat-prompt" id="tvActiveCatPrompt">Luister goed — wie is het snelst?!</div>
+          </div>
+
+          <!-- Spoiler-free MusicBox bar -->
+          <div id="tvMusicBar" class="music-bar hidden">
+            <div class="eq-bars" id="tvEqBars"><span></span><span></span><span></span><span></span><span></span></div>
+            <span id="tvMusicStatus" style="font-weight:800;font-size:14px;">🎵 Preview speelt af (30s)…</span>
+            <button class="btn btn-sm" id="tvAudioToggleBtn">⏸ Pauze</button>
+            <button class="btn btn-sm" id="tvAudioReplayBtn">🔁 Opnieuw</button>
+            <button class="btn btn-sm" id="tvAudioSkipBtn">⏭ Ander nummer</button>
           </div>
 
           <div id="tvTimerBox" style="display:flex;align-items:center;gap:14px;">
@@ -1107,9 +1221,26 @@
         </div>
 
         <!-- Sub-view: Reviewing -->
-        <div id="stageReviewing" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;">
-          <div id="tvReviewBanner" style="font-size:20px;font-weight:900;"></div>
-          <div id="tvRoundWinnerBanner" class="hidden" style="padding:10px 18px;border-radius:14px;background:rgba(250,204,21,0.16);border:1.5px solid #fde047;color:#fef08a;font-size:17px;font-weight:800;"></div>
+        <div id="stageReviewing" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;">
+          <div id="tvReviewBanner" style="font-size:19px;font-weight:900;"></div>
+
+          <!-- Official Track Reveal Card (MusicBox mode) -->
+          <div id="tvTrackRevealCard" class="track-reveal-card hidden">
+            <div class="track-reveal-left">
+              <img id="tvTrackArt" class="track-art" alt="Album cover" />
+              <div style="min-width:0;">
+                <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.12em;color:#e9d5ff;font-weight:800;">HET NUMMER WAS</div>
+                <div id="tvTrackTitle" style="font-size:22px;font-weight:900;color:#fff;"></div>
+                <div id="tvTrackArtist" style="font-size:16px;color:#cbd5e1;font-weight:700;"></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="btn btn-sm" id="tvRevealReplayBtn">🔁 Luister</button>
+              <div id="tvTrackYear" class="track-year-badge">1984</div>
+            </div>
+          </div>
+
+          <div id="tvRoundWinnerBanner" class="hidden" style="padding:9px 16px;border-radius:14px;background:rgba(250,204,21,0.16);border:1.5px solid #fde047;color:#fef08a;font-size:16px;font-weight:800;"></div>
           <div id="tvAutoGradeBox" class="auto-grade-bar hidden"></div>
           <div class="review-grid" id="tvReviewGrid"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
@@ -1160,8 +1291,41 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h2 style="font-size:22px;font-weight:900;">⚙️ Spelinstellingen</h2>
-        <button class="btn" id="closeSettingsBtn">✕</button>
+        <h2 style="font-size:21px;font-weight:900;">⚙️ Spelinstellingen</h2>
+        <button class="btn btn-sm" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <label for="setMusicSource">Muziekbron</label>
+          <small>TV speelt zelf Apple 30s-previews af, of gebruik fysieke muziekkaarten</small>
+        </div>
+        <select id="setMusicSource">
+          <option value="muziekbox" selected>🎵 TV Muziekbox (1100+ hits)</option>
+          <option value="physical">🃏 Eigen muziekkaarten</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <label for="setGenre">Muziekstijl (bij TV Muziekbox)</label>
+          <small>Filter op Rock, Pop, Nederlands of Alles door elkaar</small>
+        </div>
+        <select id="setGenre">
+          <option value="all" selected>🎶 Alles (Rock + Pop + NL)</option>
+          <option value="rock">🎸 Rock</option>
+          <option value="pop">🎤 Pop & Classics</option>
+          <option value="nl">🇳🇱 Nederlands</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <label for="setCountdown">3-2-1 Afteller vóór antwoorden openen</label>
+          <small>Geeft iedereen een eerlijke start (ideaal als DJ terug-swiped)</small>
+        </div>
+        <select id="setCountdown">
+          <option value="0">Uit (direct open)</option>
+          <option value="3" selected>3 seconden (3-2-1 GO!)</option>
+          <option value="5">5 seconden (extra wisseltijd)</option>
+        </select>
       </div>
       <div class="setting-row">
         <div>
@@ -1224,9 +1388,9 @@
   <!-- ==================== MOBILE PLAYER ROOT ==================== -->
   <div id="playerRoot" class="hidden">
     <!-- Join Screen -->
-    <div id="playerJoinView" class="mobile-card" style="display:flex;flex-direction:column;gap:14px;margin-top:16px;">
+    <div id="playerJoinView" class="mobile-card" style="display:flex;flex-direction:column;gap:13px;margin-top:12px;">
       <div style="text-align:center;">
-        <div style="font-size:44px;margin-bottom:4px;">💿</div>
+        <div style="font-size:44px;margin-bottom:4px;">🪩</div>
         <h1 style="font-size:26px;font-weight:900;">Beat Bingo</h1>
         <p style="color:var(--muted);font-size:14px;margin-top:4px;">Doe mee op je telefoon en speel solo voor 5 op een rij!</p>
       </div>
@@ -1246,11 +1410,19 @@
         <div class="avatar-grid" id="avatarGrid"></div>
       </div>
 
+      <label style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:rgba(168,85,247,0.14);border:1px solid rgba(192,132,252,0.35);cursor:pointer;">
+        <input type="checkbox" id="joinIsDjCheck" style="width:20px;height:20px;accent-color:#a855f7;" />
+        <div>
+          <div style="font-weight:800;font-size:14px;">🎧 Ik ben ook DJ (bedien TV vanaf mobiel)</div>
+          <div style="font-size:12px;color:#cbd5e1;">Draai het rad & start rondes vanaf de bank (ideaal bij kaartjes scannen!)</div>
+        </div>
+      </label>
+
       <button class="btn btn-primary btn-lg" id="joinSubmitBtn" style="width:100%;">🚀 Doe mee aan het spel</button>
       <div id="joinErrorMsg" style="color:#fca5a5;font-size:13px;text-align:center;" class="hidden"></div>
 
       <div style="display:flex;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;">
-        <button class="btn" id="openStandaloneCardBtn" style="flex:1;font-size:13px;">🃏 Losse Bingokaart (offline)</button>
+        <button class="btn" id="openStandaloneCardBtn" style="flex:1;font-size:13px;">🃏 Losse Bingokaart</button>
         <button class="btn" id="switchToTvBtn" style="font-size:13px;">📺 TV-scherm</button>
       </div>
     </div>
@@ -1259,14 +1431,16 @@
     <div id="playerPlayView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="mobile-topbar">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <span id="pTopAvatar" style="font-size:24px;">🎤</span>
+          <span id="pTopAvatar" style="font-size:23px;">🎤</span>
           <div style="min-width:0;">
             <div id="pTopName" style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Speler</div>
             <div style="font-size:11px;color:var(--muted);" id="pTopRoom">Kamer ----</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="pill" style="padding:4px 10px;font-size:12px;"><span class="dot ok" id="pConnDot"></span><span id="pScoreText">0/25</span></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="dj-toggle-btn" id="pDjToggleBtn" title="Zet DJ-knoppen aan/uit">🎧 DJ</button>
+          <button type="button" class="dj-toggle-btn" id="pReconnectBtn" title="Herverbind direct">🔄</button>
+          <span class="pill" style="padding:4px 9px;font-size:12px;"><span class="dot ok" id="pConnDot"></span><span id="pScoreText">0/25</span></span>
         </div>
       </div>
 
@@ -1293,6 +1467,9 @@
         <button class="btn" id="standaloneLeaveBtn">← Terug</button>
       </div>
     </div>
+
+    <!-- Sticky DJ Remote Control Dock (only shown when DJ mode toggled ON) -->
+    <div id="pDjDock" class="dj-dock hidden"></div>
   </div>
 
   <script>
@@ -1314,7 +1491,7 @@
         icon: '🎤',
         prompt: 'Wie zingt of speelt dit nummer?',
         inputType: 'text',
-        placeholder: 'Bijv. Queen, ABBA, Dua Lipa…'
+        placeholder: 'Bijv. Queen, ABBA, Doe Maar…'
       },
       blue: {
         id: 'blue',
@@ -1377,6 +1554,21 @@
     const DECADES = ['≤60s', '70s', '80s', '90s', '00s', '10s', '20s'];
     const AVATARS = ['🎤', '🎸', '🕺', '💃', '🎧', '🥁', '🎹', '🎷', '🎺', '🪩', '⭐', '🔥'];
 
+    function yearToDecade(year) {
+      const y = parseInt(year, 10);
+      if (y < 1970) return '≤60s';
+      if (y < 1980) return '70s';
+      if (y < 1990) return '80s';
+      if (y < 2000) return '90s';
+      if (y < 2010) return '00s';
+      if (y < 2020) return '10s';
+      return '20s';
+    }
+
+    function yearToBinary2000(year) {
+      return parseInt(year, 10) < 2000 ? 'voor2000' : 'na2000';
+    }
+
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -1386,18 +1578,12 @@
       return a;
     }
 
-    /**
-     * Generates a fair, unique 5x5 Latin-square Bingo card:
-     * Every row and every column contains all 5 core colors exactly once.
-     */
     function generateBingoCard() {
       const colors = shuffle(CORE_COLORS);
       const base = [];
       for (let r = 0; r < 5; r++) {
         const row = [];
-        for (let c = 0; c < 5; c++) {
-          row.push(colors[(r + c) % 5]);
-        }
+        for (let c = 0; c < 5; c++) row.push(colors[(r + c) % 5]);
         base.push(row);
       }
       const rowPerm = shuffle([0, 1, 2, 3, 4]);
@@ -1422,10 +1608,6 @@
       return m;
     }
 
-    /**
-     * Checks all 12 Bingo lines (5 rows, 5 cols, 2 diagonals).
-     * Returns { hasBingo, isFullCard, maxInLine, winningCells }
-     */
     function evaluateCard(marks) {
       const lines = [];
       for (let r = 0; r < 5; r++) lines.push([[r,0],[r,1],[r,2],[r,3],[r,4]]);
@@ -1442,9 +1624,7 @@
         let count = 0;
         for (const [r, c] of line) if (marks[r][c]) count++;
         if (count > maxInLine) maxInLine = count;
-        if (count === 5) {
-          for (const cell of line) winningCells.push(cell);
-        }
+        if (count === 5) for (const cell of line) winningCells.push(cell);
       }
       return {
         hasBingo: winningCells.length > 0,
@@ -1472,8 +1652,13 @@
       }[ch]));
     }
 
+    function formatSpeed(ms) {
+      if (ms === null || ms === undefined || !isFinite(ms)) return '—';
+      return (ms / 1000).toFixed(1).replace('.', ',') + 's';
+    }
+
     /* =====================================================================
-       WEB AUDIO SYNTHESIZER (Zero external audio files!)
+       WEB AUDIO SYNTHESIZER
     ===================================================================== */
     const SoundFX = (() => {
       let ctx = null;
@@ -1511,6 +1696,8 @@
         setEnabled(v) { enabled = !!v; },
         isEnabled() { return enabled; },
         tick() { tone(880, 0.04, 'triangle', 0.09); },
+        beep() { tone(660, 0.1, 'sine', 0.12); },
+        go() { tone(880, 0.12, 'triangle', 0.14, 0); tone(1174.66, 0.24, 'triangle', 0.16, 0.08); },
         join() { tone(523.25, 0.1, 'sine', 0.1, 0); tone(659.25, 0.14, 'sine', 0.1, 0.07); },
         lock() { tone(620, 0.07, 'sine', 0.08); },
         land() {
@@ -1522,6 +1709,139 @@
           const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
           notes.forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, i * 0.11));
         }
+      };
+    })();
+
+    /* =====================================================================
+       APPLE ITUNES 30s PREVIEW ENGINE (CORS + JSONP Fallback)
+    ===================================================================== */
+    const MusicBox = (() => {
+      const playedKeys = new Set();
+
+      function norm(s) {
+        return String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/^the\s+/, '')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function jsonpSearch(url) {
+        return new Promise((resolve, reject) => {
+          const cbName = '__itunes_cb_' + Math.random().toString(36).slice(2);
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('JSONP timeout'));
+          }, 6000);
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+          window[cbName] = (data) => {
+            cleanup();
+            resolve(data);
+          };
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('JSONP failed'));
+          };
+          script.src = url + '&callback=' + cbName;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function queryITunes(term) {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=NL&limit=8`;
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(t);
+          if (res.ok) return await res.json();
+        } catch (_) {}
+        return await jsonpSearch(url);
+      }
+
+      function pickBestMatch(results, artist, title) {
+        if (!Array.isArray(results)) return null;
+        const na = norm(artist);
+        const nt = norm(title);
+        const badWords = ['karaoke', 'tribute', 'made famous', 'instrumental', 'lullaby', '8-bit', 'ringtone', 'cover'];
+        let best = null;
+        let bestScore = -999;
+
+        for (const r of results) {
+          if (!r || !r.previewUrl) continue;
+          const ra = norm(r.artistName);
+          const rt = norm(r.trackName);
+          let score = 0;
+
+          if (ra === na) score += 60;
+          else if (ra.includes(na) || na.includes(ra)) score += 35;
+
+          if (rt === nt) score += 50;
+          else if (rt.includes(nt) || nt.includes(rt)) score += 30;
+
+          const combined = (ra + ' ' + rt);
+          for (const bw of badWords) {
+            if (combined.includes(bw)) score -= 80;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = r;
+          }
+        }
+        return bestScore >= 20 ? best : (results.find((r) => r && r.previewUrl) || null);
+      }
+
+      function getCatalog(genre) {
+        const all = Array.isArray(window.BEAT_BINGO_SONGS) ? window.BEAT_BINGO_SONGS : [];
+        if (!genre || genre === 'all') return all;
+        return all.filter((s) => s[3] === genre);
+      }
+
+      async function pickNextTrack(genre) {
+        const pool = getCatalog(genre);
+        if (pool.length === 0) throw new Error('Geen nummers in catalogus');
+
+        let candidates = pool.filter((s) => !playedKeys.has(`${s[0]}|${s[1]}`));
+        if (candidates.length === 0) {
+          playedKeys.clear();
+          candidates = pool.slice();
+        }
+        const shuffled = shuffle(candidates);
+        const maxTries = Math.min(6, shuffled.length);
+
+        for (let i = 0; i < maxTries; i++) {
+          const [artist, title, year, tag] = shuffled[i];
+          playedKeys.add(`${artist}|${title}`);
+          try {
+            const data = await queryITunes(`${artist} ${title}`);
+            const match = pickBestMatch(data?.results, artist, title);
+            if (match && match.previewUrl) {
+              return {
+                artist,
+                title,
+                year,
+                tag,
+                previewUrl: match.previewUrl,
+                artworkUrl: (match.artworkUrl100 || '').replace('100x100bb', '240x240bb')
+              };
+            }
+          } catch (_) {}
+        }
+        throw new Error('Kon geen audio-preview ophalen (check internetverbinding)');
+      }
+
+      return {
+        getCatalog,
+        pickNextTrack,
+        resetPlayed() { playedKeys.clear(); }
       };
     })();
 
@@ -1562,10 +1882,7 @@
       function loop() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of pieces) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.06;
-          p.rot += p.vr;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vr;
           if (p.y > canvas.height + 30) p.life = 0;
           ctx.save();
           ctx.translate(p.x, p.y);
@@ -1575,19 +1892,15 @@
           ctx.restore();
         }
         pieces = pieces.filter((p) => p.life > 0);
-        if (pieces.length > 0) {
-          raf = requestAnimationFrame(loop);
-        } else {
-          raf = null;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
+        if (pieces.length > 0) raf = requestAnimationFrame(loop);
+        else { raf = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
       }
 
       return { launch };
     })();
 
     /* =====================================================================
-       DUAL TRANSPORT (PeerJS WebRTC + BroadcastChannel for local testing)
+       DUAL TRANSPORT (PeerJS WebRTC + BroadcastChannel + Instant Mobile Reconnect)
     ===================================================================== */
     const PEER_PREFIX = 'tvgames-beatbingo-v1-';
     const PEER_CONFIG = {
@@ -1600,7 +1913,7 @@
       }
     };
 
-    function waitForPeer(cb, maxMs = 4000) {
+    function waitForPeer(cb, maxMs = 4500) {
       if (location.protocol === 'file:') { cb(false); return; }
       const start = Date.now();
       (function poll() {
@@ -1612,7 +1925,7 @@
 
     function createHostTransport(roomCode, onMessage, onStatus) {
       let peer = null;
-      const conns = new Map(); // clientKey -> PeerJS DataConnection
+      const conns = new Map();
       let bc = null;
 
       try {
@@ -1620,22 +1933,14 @@
           bc = new BroadcastChannel(PEER_PREFIX + roomCode);
           bc.onmessage = (ev) => {
             const msg = ev.data;
-            if (msg && msg.__from === 'client') {
-              onMessage(msg.clientId, msg.payload);
-            }
+            if (msg && msg.__from === 'client') onMessage(msg.clientId, msg.payload);
           };
         }
       } catch (_) {}
 
       function startPeer(hasPeer) {
-        if (location.protocol === 'file:') {
-          onStatus('local', 'Lokaal (tabblad-test)');
-          return;
-        }
-        if (!hasPeer) {
-          onStatus('local', 'Offline / Lokaal');
-          return;
-        }
+        if (location.protocol === 'file:') { onStatus('local', 'Lokaal (tabblad-test)'); return; }
+        if (!hasPeer) { onStatus('local', 'Offline / Lokaal'); return; }
         onStatus('connecting', 'WebRTC verbinden…');
         try {
           peer = new window.Peer(PEER_PREFIX + roomCode, PEER_CONFIG);
@@ -1644,6 +1949,10 @@
             conn.on('data', (data) => {
               if (data && data.clientId) {
                 conns.set(data.clientId, conn);
+                if (data.payload && data.payload.type === 'PING') {
+                  try { conn.send({ type: 'PONG' }); } catch (_) {}
+                  return;
+                }
                 onMessage(data.clientId, data.payload);
               }
             });
@@ -1651,14 +1960,12 @@
               for (const [k, v] of conns.entries()) if (v === conn) conns.delete(k);
             });
           });
-          peer.on('error', () => onStatus('warn', 'Lokaal / Herverbinden…'));
+          peer.on('error', () => onStatus('warn', 'Herverbinden…'));
           peer.on('disconnected', () => {
             onStatus('warn', 'Herverbinden…');
-            setTimeout(() => { try { peer && !peer.destroyed && peer.reconnect(); } catch (_) {} }, 2500);
+            setTimeout(() => { try { peer && !peer.destroyed && peer.reconnect(); } catch (_) {} }, 1500);
           });
-        } catch (_) {
-          onStatus('local', 'Lokaal');
-        }
+        } catch (_) { onStatus('local', 'Lokaal'); }
       }
 
       waitForPeer(startPeer);
@@ -1672,16 +1979,6 @@
           if (bc) {
             try { bc.postMessage({ __from: 'host', target: clientId, payload }); } catch (_) {}
           }
-        },
-        broadcast(payload) {
-          for (const conn of conns.values()) {
-            if (conn.open) {
-              try { conn.send(payload); } catch (_) {}
-            }
-          }
-          if (bc) {
-            try { bc.postMessage({ __from: 'host', target: '*', payload }); } catch (_) {}
-          }
         }
       };
     }
@@ -1692,6 +1989,8 @@
       let bc = null;
       let connectedViaBc = false;
       let destroyed = false;
+      let lastPongAt = Date.now();
+      let reconnecting = false;
 
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -1700,6 +1999,7 @@
             const msg = ev.data;
             if (msg && msg.__from === 'host' && (msg.target === '*' || msg.target === clientId)) {
               connectedViaBc = true;
+              lastPongAt = Date.now();
               onStatus('online');
               onHostPayload(msg.payload);
             }
@@ -1707,41 +2007,117 @@
         }
       } catch (_) {}
 
-      function connectPeer(hasPeer) {
-        if (destroyed || !hasPeer) return;
+      function attachConn(c) {
+        conn = c;
+        c.on('open', () => {
+          reconnecting = false;
+          lastPongAt = Date.now();
+          onStatus('online');
+          onHostPayload({ type: '__CONNECTED__' });
+        });
+        c.on('data', (data) => {
+          lastPongAt = Date.now();
+          if (data && data.type === 'PONG') return;
+          onStatus('online');
+          onHostPayload(data);
+        });
+        c.on('close', () => {
+          if (!connectedViaBc) onStatus('warn');
+          if (!destroyed && document.visibilityState === 'visible') {
+            setTimeout(() => ensureConnected(true), 600);
+          }
+        });
+        c.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
+      }
+
+      function initFreshPeer() {
+        if (destroyed || location.protocol === 'file:' || typeof window.Peer === 'undefined') return;
+        reconnecting = true;
         onStatus('connecting');
         try {
+          if (peer && !peer.destroyed) { try { peer.destroy(); } catch (_) {} }
           peer = new window.Peer(undefined, PEER_CONFIG);
           peer.on('open', () => {
-            conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
-            conn.on('open', () => {
-              onStatus('online');
-              onHostPayload({ type: '__CONNECTED__' });
-            });
-            conn.on('data', (data) => onHostPayload(data));
-            conn.on('close', () => {
-              if (!connectedViaBc) onStatus('warn');
-              setTimeout(() => { if (!destroyed) reconnect(); }, 2500);
-            });
-            conn.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
+            attachConn(peer.connect(PEER_PREFIX + roomCode, { reliable: true }));
           });
-          peer.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
-        } catch (_) {}
+          peer.on('disconnected', () => {
+            if (!destroyed && peer && !peer.destroyed) {
+              try { peer.reconnect(); } catch (_) {}
+            }
+          });
+          peer.on('error', () => {
+            reconnecting = false;
+            if (!connectedViaBc) onStatus('warn');
+          });
+        } catch (_) { reconnecting = false; }
       }
 
-      function reconnect() {
-        if (destroyed || !peer || peer.destroyed) return;
-        try {
-          conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
-          conn.on('open', () => {
-            onStatus('online');
+      /**
+       * Instant reconnect when returning from Spotify / music scanner app!
+       */
+      function ensureConnected(forceNewConn = false) {
+        if (destroyed) return;
+        if (bc) onHostPayload({ type: '__CONNECTED__' });
+        if (location.protocol === 'file:' || typeof window.Peer === 'undefined') return;
+
+        if (!peer || peer.destroyed) {
+          initFreshPeer();
+          return;
+        }
+        if (peer.disconnected) {
+          onStatus('connecting');
+          try { peer.reconnect(); } catch (_) { initFreshPeer(); return; }
+        }
+        if (forceNewConn || !conn || !conn.open) {
+          onStatus('connecting');
+          try { if (conn) conn.close(); } catch (_) {}
+          try {
+            attachConn(peer.connect(PEER_PREFIX + roomCode, { reliable: true }));
+          } catch (_) {
+            initFreshPeer();
+          }
+        } else {
+          // Connection claims to be open — ping + resync state immediately!
+          try {
+            conn.send({ clientId, payload: { type: 'PING' } });
             onHostPayload({ type: '__CONNECTED__' });
-          });
-          conn.on('data', (data) => onHostPayload(data));
-        } catch (_) {}
+          } catch (_) {
+            initFreshPeer();
+          }
+        }
       }
 
-      waitForPeer(connectPeer);
+      // Auto-recover immediately on iOS/Android app-switch return!
+      const onResume = () => {
+        if (document.visibilityState !== 'hidden') {
+          ensureConnected(false);
+          // Double-check 1.2s later: if no PONG/STATE arrived, force a clean fresh socket
+          const checkMark = Date.now();
+          setTimeout(() => {
+            if (!destroyed && !connectedViaBc && lastPongAt < checkMark && document.visibilityState === 'visible') {
+              ensureConnected(true);
+            }
+          }, 1200);
+        }
+      };
+
+      document.addEventListener('visibilitychange', onResume);
+      window.addEventListener('pageshow', onResume);
+      window.addEventListener('focus', onResume);
+      window.addEventListener('online', () => ensureConnected(true));
+
+      // Lightweight heartbeat while active in foreground
+      const hb = setInterval(() => {
+        if (destroyed || document.visibilityState !== 'visible' || connectedViaBc) return;
+        if (conn && conn.open) {
+          try { conn.send({ clientId, payload: { type: 'PING' } }); } catch (_) {}
+          if (Date.now() - lastPongAt > 14000 && !reconnecting) ensureConnected(true);
+        } else if (!reconnecting) {
+          ensureConnected(false);
+        }
+      }, 6000);
+
+      waitForPeer((hasPeer) => { if (hasPeer) initFreshPeer(); });
 
       return {
         send(payload) {
@@ -1752,8 +2128,13 @@
             try { bc.postMessage({ __from: 'client', clientId, payload }); } catch (_) {}
           }
         },
+        forceReconnect() { ensureConnected(true); },
         destroy() {
           destroyed = true;
+          clearInterval(hb);
+          document.removeEventListener('visibilitychange', onResume);
+          window.removeEventListener('pageshow', onResume);
+          window.removeEventListener('focus', onResume);
           try { conn && conn.close(); } catch (_) {}
           try { peer && peer.destroy(); } catch (_) {}
           try { bc && bc.close(); } catch (_) {}
@@ -1767,14 +2148,22 @@
     function initTVHost() {
       document.getElementById('tvRoot').classList.remove('hidden');
 
+      const audioEl = document.getElementById('tvAudioEl');
+      const totalCatalog = (window.BEAT_BINGO_SONGS || []).length;
+      document.getElementById('tvCatalogInfo').textContent = `${totalCatalog} hits geladen`;
+
       const state = {
         roomCode: makeRoomCode(),
-        phase: 'LOBBY', // LOBBY | SPINNING | READY | ANSWERING | REVIEWING | PICKING | BINGO
+        phase: 'LOBBY', // LOBBY | SPINNING | READY | COUNTDOWN | ANSWERING | REVIEWING | PICKING | BINGO
         round: 0,
         roundStartAt: 0,
+        countdownVal: 0,
         goal: 'LINE', // LINE | FULL_CARD
         settings: {
-          winMode: 'fastest', // 'fastest' | 'all'
+          musicSource: 'muziekbox', // 'muziekbox' | 'physical'
+          genre: 'all',             // 'all' | 'rock' | 'pop' | 'nl'
+          countdownSec: 3,          // 0 | 3 | 5
+          winMode: 'fastest',       // 'fastest' | 'all'
           useGold: true,
           yearMargin: 2,
           timerSec: 0,
@@ -1782,54 +2171,90 @@
           quickMode: false
         },
         currentCatId: null,
-        correctKey: null, // for auto-grading binary2000 / decade / year
-        players: new Map(), // playerId -> { id, name, avatar, card, marks, answer, answerTimeMs, graded, canPick, pickedThisRound }
+        currentTrack: null,      // { artist, title, year, tag, previewUrl, artworkUrl }
+        trackLoading: false,
+        trackError: '',
+        audioPlaying: false,
+        correctKey: null,
+        players: new Map(),
         winners: []
       };
 
-      function formatSpeed(ms) {
-        if (ms === null || ms === undefined || !isFinite(ms)) return '—';
-        return (ms / 1000).toFixed(1).replace('.', ',') + 's';
-      }
-
-      /**
-       * Determines who wins the Bingo square(s) this round:
-       * - In 'fastest' mode: strictly 1 winner — the fastest correct player
-       *   (for Red / Exact Year with a known year: closest year wins, fastest breaks ties!).
-       * - In 'all' mode: every player with graded === true.
-       */
-      function computeRoundWinners() {
-        const correctPlayers = Array.from(state.players.values()).filter((p) => p.graded === true);
-        if (correctPlayers.length === 0) return [];
-        if (state.settings.winMode === 'all') {
-          return correctPlayers.map((p) => p.id);
-        }
-        const cat = state.currentCatId ? CATEGORIES[state.currentCatId] : null;
-        const actualYear = (cat && cat.inputType === 'year' && state.correctKey) ? parseInt(state.correctKey, 10) : NaN;
-
-        correctPlayers.sort((a, b) => {
-          if (!isNaN(actualYear)) {
-            const da = a.answer ? Math.abs(parseInt(a.answer, 10) - actualYear) : Infinity;
-            const db = b.answer ? Math.abs(parseInt(b.answer, 10) - actualYear) : Infinity;
-            if (da !== db) return da - db;
-          }
-          const ta = a.answerTimeMs ?? Infinity;
-          const tb = b.answerTimeMs ?? Infinity;
-          return ta - tb;
-        });
-        return [correctPlayers[0].id];
-      }
-
-      // Wheel state
       let wheelAngle = 0;
       let isSpinning = false;
       const wheelCanvas = document.getElementById('wheelCanvas');
       const wCtx = wheelCanvas.getContext('2d');
 
-      // Timer / Stopwatch state
       let timerRemaining = 0;
       let timerPaused = false;
       let timerInterval = null;
+      let countdownTimer = null;
+
+      audioEl.addEventListener('play', () => { state.audioPlaying = true; updateAudioUI(); });
+      audioEl.addEventListener('pause', () => { state.audioPlaying = false; updateAudioUI(); });
+      audioEl.addEventListener('ended', () => { state.audioPlaying = false; updateAudioUI(); });
+
+      function updateAudioUI() {
+        const eq = document.getElementById('tvEqBars');
+        const st = document.getElementById('tvMusicStatus');
+        const btn = document.getElementById('tvAudioToggleBtn');
+        if (!eq) return;
+        eq.classList.toggle('playing', state.audioPlaying);
+        if (state.trackLoading) {
+          st.textContent = '⏳ Nummer laden…';
+        } else if (state.trackError) {
+          st.textContent = '⚠️ ' + state.trackError;
+        } else if (state.audioPlaying) {
+          st.textContent = '🎵 Preview speelt af op de TV…';
+        } else if (state.currentTrack) {
+          st.textContent = '⏸ Preview gepauzeerd / afgelopen';
+        }
+        btn.textContent = state.audioPlaying ? '⏸ Pauze' : '▶️ Speel';
+      }
+
+      function stopAudio() {
+        try { audioEl.pause(); audioEl.currentTime = 0; } catch (_) {}
+        state.audioPlaying = false;
+        updateAudioUI();
+      }
+
+      function playCurrentTrack(fromStart = false) {
+        if (!state.currentTrack || !state.currentTrack.previewUrl) return;
+        if (audioEl.src !== state.currentTrack.previewUrl) {
+          audioEl.src = state.currentTrack.previewUrl;
+        }
+        if (fromStart) { try { audioEl.currentTime = 0; } catch (_) {} }
+        audioEl.play().catch(() => {
+          state.audioPlaying = false;
+          updateAudioUI();
+        });
+      }
+
+      function toggleAudio() {
+        if (!state.currentTrack) return;
+        if (audioEl.paused) playCurrentTrack(false);
+        else audioEl.pause();
+      }
+
+      async function loadNextTrackForRound(autoPlay = false) {
+        if (state.settings.musicSource !== 'muziekbox') return;
+        state.trackLoading = true;
+        state.trackError = '';
+        state.currentTrack = null;
+        stopAudio();
+        renderTV();
+        try {
+          const track = await MusicBox.pickNextTrack(state.settings.genre);
+          state.currentTrack = track;
+          state.trackLoading = false;
+          audioEl.src = track.previewUrl;
+          if (autoPlay) playCurrentTrack(true);
+        } catch (err) {
+          state.trackLoading = false;
+          state.trackError = err?.message || 'Kon preview niet laden';
+        }
+        renderTV();
+      }
 
       function getActiveCategories() {
         const ids = state.settings.useGold
@@ -1843,6 +2268,41 @@
         return `${base}?room=${state.roomCode}`;
       }
 
+      function computeRoundWinners() {
+        const correctPlayers = Array.from(state.players.values()).filter((p) => p.graded === true);
+        if (correctPlayers.length === 0) return [];
+        if (state.settings.winMode === 'all') return correctPlayers.map((p) => p.id);
+
+        const cat = state.currentCatId ? CATEGORIES[state.currentCatId] : null;
+        const actualYear = (cat && cat.inputType === 'year' && state.correctKey) ? parseInt(state.correctKey, 10) : NaN;
+
+        correctPlayers.sort((a, b) => {
+          if (!isNaN(actualYear)) {
+            const da = a.answer ? Math.abs(parseInt(a.answer, 10) - actualYear) : Infinity;
+            const db = b.answer ? Math.abs(parseInt(b.answer, 10) - actualYear) : Infinity;
+            if (da !== db) return da - db;
+          }
+          return (a.answerTimeMs ?? Infinity) - (b.answerTimeMs ?? Infinity);
+        });
+        return [correctPlayers[0].id];
+      }
+
+      function formatAnswerPlain(cat, val) {
+        if (val === null || val === undefined || val === '') return 'Geen antwoord';
+        if (cat.inputType === 'binary2000') return val === 'voor2000' ? 'Vóór 2000' : '2000+';
+        if (cat.inputType === 'double' && typeof val === 'object') return `${val.artist || '—'} / ${val.title || '—'}`;
+        return String(val);
+      }
+
+      function formatAnswerForTV(cat, val) {
+        if (val === null || val === undefined || val === '') return '<span style="color:var(--muted);font-style:italic;">Geen antwoord</span>';
+        if (cat.inputType === 'binary2000') return val === 'voor2000' ? '◀️ Vóór 2000' : '2000 of later ▶️';
+        if (cat.inputType === 'double' && typeof val === 'object') {
+          return `<div style="font-size:15px;">🎤 ${escapeHtml(val.artist || '—')}</div><div style="font-size:15px;margin-top:4px;">🎵 ${escapeHtml(val.title || '—')}</div>`;
+        }
+        return escapeHtml(val);
+      }
+
       // Render QR + room code
       document.getElementById('tvRoomBadge').textContent = state.roomCode;
       document.getElementById('tvBigCode').textContent = state.roomCode;
@@ -1850,17 +2310,13 @@
       document.getElementById('tvJoinUrlText').textContent = joinUrl;
       try {
         document.getElementById('tvQrContainer').innerHTML = window.TVGamesQR.toSVG(joinUrl, {
-          sizePx: 230, margin: 4, dark: '#0b0816', light: '#ffffff'
+          sizePx: 215, margin: 4, dark: '#0b0816', light: '#ffffff'
         });
-      } catch (e) {
+      } catch (_) {
         document.getElementById('tvQrContainer').textContent = joinUrl;
       }
+      if (location.protocol === 'file:') document.getElementById('tvFileBanner').classList.remove('hidden');
 
-      if (location.protocol === 'file:') {
-        document.getElementById('tvFileBanner').classList.remove('hidden');
-      }
-
-      // Transport
       const hostNet = createHostTransport(
         state.roomCode,
         (clientId, msg) => handleClientMessage(clientId, msg),
@@ -1871,6 +2327,19 @@
         }
       );
 
+      function getSortedReviewPlayers() {
+        const cat = state.currentCatId ? CATEGORIES[state.currentCatId] : null;
+        const actualYear = (cat && cat.inputType === 'year' && state.correctKey) ? parseInt(state.correctKey, 10) : NaN;
+        return Array.from(state.players.values()).sort((a, b) => {
+          if (!isNaN(actualYear)) {
+            const da = a.answer ? Math.abs(parseInt(a.answer, 10) - actualYear) : Infinity;
+            const db = b.answer ? Math.abs(parseInt(b.answer, 10) - actualYear) : Infinity;
+            if (da !== db) return da - db;
+          }
+          return (a.answerTimeMs ?? Infinity) - (b.answerTimeMs ?? Infinity);
+        });
+      }
+
       function buildPlayerSnapshot(p) {
         const cat = state.currentCatId ? CATEGORIES[state.currentCatId] : null;
         const rWinIds = computeRoundWinners();
@@ -1878,15 +2347,39 @@
           const wp = state.players.get(id);
           return wp ? { id: wp.id, name: wp.name, avatar: wp.avatar, timeMs: wp.answerTimeMs } : null;
         }).filter(Boolean);
+
+        // Send compact reviewList during REVIEWING so a DJ phone can grade right from the couch!
+        let reviewList = null;
+        if (state.phase === 'REVIEWING' && cat) {
+          reviewList = getSortedReviewPlayers().map((pl) => ({
+            id: pl.id,
+            name: pl.name,
+            avatar: pl.avatar,
+            answerText: formatAnswerPlain(cat, pl.answer),
+            timeMs: pl.answerTimeMs,
+            graded: pl.graded,
+            isWinner: rWinIds.includes(pl.id)
+          }));
+        }
+
+        const revealedTrack = (state.phase === 'REVIEWING' && state.currentTrack)
+          ? { artist: state.currentTrack.artist, title: state.currentTrack.title, year: state.currentTrack.year }
+          : null;
+
         return {
           type: 'STATE',
           roomCode: state.roomCode,
           phase: state.phase,
           round: state.round,
+          countdownVal: state.countdownVal,
           goal: state.goal,
+          isSpinning,
+          trackReady: state.settings.musicSource !== 'muziekbox' || !!state.currentTrack,
           settings: state.settings,
           category: cat ? { id: cat.id, name: cat.name, short: cat.short, color: cat.color, bg1: cat.bg1, bg2: cat.bg2, icon: cat.icon, prompt: cat.prompt, inputType: cat.inputType, placeholder: cat.placeholder || '' } : null,
           roundWinners: roundWinnerInfo,
+          revealedTrack,
+          reviewList,
           me: {
             id: p.id,
             name: p.name,
@@ -1909,9 +2402,21 @@
       }
 
       function syncAllPlayers() {
-        for (const p of state.players.values()) {
-          hostNet.sendTo(p.id, buildPlayerSnapshot(p));
+        for (const p of state.players.values()) hostNet.sendTo(p.id, buildPlayerSnapshot(p));
+      }
+
+      function togglePlayerGrade(targetPlayerId) {
+        const pl = state.players.get(targetPlayerId);
+        if (!pl) return;
+        if (state.settings.quickMode && state.settings.winMode === 'fastest') {
+          const was = pl.graded === true;
+          for (const other of state.players.values()) other.graded = false;
+          pl.graded = !was;
+        } else {
+          pl.graded = pl.graded === true ? false : true;
         }
+        syncAllPlayers();
+        renderTV();
       }
 
       function handleClientMessage(clientId, msg) {
@@ -1926,6 +2431,7 @@
               id: clientId,
               name: (msg.name || 'Speler').slice(0, 16),
               avatar: msg.avatar || '🎤',
+              isDJ: !!msg.isDJ,
               card: validSavedCard ? msg.savedCard : generateBingoCard(),
               marks: validSavedMarks ? msg.savedMarks : createEmptyMarks(state.settings.freeCenter),
               answer: null,
@@ -1939,6 +2445,7 @@
           } else {
             if (msg.name) p.name = msg.name.slice(0, 16);
             if (msg.avatar) p.avatar = msg.avatar;
+            if (typeof msg.isDJ === 'boolean') p.isDJ = msg.isDJ;
           }
           hostNet.sendTo(clientId, buildPlayerSnapshot(p));
           renderTV();
@@ -1949,7 +2456,7 @@
         if (!p) return;
 
         if (msg.type === 'ANSWER' && state.phase === 'ANSWERING' && msg.round === state.round) {
-          if (p.answer !== null && p.answer !== '') return; // locked once submitted
+          if (p.answer !== null && p.answer !== '') return;
           p.answer = msg.value;
           p.answerTimeMs = state.roundStartAt ? Math.max(50, Date.now() - state.roundStartAt) : 0;
           SoundFX.lock();
@@ -1961,26 +2468,39 @@
         if (msg.type === 'PICK_CELL' && state.phase === 'PICKING' && msg.round === state.round) {
           if (!p.canPick || p.pickedThisRound) return;
           const { r, c } = msg;
-          if (r < 0 || r > 4 || c < 0 || c > 4) return;
-          if (p.marks[r][c]) return;
-
-          // Validate color eligibility (gold or all cells of current color already marked => wildcard)
+          if (r < 0 || r > 4 || c < 0 || c > 4 || p.marks[r][c]) return;
           const targetColor = state.currentCatId;
           const hasFreeTargetColor = targetColor !== 'gold' && p.card.some((row, ri) =>
             row.some((col, ci) => col === targetColor && !p.marks[ri][ci])
           );
-          if (targetColor !== 'gold' && hasFreeTargetColor && p.card[r][c] !== targetColor) {
-            return;
-          }
+          if (targetColor !== 'gold' && hasFreeTargetColor && p.card[r][c] !== targetColor) return;
 
           p.marks[r][c] = true;
           p.pickedThisRound = true;
           p.canPick = false;
           SoundFX.lock();
-
           checkForWinners();
           syncAllPlayers();
           renderTV();
+          return;
+        }
+
+        // DJ Remote Control commands from phone!
+        if (msg.type === 'DJ_CMD') {
+          switch (msg.action) {
+            case 'START_GAME': if (state.phase === 'LOBBY') startGame(); break;
+            case 'SPIN': if (state.phase === 'SPINNING' && !isSpinning && !state.currentCatId) spinWheel(); break;
+            case 'OPEN_ANSWERS': if (state.phase === 'READY') triggerCountdownAndOpen(); break;
+            case 'REVEAL': if (state.phase === 'ANSWERING') revealAnswers(); break;
+            case 'RELEASE_PICKS': if (state.phase === 'REVIEWING') releasePicks(); break;
+            case 'NEXT_ROUND': if (state.phase === 'PICKING') goNextRound(); break;
+            case 'RESPIN': if (state.phase === 'READY' || state.phase === 'ANSWERING') doRespin(); break;
+            case 'TOGGLE_GRADE': if (state.phase === 'REVIEWING' && msg.playerId) togglePlayerGrade(msg.playerId); break;
+            case 'AUTO_GRADE': if (state.phase === 'REVIEWING' && msg.val) applyAutoGrade(msg.val); break;
+            case 'AUDIO_TOGGLE': toggleAudio(); break;
+            case 'AUDIO_REPLAY': playCurrentTrack(true); break;
+            case 'SKIP_SONG': loadNextTrackForRound(state.phase === 'ANSWERING'); break;
+          }
         }
       }
 
@@ -1992,6 +2512,7 @@
           if (state.goal === 'FULL_CARD' && ev.isFullCard) found.push(p.id);
         }
         if (found.length > 0) {
+          stopAudio();
           state.winners = found;
           state.phase = 'BINGO';
           SoundFX.bingo();
@@ -1999,7 +2520,7 @@
         }
       }
 
-      /* ---------------- WHEEL DRAWING & SPINNING ---------------- */
+      /* ---------------- WHEEL ---------------- */
       function drawWheel() {
         const cats = getActiveCategories();
         const n = cats.length;
@@ -2010,7 +2531,6 @@
 
         wCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
 
-        // Outer neon ring
         wCtx.save();
         wCtx.beginPath();
         wCtx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
@@ -2024,31 +2544,25 @@
         wCtx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
         wCtx.stroke();
 
-        // Disco rim bulbs
         const bulbs = n * 4;
         for (let i = 0; i < bulbs; i++) {
           const a = (i / bulbs) * Math.PI * 2 + wheelAngle * 0.25;
-          const bx = cx + Math.cos(a) * (radius + 8);
-          const by = cy + Math.sin(a) * (radius + 8);
           wCtx.beginPath();
-          wCtx.arc(bx, by, 4, 0, Math.PI * 2);
+          wCtx.arc(cx + Math.cos(a) * (radius + 8), cy + Math.sin(a) * (radius + 8), 4, 0, Math.PI * 2);
           wCtx.fillStyle = i % 2 === 0 ? '#fde047' : '#e9d5ff';
           wCtx.fill();
         }
         wCtx.restore();
 
-        // Slices
         for (let i = 0; i < n; i++) {
           const start = wheelAngle + i * slice - Math.PI / 2;
           const end = start + slice;
           const cat = cats[i];
-
           wCtx.save();
           wCtx.beginPath();
           wCtx.moveTo(cx, cy);
           wCtx.arc(cx, cy, radius, start, end);
           wCtx.closePath();
-
           const grad = wCtx.createRadialGradient(cx, cy, 40, cx, cy, radius);
           grad.addColorStop(0, cat.bg1);
           grad.addColorStop(1, cat.color);
@@ -2058,16 +2572,13 @@
           wCtx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
           wCtx.stroke();
 
-          // Label + icon along mid-angle
           const mid = start + slice / 2;
           wCtx.translate(cx, cy);
           wCtx.rotate(mid);
-
           wCtx.textAlign = 'center';
           wCtx.textBaseline = 'middle';
           wCtx.font = '44px system-ui, sans-serif';
           wCtx.fillText(cat.icon, radius * 0.72, 0);
-
           wCtx.fillStyle = '#ffffff';
           wCtx.font = '900 22px system-ui, -apple-system, sans-serif';
           wCtx.shadowColor = 'rgba(0,0,0,0.65)';
@@ -2079,6 +2590,10 @@
 
       function spinWheel() {
         if (isSpinning) return;
+        stopAudio();
+        stopTimer();
+        clearCountdown();
+
         const cats = getActiveCategories();
         const n = cats.length;
         const slice = (Math.PI * 2) / n;
@@ -2099,7 +2614,15 @@
         syncAllPlayers();
         renderTV();
 
-        // Pick a fair random winning index
+        // Pre-fetch next track in background while wheel spins!
+        if (state.settings.musicSource === 'muziekbox') {
+          loadNextTrackForRound(false);
+        } else {
+          state.currentTrack = null;
+          state.trackLoading = false;
+          state.trackError = '';
+        }
+
         const winIdx = Math.floor(Math.random() * n);
         const jitter = (0.2 + Math.random() * 0.6) * slice;
         const targetMod = (Math.PI * 2 - (winIdx * slice + jitter)) % (Math.PI * 2);
@@ -2109,7 +2632,7 @@
         const extraSpins = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
         const startAngle = wheelAngle;
         const totalDelta = extraSpins + delta;
-        const duration = 4200;
+        const duration = 3900;
         const startTime = performance.now();
         let lastTickIdx = -1;
         const pointerEl = document.getElementById('wheelPointer');
@@ -2121,7 +2644,6 @@
           wheelAngle = startAngle + totalDelta * easeOutQuart(t);
           drawWheel();
 
-          // Detect wedge crossing pointer
           const norm = (((-wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
           const idx = Math.floor(norm / slice) % n;
           if (idx !== lastTickIdx) {
@@ -2131,37 +2653,64 @@
             setTimeout(() => { pointerEl.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
           }
 
-          if (t < 1) {
-            requestAnimationFrame(frame);
-          } else {
+          if (t < 1) requestAnimationFrame(frame);
+          else {
             isSpinning = false;
-            const chosen = cats[winIdx];
-            state.currentCatId = chosen.id;
+            state.currentCatId = cats[winIdx].id;
             SoundFX.land();
             setTimeout(() => {
-              // In quickMode (no typing), go straight to ANSWERING; otherwise READY so DJ can scan card first!
-              if (state.settings.quickMode) {
-                openAnswers();
-              } else {
-                state.phase = 'READY';
-                syncAllPlayers();
-                renderTV();
-              }
-            }, 600);
+              state.phase = 'READY';
+              syncAllPlayers();
+              renderTV();
+            }, 550);
           }
         }
         requestAnimationFrame(frame);
       }
 
-      /* ---------------- TIMER & STOPWATCH ---------------- */
+      /* ---------------- COUNTDOWN & ROUND CLOCK ---------------- */
+      function clearCountdown() {
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      }
+
       function stopTimer() {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       }
 
-      function openAnswers() {
+      function triggerCountdownAndOpen() {
+        clearCountdown();
+        // Start playing the Apple preview immediately when opening the round!
+        if (state.settings.musicSource === 'muziekbox' && state.currentTrack) {
+          playCurrentTrack(true);
+        }
+        const sec = state.settings.countdownSec || 0;
+        if (sec <= 0) {
+          openAnswersNow();
+          return;
+        }
+        state.phase = 'COUNTDOWN';
+        state.countdownVal = sec;
+        SoundFX.beep();
+        syncAllPlayers();
+        renderTV();
+
+        countdownTimer = setInterval(() => {
+          state.countdownVal -= 1;
+          if (state.countdownVal > 0) {
+            SoundFX.beep();
+            syncAllPlayers();
+            renderTV();
+          } else {
+            clearCountdown();
+            openAnswersNow();
+          }
+        }, 1000);
+      }
+
+      function openAnswersNow() {
         state.phase = 'ANSWERING';
         state.roundStartAt = Date.now();
-        SoundFX.join();
+        SoundFX.go();
         startTimerIfConfigured();
         syncAllPlayers();
         renderTV();
@@ -2175,18 +2724,15 @@
         box.classList.remove('hidden');
 
         if (!state.settings.timerSec) {
-          // Live stopwatch (0,0s) for Fastest Wins mode!
           pauseBtn.classList.add('hidden');
           plusBtn.classList.add('hidden');
           document.getElementById('tvTimerText').textContent = '0,0s';
           timerInterval = setInterval(() => {
-            const elapsed = Date.now() - state.roundStartAt;
-            document.getElementById('tvTimerText').textContent = formatSpeed(elapsed);
+            document.getElementById('tvTimerText').textContent = formatSpeed(Date.now() - state.roundStartAt);
           }, 100);
           return;
         }
 
-        // Countdown timer mode
         timerRemaining = state.settings.timerSec;
         timerPaused = false;
         pauseBtn.classList.remove('hidden');
@@ -2198,14 +2744,11 @@
           timerRemaining = Math.max(0, timerRemaining - 1);
           document.getElementById('tvTimerText').textContent = `${timerRemaining}s`;
           if (timerRemaining <= 5 && timerRemaining > 0) SoundFX.tick();
-          if (timerRemaining === 0) {
-            stopTimer();
-            SoundFX.land();
-          }
+          if (timerRemaining === 0) { stopTimer(); SoundFX.land(); }
         }, 1000);
       }
 
-      /* ---------------- AUTO-GRADING ---------------- */
+      /* ---------------- GRADING & TRANSITIONS ---------------- */
       function applyAutoGrade(correctVal) {
         state.correctKey = correctVal;
         const cat = CATEGORIES[state.currentCatId];
@@ -2219,28 +2762,77 @@
           } else if (cat.inputType === 'year') {
             const guess = parseInt(p.answer, 10);
             const actual = parseInt(correctVal, 10);
-            if (!isNaN(guess) && !isNaN(actual)) {
-              p.graded = Math.abs(guess - actual) <= state.settings.yearMargin;
-            } else {
-              p.graded = false;
-            }
+            p.graded = (!isNaN(guess) && !isNaN(actual)) && Math.abs(guess - actual) <= state.settings.yearMargin;
           }
         }
         syncAllPlayers();
         renderTV();
       }
 
-      function formatAnswerForTV(cat, val) {
-        if (val === null || val === undefined || val === '') return '<span style="color:var(--muted);font-style:italic;">Geen antwoord</span>';
-        if (cat.inputType === 'binary2000') {
-          return val === 'voor2000' ? '◀️ Vóór 2000' : '2000 of later ▶️';
+      function revealAnswers() {
+        stopTimer();
+        clearCountdown();
+        state.phase = 'REVIEWING';
+
+        // In TV Muziekbox mode: auto-grade Blue / Orange / Red immediately from our verified release year!
+        if (state.settings.musicSource === 'muziekbox' && state.currentTrack && !state.settings.quickMode) {
+          const cat = CATEGORIES[state.currentCatId];
+          if (cat.inputType === 'binary2000') applyAutoGrade(yearToBinary2000(state.currentTrack.year));
+          else if (cat.inputType === 'decade') applyAutoGrade(yearToDecade(state.currentTrack.year));
+          else if (cat.inputType === 'year') applyAutoGrade(String(state.currentTrack.year));
+          else { syncAllPlayers(); renderTV(); }
+        } else {
+          syncAllPlayers();
+          renderTV();
         }
-        if (cat.inputType === 'double' && typeof val === 'object') {
-          const a = escapeHtml(val.artist || '—');
-          const t = escapeHtml(val.title || '—');
-          return `<div style="font-size:15px;">🎤 ${a}</div><div style="font-size:15px;margin-top:4px;">🎵 ${t}</div>`;
+      }
+
+      function releasePicks() {
+        const winIds = new Set(computeRoundWinners());
+        for (const p of state.players.values()) {
+          p.canPick = winIds.has(p.id);
+          p.pickedThisRound = false;
         }
-        return escapeHtml(val);
+        if (winIds.size === 0 || state.players.size === 0) {
+          stopAudio();
+          state.currentCatId = null;
+          state.phase = 'SPINNING';
+        } else {
+          state.phase = 'PICKING';
+          SoundFX.join();
+        }
+        syncAllPlayers();
+        renderTV();
+      }
+
+      function goNextRound() {
+        stopAudio();
+        for (const p of state.players.values()) {
+          p.canPick = false; p.answer = null; p.answerTimeMs = null; p.graded = null; p.pickedThisRound = false;
+        }
+        state.currentCatId = null;
+        state.phase = 'SPINNING';
+        syncAllPlayers();
+        renderTV();
+      }
+
+      function doRespin() {
+        stopAudio();
+        stopTimer();
+        clearCountdown();
+        state.round = Math.max(0, state.round - 1);
+        state.currentCatId = null;
+        state.phase = 'SPINNING';
+        syncAllPlayers();
+        renderTV();
+      }
+
+      function startGame() {
+        state.phase = 'SPINNING';
+        state.currentCatId = null;
+        isSpinning = false;
+        syncAllPlayers();
+        renderTV();
       }
 
       /* ---------------- RENDERING TV ---------------- */
@@ -2249,9 +2841,19 @@
         document.getElementById('tvCatCountLabel').textContent = `${cats.length} categorieën`;
         document.getElementById('tvModePill').textContent =
           state.settings.winMode === 'fastest' ? '⚡ Snelste wint' : '🎉 Iedereen streept af';
+        document.getElementById('tvSourcePill').textContent =
+          state.settings.musicSource === 'muziekbox' ? '🎵 TV Muziekbox' : '🃏 Eigen kaarten';
+
+        document.getElementById('srcMuziekboxBtn').classList.toggle('active', state.settings.musicSource === 'muziekbox');
+        document.getElementById('srcPhysicalBtn').classList.toggle('active', state.settings.musicSource === 'physical');
+        document.getElementById('tvGenrePills').classList.toggle('hidden', state.settings.musicSource !== 'muziekbox');
+        document.querySelectorAll('#tvGenrePills .genre-pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.genre === state.settings.genre);
+        });
+
         document.getElementById('tvCatLegend').innerHTML = cats.map((c) => {
           let sub = c.prompt;
-          if (c.id === 'red') sub = `Raad het releasejaar (±${state.settings.yearMargin} jaar; dichtstbij + snelste wint!)`;
+          if (c.id === 'red') sub = `±${state.settings.yearMargin} jaar (dichtstbij + snelste wint!)`;
           return `
             <div class="cat-chip" style="--cat-color:${c.color}">
               <div class="cat-chip-icon">${c.icon}</div>
@@ -2274,7 +2876,7 @@
 
         if (list.length === 0) {
           el.innerHTML = `<div style="color:var(--muted);font-size:14px;padding:14px 4px;">
-            Nog geen spelers gekoppeld. Je kunt het rad wel alvast gebruiken op de TV, of laat spelers de QR scannen!
+            Nog geen spelers gekoppeld. Laat spelers de QR-code scannen!
           </div>`;
           return;
         }
@@ -2286,19 +2888,19 @@
           const cellsHtml = p.card.map((row, r) =>
             row.map((col, c) => {
               const colorHex = CATEGORIES[col].color;
-              const marked = p.marks[r][c] ? 'marked' : '';
-              return `<div class="mini-cell ${marked}" style="background:${colorHex};color:${colorHex}"></div>`;
+              return `<div class="mini-cell ${p.marks[r][c] ? 'marked' : ''}" style="background:${colorHex};color:${colorHex}"></div>`;
             }).join('')
           ).join('');
 
           return `
             <div class="mini-player-card ${isWin ? 'winner' : isAlmost ? 'almost' : ''}">
               <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <span style="font-size:24px;">${p.avatar}</span>
-                  <span style="font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span style="font-size:23px;">${p.avatar}</span>
+                  <span style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+                  ${p.isDJ ? '<span style="font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,0.3);color:#e9d5ff;font-weight:800;">🎧 DJ</span>' : ''}
                 </div>
-                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;">
                   ${ev.totalMarked}/25 vakjes · max ${ev.maxInLine} op een rij
                 </div>
                 ${isWin ? '<div class="almost-badge" style="background:rgba(250,204,21,.25);color:#fef08a;border-color:#fde047;">🏆 BINGO!</div>' : ''}
@@ -2320,7 +2922,7 @@
           document.getElementById('tvPlayerCount').textContent = `${players.length} ${players.length === 1 ? 'speler' : 'spelers'}`;
           const container = document.getElementById('tvLobbyPlayers');
           if (players.length === 0) {
-            container.innerHTML = `<div style="color:var(--muted);font-size:15px;grid-column:1/-1;padding:24px 0;">
+            container.innerHTML = `<div style="color:var(--muted);font-size:14px;grid-column:1/-1;padding:16px 0;">
               Wachten op spelers… Scan de QR-code op je telefoon om een unieke 5×5 bingokaart te krijgen!
             </div>`;
           } else {
@@ -2328,17 +2930,17 @@
               <div class="lobby-player-chip">
                 <span class="player-avatar">${p.avatar}</span>
                 <span class="player-name">${escapeHtml(p.name)}</span>
-                <span style="font-size:12px;color:#86efac;font-weight:700;">✓ Klaar</span>
+                <span style="font-size:12px;color:#86efac;font-weight:700;">${p.isDJ ? '🎧 DJ' : '✓ Klaar'}</span>
               </div>
             `).join('');
           }
           return;
         }
 
-        // Game stage subviews
         const showWheel = state.phase === 'SPINNING' || !state.currentCatId;
         document.getElementById('stageWheel').classList.toggle('hidden', !showWheel);
         document.getElementById('stageReady').classList.toggle('hidden', state.phase !== 'READY');
+        document.getElementById('stageCountdown').classList.toggle('hidden', state.phase !== 'COUNTDOWN');
         document.getElementById('stageAnswering').classList.toggle('hidden', state.phase !== 'ANSWERING');
         document.getElementById('stageReviewing').classList.toggle('hidden', state.phase !== 'REVIEWING');
         document.getElementById('stagePicking').classList.toggle('hidden', state.phase !== 'PICKING');
@@ -2361,8 +2963,46 @@
           document.getElementById('tvReadyCatEyebrow').textContent = `RONDE ${state.round} · ${cat.short.toUpperCase()}`;
           document.getElementById('tvReadyCatTitle').textContent = `${cat.icon} ${cat.name}`;
           document.getElementById('tvReadyCatPrompt').textContent = cat.id === 'red'
-            ? `Raad het releasejaar (±${state.settings.yearMargin} jaar) — dichtstbij wint, snelste beslist bij gelijkstand!`
+            ? `Raad het releasejaar (±${state.settings.yearMargin} jaar) — dichtstbij + snelste wint!`
             : cat.prompt;
+
+          const statusEl = document.getElementById('tvReadyStatusText');
+          const openBtn = document.getElementById('tvOpenAnswersBtn');
+          const skipBtn = document.getElementById('tvReadySkipSongBtn');
+
+          if (state.settings.musicSource === 'muziekbox') {
+            skipBtn.classList.remove('hidden');
+            if (state.trackLoading) {
+              statusEl.innerHTML = '⏳ <strong>Nummer wordt klaargezet uit de TV Muziekbox…</strong>';
+              openBtn.disabled = true;
+            } else if (state.trackError) {
+              statusEl.innerHTML = `⚠️ ${escapeHtml(state.trackError)} — klik op <strong>⏭ Ander nummer</strong>.`;
+              openBtn.disabled = true;
+            } else {
+              statusEl.innerHTML = '🎵 <strong>Nummer staat klaar!</strong> Klik op Start (of op je DJ-mobiel) — de TV speelt de 30s preview af en telt eerlijk af!';
+              openBtn.disabled = false;
+            }
+            openBtn.textContent = state.settings.countdownSec > 0
+              ? `▶️ Speel nummer & tel af (${state.settings.countdownSec}-2-1!)`
+              : '▶️ Speel nummer & open antwoorden (Spatie)';
+          } else {
+            skipBtn.classList.add('hidden');
+            openBtn.disabled = false;
+            statusEl.innerHTML = '🃏 <strong>Scan je muziekkaartje en start het nummer.</strong> Swipe rustig terug naar Beat Bingo en tik op <strong>Start</strong> op je DJ-mobiel (of Spatie)!';
+            openBtn.textContent = state.settings.countdownSec > 0
+              ? `▶️ Open antwoorden (${state.settings.countdownSec}-2-1 GO!)`
+              : '▶️ Open antwoorden (Spatie)';
+          }
+        }
+
+        if (state.phase === 'COUNTDOWN' && state.currentCatId) {
+          const cat = CATEGORIES[state.currentCatId];
+          document.getElementById('tvCountCatLabel').innerHTML = `<span style="color:${cat.color}">${cat.icon} ${cat.name}</span>`;
+          const numEl = document.getElementById('tvCountNum');
+          numEl.textContent = String(state.countdownVal);
+          numEl.style.animation = 'none';
+          void numEl.offsetWidth;
+          numEl.style.animation = '';
         }
 
         if (state.phase === 'ANSWERING' && state.currentCatId) {
@@ -2374,16 +3014,19 @@
             `RONDE ${state.round} · ${cat.short.toUpperCase()}${state.settings.winMode === 'fastest' ? ' · ⚡ SNELSTE WINT' : ''}`;
           document.getElementById('tvActiveCatTitle').textContent = `${cat.icon} ${cat.name}`;
           document.getElementById('tvActiveCatPrompt').textContent = cat.id === 'red'
-            ? `Raad het releasejaar (marge: ±${state.settings.yearMargin} jaar) — dichtstbij + snelste wint!`
+            ? `Raad het releasejaar (±${state.settings.yearMargin} jaar) — dichtstbij + snelste wint!`
             : `${cat.prompt} — wie is het snelst?!`;
+
+          const mb = document.getElementById('tvMusicBar');
+          mb.classList.toggle('hidden', state.settings.musicSource !== 'muziekbox');
+          if (state.settings.musicSource === 'muziekbox') updateAudioUI();
 
           const chips = document.getElementById('tvAnswerStatusChips');
           if (state.settings.quickMode) {
-            chips.innerHTML = `<div class="status-chip">⚡ Snelle modus actief — luister naar het nummer en klik op <strong>Kies winnaar</strong>!</div>`;
+            chips.innerHTML = `<div class="status-chip">⚡ Snelle modus actief — luister en klik op <strong>Kies winnaar</strong>!</div>`;
           } else if (state.players.size === 0) {
-            chips.innerHTML = `<div class="status-chip">🎵 Luister naar het nummer en draai het kaartje om!</div>`;
+            chips.innerHTML = `<div class="status-chip">🎵 Luister naar het nummer en klik op Onthul!</div>`;
           } else {
-            // Sort answered players by speed (#1, #2, ...) then waiting players
             const sorted = Array.from(state.players.values()).sort((a, b) => {
               const ha = a.answer !== null && a.answer !== '';
               const hb = b.answer !== null && b.answer !== '';
@@ -2419,9 +3062,25 @@
 
           document.getElementById('tvReviewBanner').innerHTML =
             `<span style="color:${cat.color}">${cat.icon} ${cat.name}</span> — ` +
-            (isFastestMode
-              ? 'Gesorteerd op snelheid! Klik de goede antwoorden aan → snelste wint het vakje'
-              : 'Bekijk het juiste antwoord & klik per speler op Goed / Fout');
+            (isFastestMode ? 'Gesorteerd op snelheid · klik goede antwoorden aan' : 'Klik per speler op Goed / Fout');
+
+          // Show Official Track Reveal Card in MusicBox mode!
+          const trCard = document.getElementById('tvTrackRevealCard');
+          if (state.settings.musicSource === 'muziekbox' && state.currentTrack) {
+            trCard.classList.remove('hidden');
+            document.getElementById('tvTrackTitle').textContent = state.currentTrack.title;
+            document.getElementById('tvTrackArtist').textContent = state.currentTrack.artist;
+            document.getElementById('tvTrackYear').textContent = String(state.currentTrack.year);
+            const artEl = document.getElementById('tvTrackArt');
+            if (state.currentTrack.artworkUrl) {
+              artEl.src = state.currentTrack.artworkUrl;
+              artEl.classList.remove('hidden');
+            } else {
+              artEl.classList.add('hidden');
+            }
+          } else {
+            trCard.classList.add('hidden');
+          }
 
           const winBanner = document.getElementById('tvRoundWinnerBanner');
           if (isFastestMode && fastestWinner) {
@@ -2437,13 +3096,16 @@
             winBanner.classList.add('hidden');
           }
 
-          // Auto-grade bar for binary2000, decade, year
+          // Manual auto-grade bar (needed for Physical Cards mode; in MusicBox mode it's already graded!)
           const agBox = document.getElementById('tvAutoGradeBox');
-          if (!state.settings.quickMode && (cat.inputType === 'binary2000' || cat.inputType === 'decade' || cat.inputType === 'year')) {
+          const showManualAutoGrade = state.settings.musicSource === 'physical' && !state.settings.quickMode &&
+            (cat.inputType === 'binary2000' || cat.inputType === 'decade' || cat.inputType === 'year');
+
+          if (showManualAutoGrade) {
             agBox.classList.remove('hidden');
             if (cat.inputType === 'binary2000') {
               agBox.innerHTML = `
-                <div style="font-size:13px;color:var(--muted);font-weight:700;">AUTOMATISCH NAKIJKEN — KLIK HET JUISTE ANTWOORD VAN HET KAARTJE:</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;">AUTOMATISCH NAKIJKEN — KLIK HET JUISTE ANTWOORD:</div>
                 <div class="auto-grade-btns">
                   <button class="auto-grade-btn ${state.correctKey === 'voor2000' ? 'selected' : ''}" data-ag="voor2000">◀️ Vóór 2000 (≤ 1999)</button>
                   <button class="auto-grade-btn ${state.correctKey === 'na2000' ? 'selected' : ''}" data-ag="na2000">2000 of later (≥ 2000) ▶️</button>
@@ -2451,16 +3113,16 @@
               agBox.querySelectorAll('[data-ag]').forEach((b) => b.onclick = () => applyAutoGrade(b.dataset.ag));
             } else if (cat.inputType === 'decade') {
               agBox.innerHTML = `
-                <div style="font-size:13px;color:var(--muted);font-weight:700;">AUTOMATISCH NAKIJKEN — KLIK HET JUISTE DECENNIUM:</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;">AUTOMATISCH NAKIJKEN — KLIK HET JUISTE DECENNIUM:</div>
                 <div class="auto-grade-btns">
                   ${DECADES.map((d) => `<button class="auto-grade-btn ${state.correctKey === d ? 'selected' : ''}" data-ag="${d}">${d}</button>`).join('')}
                 </div>`;
               agBox.querySelectorAll('[data-ag]').forEach((b) => b.onclick = () => applyAutoGrade(b.dataset.ag));
             } else if (cat.inputType === 'year') {
               agBox.innerHTML = `
-                <div style="font-size:13px;color:var(--muted);font-weight:700;">AUTOMATISCH NAKIJKEN (±${state.settings.yearMargin} JAAR · DICHTSTBIJ + SNELSTE WINT) — TYP HET JAAR:</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;">AUTOMATISCH NAKIJKEN (±${state.settings.yearMargin} JAAR · DICHTSTBIJ + SNELSTE WINT):</div>
                 <div style="display:flex;gap:10px;align-items:center;">
-                  <input id="tvExactYearInput" type="number" min="1900" max="2030" value="${state.correctKey || ''}" placeholder="bijv. 1984" class="year-big" style="width:140px;font-size:24px;" />
+                  <input id="tvExactYearInput" type="number" min="1900" max="2030" value="${state.correctKey || ''}" placeholder="bijv. 1984" class="year-big" style="width:140px;font-size:22px;" />
                   <button class="btn btn-primary" id="tvApplyYearBtn">Check iedereen</button>
                 </div>`;
               const applyFn = () => {
@@ -2474,48 +3136,26 @@
             agBox.classList.add('hidden');
           }
 
-          // Sort players fastest-first (or closest-then-fastest for Red once year entered!)
-          const actualYear = (cat.inputType === 'year' && state.correctKey) ? parseInt(state.correctKey, 10) : NaN;
-          const sortedPlayers = Array.from(state.players.values()).sort((a, b) => {
-            if (!isNaN(actualYear)) {
-              const da = a.answer ? Math.abs(parseInt(a.answer, 10) - actualYear) : Infinity;
-              const db = b.answer ? Math.abs(parseInt(b.answer, 10) - actualYear) : Infinity;
-              if (da !== db) return da - db;
-            }
-            return (a.answerTimeMs ?? Infinity) - (b.answerTimeMs ?? Infinity);
-          });
-
+          const sortedPlayers = getSortedReviewPlayers();
           const rGrid = document.getElementById('tvReviewGrid');
           if (sortedPlayers.length === 0) {
-            rGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);padding:16px;">Geen telefoons verbonden — klik op <strong>Geef Bingo-vakje vrij</strong> voor de volgende ronde.</div>`;
+            rGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);padding:14px;">Geen telefoons verbonden — ga door naar de volgende ronde.</div>`;
           } else {
             rGrid.innerHTML = sortedPlayers.map((p, idx) => {
               const isCrown = roundWinSet.has(p.id);
-              const cls = isCrown && isFastestMode
-                ? 'round-winner'
-                : p.graded === true
-                ? 'correct'
-                : p.graded === false
-                ? 'wrong'
-                : '';
-
+              const cls = isCrown && isFastestMode ? 'round-winner' : p.graded === true ? 'correct' : p.graded === false ? 'wrong' : '';
               let diffTag = '';
               if (cat.inputType === 'year' && state.correctKey && p.answer) {
                 const diff = Math.abs(parseInt(p.answer, 10) - parseInt(state.correctKey, 10));
                 if (!isNaN(diff)) diffTag = diff === 0 ? '🎯 EXACT!' : `±${diff} jaar`;
               }
-
               let statusLabel = 'Tik om te keuren';
-              if (isCrown && isFastestMode) {
-                statusLabel = '🏆 WINNAAR';
-              } else if (p.graded === true && isFastestMode && fastestWinner && p.answerTimeMs != null && fastestWinner.answerTimeMs != null) {
-                const deltaMs = p.answerTimeMs - fastestWinner.answerTimeMs;
-                statusLabel = deltaMs > 0 ? `✓ Goed (+${formatSpeed(deltaMs)})` : '✓ Goed (2e)';
-              } else if (p.graded === true) {
-                statusLabel = '✅ GOED';
-              } else if (p.graded === false) {
-                statusLabel = '❌ FOUT';
-              }
+              if (isCrown && isFastestMode) statusLabel = '🏆 WINNAAR';
+              else if (p.graded === true && isFastestMode && fastestWinner && p.answerTimeMs != null && fastestWinner.answerTimeMs != null) {
+                const dMs = p.answerTimeMs - fastestWinner.answerTimeMs;
+                statusLabel = dMs > 0 ? `✓ Goed (+${formatSpeed(dMs)})` : '✓ Goed (2e)';
+              } else if (p.graded === true) statusLabel = '✅ GOED';
+              else if (p.graded === false) statusLabel = '❌ FOUT';
 
               return `
                 <div class="review-card ${cls}" data-toggle-player="${p.id}">
@@ -2536,20 +3176,7 @@
             }).join('');
 
             rGrid.querySelectorAll('[data-toggle-player]').forEach((cardEl) => {
-              cardEl.onclick = () => {
-                const pl = state.players.get(cardEl.dataset.togglePlayer);
-                if (!pl) return;
-                if (state.settings.quickMode && state.settings.winMode === 'fastest') {
-                  // In quickMode + fastest: clicking a player selects them as the sole round winner
-                  const wasSelected = pl.graded === true;
-                  for (const other of state.players.values()) other.graded = false;
-                  pl.graded = !wasSelected;
-                } else {
-                  pl.graded = pl.graded === true ? false : true;
-                }
-                syncAllPlayers();
-                renderTV();
-              };
+              cardEl.onclick = () => togglePlayerGrade(cardEl.dataset.togglePlayer);
             });
           }
 
@@ -2594,91 +3221,46 @@
         renderSidebar();
       }
 
-      /* ---------------- EVENT LISTENERS (TV) ---------------- */
-      document.getElementById('tvStartGameBtn').onclick = () => {
-        state.phase = 'SPINNING';
-        state.currentCatId = null;
-        isSpinning = false;
+      /* ---------------- TV EVENT LISTENERS ---------------- */
+      document.getElementById('srcMuziekboxBtn').onclick = () => {
+        state.settings.musicSource = 'muziekbox';
         syncAllPlayers();
         renderTV();
       };
+      document.getElementById('srcPhysicalBtn').onclick = () => {
+        state.settings.musicSource = 'physical';
+        syncAllPlayers();
+        renderTV();
+      };
+      document.querySelectorAll('#tvGenrePills .genre-pill').forEach((b) => {
+        b.onclick = () => {
+          state.settings.genre = b.dataset.genre;
+          renderTV();
+        };
+      });
 
+      document.getElementById('tvStartGameBtn').onclick = startGame;
       document.getElementById('tvSpinBtn').onclick = spinWheel;
       document.getElementById('wheelCenterBtn').onclick = spinWheel;
-      document.getElementById('tvOpenAnswersBtn').onclick = openAnswers;
+      document.getElementById('tvOpenAnswersBtn').onclick = triggerCountdownAndOpen;
+      document.getElementById('tvReadySkipSongBtn').onclick = () => loadNextTrackForRound(false);
+      document.getElementById('tvAudioToggleBtn').onclick = toggleAudio;
+      document.getElementById('tvAudioReplayBtn').onclick = () => playCurrentTrack(true);
+      document.getElementById('tvAudioSkipBtn').onclick = () => loadNextTrackForRound(true);
+      document.getElementById('tvRevealReplayBtn').onclick = () => playCurrentTrack(true);
 
       document.getElementById('tvBackToLobbyBtn').onclick = () => {
-        stopTimer();
+        stopAudio(); stopTimer(); clearCountdown();
         state.phase = 'LOBBY';
-        syncAllPlayers();
-        renderTV();
-      };
-
-      const doRespin = () => {
-        stopTimer();
-        state.round = Math.max(0, state.round - 1);
-        state.currentCatId = null;
-        state.phase = 'SPINNING';
         syncAllPlayers();
         renderTV();
       };
       document.getElementById('tvRespinBtn').onclick = doRespin;
       document.getElementById('tvReadyRespinBtn').onclick = doRespin;
-
-      document.getElementById('tvRevealBtn').onclick = () => {
-        stopTimer();
-        state.phase = 'REVIEWING';
-        syncAllPlayers();
-        renderTV();
-      };
-
-      document.getElementById('tvAllCorrectBtn').onclick = () => {
-        for (const p of state.players.values()) p.graded = true;
-        syncAllPlayers();
-        renderTV();
-      };
-
-      document.getElementById('tvAllWrongBtn').onclick = () => {
-        for (const p of state.players.values()) p.graded = false;
-        syncAllPlayers();
-        renderTV();
-      };
-
-      document.getElementById('tvReleasePicksBtn').onclick = () => {
-        const winIds = new Set(computeRoundWinners());
-        for (const p of state.players.values()) {
-          if (winIds.has(p.id)) {
-            p.canPick = true;
-            p.pickedThisRound = false;
-          } else {
-            p.canPick = false;
-            p.pickedThisRound = false;
-          }
-        }
-        if (winIds.size === 0 || state.players.size === 0) {
-          state.currentCatId = null;
-          state.phase = 'SPINNING';
-        } else {
-          state.phase = 'PICKING';
-          SoundFX.join();
-        }
-        syncAllPlayers();
-        renderTV();
-      };
-
-      const goNextRound = () => {
-        for (const p of state.players.values()) {
-          p.canPick = false;
-          p.answer = null;
-          p.answerTimeMs = null;
-          p.graded = null;
-          p.pickedThisRound = false;
-        }
-        state.currentCatId = null;
-        state.phase = 'SPINNING';
-        syncAllPlayers();
-        renderTV();
-      };
+      document.getElementById('tvRevealBtn').onclick = revealAnswers;
+      document.getElementById('tvAllCorrectBtn').onclick = () => { for (const p of state.players.values()) p.graded = true; syncAllPlayers(); renderTV(); };
+      document.getElementById('tvAllWrongBtn').onclick = () => { for (const p of state.players.values()) p.graded = false; syncAllPlayers(); renderTV(); };
+      document.getElementById('tvReleasePicksBtn').onclick = releasePicks;
       document.getElementById('tvNextRoundBtn').onclick = goNextRound;
 
       document.getElementById('tvContinueFullCardBtn').onclick = () => {
@@ -2691,6 +3273,7 @@
       };
 
       document.getElementById('tvNewMatchBtn').onclick = () => {
+        stopAudio();
         state.goal = 'LINE';
         state.winners = [];
         state.round = 0;
@@ -2698,11 +3281,7 @@
         for (const p of state.players.values()) {
           p.card = generateBingoCard();
           p.marks = createEmptyMarks(state.settings.freeCenter);
-          p.answer = null;
-          p.answerTimeMs = null;
-          p.graded = null;
-          p.canPick = false;
-          p.pickedThisRound = false;
+          p.answer = null; p.answerTimeMs = null; p.graded = null; p.canPick = false; p.pickedThisRound = false;
         }
         state.phase = 'SPINNING';
         syncAllPlayers();
@@ -2713,12 +3292,10 @@
         timerPaused = !timerPaused;
         document.getElementById('tvTimerPauseBtn').textContent = timerPaused ? '▶ Hervat' : '⏸ Pauze';
       };
-
       document.getElementById('tvTimerPlusBtn').onclick = () => {
         timerRemaining += 15;
         document.getElementById('tvTimerText').textContent = `${timerRemaining}s`;
       };
-
       document.getElementById('tvCopyUrlBtn').onclick = async () => {
         try {
           await navigator.clipboard.writeText(getJoinUrl());
@@ -2727,20 +3304,12 @@
           setTimeout(() => { b.textContent = '📋 Kopieer link'; }, 1800);
         } catch (_) {}
       };
-
-      document.getElementById('tvOpenTestTabBtn').onclick = () => {
-        window.open(getJoinUrl(), '_blank');
-      };
-
-      document.getElementById('tvSwitchToMobileBtn').onclick = () => {
-        location.href = getJoinUrl();
-      };
-
+      document.getElementById('tvOpenTestTabBtn').onclick = () => window.open(getJoinUrl(), '_blank');
+      document.getElementById('tvSwitchToMobileBtn').onclick = () => { location.href = getJoinUrl(); };
       document.getElementById('tvSoundBtn').onclick = () => {
         SoundFX.setEnabled(!SoundFX.isEnabled());
-        document.getElementById('tvSoundBtn').textContent = SoundFX.isEnabled() ? '🔊 Geluid aan' : '🔇 Gedempt';
+        document.getElementById('tvSoundBtn').textContent = SoundFX.isEnabled() ? '🔊 SFX aan' : '🔇 SFX uit';
       };
-
       document.getElementById('tvFsBtn').onclick = () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
         else document.exitFullscreen?.().catch(() => {});
@@ -2749,6 +3318,9 @@
       // Settings modal
       const modal = document.getElementById('settingsModal');
       document.getElementById('tvSettingsBtn').onclick = () => {
+        document.getElementById('setMusicSource').value = state.settings.musicSource;
+        document.getElementById('setGenre').value = state.settings.genre;
+        document.getElementById('setCountdown').value = String(state.settings.countdownSec);
         document.getElementById('setWinMode').value = state.settings.winMode;
         document.getElementById('setUseGold').checked = state.settings.useGold;
         document.getElementById('setYearMargin').value = String(state.settings.yearMargin);
@@ -2759,6 +3331,9 @@
       };
       document.getElementById('closeSettingsBtn').onclick = () => modal.classList.add('hidden');
       document.getElementById('saveSettingsBtn').onclick = () => {
+        state.settings.musicSource = document.getElementById('setMusicSource').value || 'muziekbox';
+        state.settings.genre = document.getElementById('setGenre').value || 'all';
+        state.settings.countdownSec = parseInt(document.getElementById('setCountdown').value, 10) || 0;
         state.settings.winMode = document.getElementById('setWinMode').value || 'fastest';
         state.settings.useGold = document.getElementById('setUseGold').checked;
         state.settings.yearMargin = parseInt(document.getElementById('setYearMargin').value, 10) || 2;
@@ -2771,23 +3346,18 @@
         drawWheel();
       };
 
-      // Keyboard shortcut: Space drives the round smoothly!
+      // Spacebar shortcut
       document.addEventListener('keydown', (e) => {
         if (e.code === 'Space' && !modal.classList.contains('hidden')) return;
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         if (e.code !== 'Space') return;
         if (state.phase === 'SPINNING' && !isSpinning && !state.currentCatId) {
-          e.preventDefault();
-          spinWheel();
-        } else if (state.phase === 'READY') {
-          e.preventDefault();
-          openAnswers();
+          e.preventDefault(); spinWheel();
+        } else if (state.phase === 'READY' && !state.trackLoading) {
+          e.preventDefault(); triggerCountdownAndOpen();
         } else if (state.phase === 'PICKING') {
           const stillPicking = Array.from(state.players.values()).some((p) => p.canPick && !p.pickedThisRound);
-          if (!stillPicking) {
-            e.preventDefault();
-            goNextRound();
-          }
+          if (!stillPicking) { e.preventDefault(); goNextRound(); }
         }
       });
 
@@ -2796,7 +3366,7 @@
     }
 
     /* =====================================================================
-       MOBILE PLAYER CONTROLLER
+       MOBILE PLAYER CONTROLLER (with Instant Reconnect + DJ Remote!)
     ===================================================================== */
     function initMobilePlayer(initialRoom) {
       document.getElementById('playerRoot').classList.remove('hidden');
@@ -2805,6 +3375,7 @@
       let roomCode = (initialRoom || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       let playerId = null;
       let playerName = '';
+      let isDJ = false;
       let clientNet = null;
       let serverState = null;
       let standaloneMode = false;
@@ -2815,16 +3386,26 @@
 
       const roomInput = document.getElementById('joinRoomInput');
       const nameInput = document.getElementById('joinNameInput');
+      const djCheck = document.getElementById('joinIsDjCheck');
       roomInput.value = roomCode;
 
-      // Restore previous player profile for convenience
+      function storageKey(rc) { return `tvgames_beatbingo_room_${rc}`; }
+
+      function saveSession(rc, data) {
+        try { localStorage.setItem(storageKey(rc), JSON.stringify(data)); } catch (_) {}
+      }
+
+      function loadSession(rc) {
+        try { return JSON.parse(localStorage.getItem(storageKey(rc)) || 'null'); } catch (_) { return null; }
+      }
+
       try {
         const savedProfile = JSON.parse(localStorage.getItem('tvgames_profile') || '{}');
         if (savedProfile.name) nameInput.value = savedProfile.name;
         if (savedProfile.avatar && AVATARS.includes(savedProfile.avatar)) selectedAvatar = savedProfile.avatar;
+        if (typeof savedProfile.isDJ === 'boolean') djCheck.checked = savedProfile.isDJ;
       } catch (_) {}
 
-      // Render avatar picker
       const avGrid = document.getElementById('avatarGrid');
       function renderAvatars() {
         avGrid.innerHTML = AVATARS.map((av) =>
@@ -2836,42 +3417,48 @@
       }
       renderAvatars();
 
-      function storageKey(rc) { return `tvgames_beatbingo_room_${rc}`; }
-
-      function saveLocalCard(rc, id, card, marks) {
-        try {
-          localStorage.setItem(storageKey(rc), JSON.stringify({ id, card, marks }));
-        } catch (_) {}
+      function sendHello(saved) {
+        if (!clientNet) return;
+        clientNet.send({
+          type: 'HELLO',
+          name: playerName,
+          avatar: selectedAvatar,
+          isDJ,
+          savedCard: saved?.card || serverState?.me?.card || null,
+          savedMarks: saved?.marks || serverState?.me?.marks || null
+        });
       }
 
-      function loadLocalCard(rc) {
-        try {
-          return JSON.parse(localStorage.getItem(storageKey(rc)) || 'null');
-        } catch (_) { return null; }
+      function sendDjCmd(action, extra) {
+        if (!clientNet) return;
+        clientNet.send(Object.assign({ type: 'DJ_CMD', action }, extra || {}));
       }
 
-      function joinRoom() {
+      function joinRoom(autoFromSaved) {
         const rc = roomInput.value.trim().toUpperCase();
         const nm = nameInput.value.trim();
         const err = document.getElementById('joinErrorMsg');
         if (rc.length < 3) {
-          err.textContent = 'Vul eerst de 4-letter kamercode van de TV in.';
-          err.classList.remove('hidden');
+          if (!autoFromSaved) { err.textContent = 'Vul eerst de 4-letter kamercode van de TV in.'; err.classList.remove('hidden'); }
           return;
         }
         if (!nm) {
-          err.textContent = 'Vul even je naam in zodat je op de TV verschijnt!';
-          err.classList.remove('hidden');
+          if (!autoFromSaved) { err.textContent = 'Vul even je naam in zodat je op de TV verschijnt!'; err.classList.remove('hidden'); }
           return;
         }
         err.classList.add('hidden');
 
         roomCode = rc;
         playerName = nm.slice(0, 16);
-        try { localStorage.setItem('tvgames_profile', JSON.stringify({ name: playerName, avatar: selectedAvatar })); } catch (_) {}
+        isDJ = !!djCheck.checked;
+        try { localStorage.setItem('tvgames_profile', JSON.stringify({ name: playerName, avatar: selectedAvatar, isDJ })); } catch (_) {}
 
-        const saved = loadLocalCard(roomCode);
+        const saved = loadSession(roomCode);
         playerId = saved?.id || makePlayerId();
+        saveSession(roomCode, {
+          id: playerId, name: playerName, avatar: selectedAvatar, isDJ,
+          card: saved?.card || null, marks: saved?.marks || null, joined: true
+        });
 
         standaloneMode = false;
         document.getElementById('playerJoinView').classList.add('hidden');
@@ -2880,6 +3467,7 @@
         document.getElementById('pTopAvatar').textContent = selectedAvatar;
         document.getElementById('pTopName').textContent = playerName;
         document.getElementById('pTopRoom').textContent = `Kamer ${roomCode}`;
+        document.getElementById('pDjToggleBtn').classList.toggle('active', isDJ);
 
         if (clientNet) clientNet.destroy();
         clientNet = createClientTransport(
@@ -2888,12 +3476,15 @@
           (payload) => {
             if (!payload) return;
             if (payload.type === '__CONNECTED__') {
-              sendHello(saved);
+              sendHello(loadSession(roomCode));
               return;
             }
             if (payload.type === 'STATE') {
               serverState = payload;
-              saveLocalCard(roomCode, playerId, payload.me.card, payload.me.marks);
+              saveSession(roomCode, {
+                id: playerId, name: playerName, avatar: selectedAvatar, isDJ,
+                card: payload.me.card, marks: payload.me.marks, joined: true
+              });
               if (payload.round !== draftRound) {
                 draftRound = payload.round;
                 draftAnswer = payload.category?.inputType === 'year' ? 1995 : (payload.category?.inputType === 'double' ? { artist: '', title: '' } : '');
@@ -2907,21 +3498,9 @@
           }
         );
 
-        // Send initial HELLO (covers BroadcastChannel immediately and retries once)
         sendHello(saved);
-        setTimeout(() => { if (!serverState) sendHello(saved); }, 1000);
+        setTimeout(() => { if (!serverState) sendHello(saved); }, 900);
         renderPlayer();
-      }
-
-      function sendHello(saved) {
-        if (!clientNet) return;
-        clientNet.send({
-          type: 'HELLO',
-          name: playerName,
-          avatar: selectedAvatar,
-          savedCard: saved?.card || null,
-          savedMarks: saved?.marks || null
-        });
       }
 
       function openStandalone() {
@@ -2931,6 +3510,7 @@
         document.getElementById('playerJoinView').classList.add('hidden');
         document.getElementById('playerPlayView').classList.remove('hidden');
         document.getElementById('standaloneFooter').classList.remove('hidden');
+        document.getElementById('pDjDock').classList.add('hidden');
         document.getElementById('pTopAvatar').textContent = selectedAvatar;
         document.getElementById('pTopName').textContent = nameInput.value.trim() || 'Losse kaart';
         document.getElementById('pTopRoom').textContent = 'Offline modus · Tik vrij aan';
@@ -2942,7 +3522,6 @@
         const gridEl = document.getElementById('pBingoGrid');
         const winSet = new Set((winCells || []).map(([r, c]) => `${r},${c}`));
 
-        // Check if target color still has unmarked cells; if none left -> wildcard!
         let wildcard = pickColor === 'gold' || pickColor === 'ANY';
         if (pickColor && !wildcard) {
           const anyFree = card.some((row, ri) => row.some((col, ci) => col === pickColor && !marks[ri][ci]));
@@ -2974,7 +3553,6 @@
                   renderPlayer();
                 } else {
                   clientNet.send({ type: 'PICK_CELL', round: serverState.round, r, c });
-                  // Optimistic lock
                   serverState.me.canPick = false;
                   serverState.me.pickedThisRound = true;
                   serverState.me.marks[r][c] = true;
@@ -2987,6 +3565,71 @@
         }
       }
 
+      function renderDjDock() {
+        const dock = document.getElementById('pDjDock');
+        if (standaloneMode || !isDJ || !serverState) {
+          dock.classList.add('hidden');
+          return;
+        }
+        dock.classList.remove('hidden');
+        const { phase, isSpinning: tvSpinning, trackReady, settings, category: cat, reviewList, revealedTrack, roundWinners } = serverState;
+        const isBox = settings.musicSource === 'muziekbox';
+
+        let body = '';
+        if (phase === 'LOBBY') {
+          body = `<div class="dj-dock-btns"><button class="btn btn-primary" data-dj="START_GAME">🚀 Start Beat Bingo</button></div>`;
+        } else if (phase === 'SPINNING') {
+          body = `<div class="dj-dock-btns"><button class="btn btn-primary" data-dj="SPIN" ${tvSpinning ? 'disabled' : ''}>${tvSpinning ? '🎰 Rad draait…' : '🎰 Draai het rad'}</button></div>`;
+        } else if (phase === 'READY') {
+          const cd = settings.countdownSec > 0 ? ` (${settings.countdownSec}-2-1!)` : '';
+          body = `<div class="dj-dock-btns">
+            <button class="btn btn-green" data-dj="OPEN_ANSWERS" ${!trackReady ? 'disabled' : ''}>${!trackReady ? '⏳ Nummer laden…' : `▶️ Open antwoorden${cd}`}</button>
+            ${isBox ? '<button class="btn" data-dj="SKIP_SONG" style="flex:0 0 auto;min-width:auto;">⏭</button>' : ''}
+            <button class="btn" data-dj="RESPIN" style="flex:0 0 auto;min-width:auto;">🔄</button>
+          </div>`;
+        } else if (phase === 'COUNTDOWN') {
+          body = `<div style="text-align:center;font-weight:800;color:#fde047;font-size:13px;">⏱ Aftellen op de TV…</div>`;
+        } else if (phase === 'ANSWERING') {
+          body = `<div class="dj-dock-btns">
+            <button class="btn btn-primary" data-dj="REVEAL">👀 Onthul antwoorden</button>
+            ${isBox ? '<button class="btn" data-dj="AUDIO_REPLAY" style="flex:0 0 auto;min-width:auto;">🔁</button>' : ''}
+          </div>`;
+        } else if (phase === 'REVIEWING') {
+          const rw = roundWinners && roundWinners[0];
+          const trackLine = revealedTrack
+            ? `<div style="font-size:12px;color:#e9d5ff;font-weight:700;">🎵 ${escapeHtml(revealedTrack.artist)} — ${escapeHtml(revealedTrack.title)} (${revealedTrack.year})</div>`
+            : '';
+          // Quick couch-grading buttons for DJ!
+          let quickAuto = '';
+          if (!isBox && cat && cat.inputType === 'binary2000') {
+            quickAuto = `<div class="dj-dock-btns" style="margin-bottom:4px;">
+              <button class="btn btn-sm" data-dj-ag="voor2000">◀️ Vóór 2000</button>
+              <button class="btn btn-sm" data-dj-ag="na2000">2000+ ▶️</button>
+            </div>`;
+          }
+          const listHtml = Array.isArray(reviewList) && reviewList.length > 0
+            ? `<div class="dj-grade-list">${reviewList.map((r) => `
+                <button type="button" class="dj-grade-item ${r.isWinner ? 'win' : r.graded === true ? 'good' : ''}" data-dj-grade="${r.id}">
+                  <span><strong>${r.avatar} ${escapeHtml(r.name)}</strong>: ${escapeHtml(r.answerText)}</span>
+                  <span>${r.isWinner ? '🏆' : r.graded === true ? '✅' : r.graded === false ? '❌' : '⚪'} ${r.timeMs != null ? formatSpeed(r.timeMs) : ''}</span>
+                </button>`).join('')}</div>`
+            : '';
+
+          body = `${trackLine}${quickAuto}${listHtml}<div class="dj-dock-btns">
+            <button class="btn btn-green" data-dj="RELEASE_PICKS">${rw ? `🎯 Geef vakje aan ${escapeHtml(rw.name)}` : '➡️ Niemand goed — Volgende'}</button>
+          </div>`;
+        } else if (phase === 'PICKING') {
+          body = `<div class="dj-dock-btns"><button class="btn btn-primary" data-dj="NEXT_ROUND">➡️ Volgende ronde</button></div>`;
+        } else {
+          body = `<div style="text-align:center;font-size:12px;color:var(--muted);">🎉 Beat Bingo! Start op de TV een nieuw potje.</div>`;
+        }
+
+        dock.innerHTML = `<div class="dj-dock-head"><span>🎧 DJ-Bediening op TV</span><span>${isBox ? 'TV Muziekbox' : 'Eigen kaarten'}</span></div>${body}`;
+        dock.querySelectorAll('[data-dj]').forEach((b) => { b.onclick = () => sendDjCmd(b.dataset.dj); });
+        dock.querySelectorAll('[data-dj-grade]').forEach((b) => { b.onclick = () => sendDjCmd('TOGGLE_GRADE', { playerId: b.dataset.djGrade }); });
+        dock.querySelectorAll('[data-dj-ag]').forEach((b) => { b.onclick = () => sendDjCmd('AUTO_GRADE', { val: b.dataset.djAg }); });
+      }
+
       function renderPlayer() {
         const banner = document.getElementById('pActionBanner');
 
@@ -2996,9 +3639,10 @@
           banner.style.background = ev.hasBingo ? 'rgba(250, 204, 21, 0.2)' : 'rgba(255,255,255,0.06)';
           banner.style.borderColor = ev.hasBingo ? '#fde047' : 'var(--border)';
           banner.innerHTML = ev.hasBingo
-            ? `<div style="text-align:center;font-size:20px;font-weight:900;color:#fde047;">🏆 BINGO! 5 op een rij!</div>`
-            : `<div style="font-size:14px;color:#cbd5e1;text-align:center;">🃏 <strong>Losse Bingokaart:</strong> Tik zelf op een vakje om het af te strepen of weer los te maken.</div>`;
+            ? `<div style="text-align:center;font-size:20px;font-weight:900;color:#fde047;">🏆 BEAT BINGO! 5 op een rij!</div>`
+            : `<div style="font-size:14px;color:#cbd5e1;text-align:center;">🃏 <strong>Losse Bingokaart:</strong> Tik zelf op een vakje om het af te strepen.</div>`;
           renderBingoGrid(standaloneCard, standaloneMarks, null, ev.winningCells);
+          renderDjDock();
           return;
         }
 
@@ -3006,14 +3650,14 @@
           banner.innerHTML = `
             <div style="text-align:center;padding:8px 0;">
               <div style="font-size:16px;font-weight:800;">📡 Verbinden met TV-kamer ${escapeHtml(roomCode)}…</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:6px;">Blijf op dit scherm, je bingokaart verschijnt zodra de TV antwoordt.</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:6px;">Blijf op dit scherm, of tik op 🔄 als het even duurt.</div>
             </div>`;
+          renderDjDock();
           return;
         }
 
-        const { phase, category: cat, me, settings, winners, roundWinners } = serverState;
+        const { phase, category: cat, me, settings, winners, roundWinners, countdownVal } = serverState;
         const ev = me.eval || evaluateCard(me.marks);
-        const fmtSec = (ms) => (ms != null && isFinite(ms)) ? (ms / 1000).toFixed(1).replace('.', ',') + 's' : '';
         const rw = (roundWinners && roundWinners.length > 0) ? roundWinners[0] : null;
         document.getElementById('pScoreText').textContent = `${ev.totalMarked}/25`;
 
@@ -3025,26 +3669,31 @@
           banner.innerHTML = `
             <div style="text-align:center;">
               <div style="font-size:17px;font-weight:800;">✅ Je zit in de kamer!</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:4px;">${settings.winMode === 'fastest' ? '⚡ Snelste goede antwoord wint het vakje!' : 'Hieronder staat jouw unieke 5×5 kaart.'} Wacht tot de host start op de TV.</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px;">${settings.winMode === 'fastest' ? '⚡ Snelste goede antwoord wint het vakje!' : 'Hieronder staat jouw unieke 5×5 kaart.'}</div>
             </div>`;
         } else if (phase === 'SPINNING') {
-          banner.innerHTML = `
-            <div style="text-align:center;padding:6px 0;">
-              <div style="font-size:18px;font-weight:900;color:#fde047;">🎰 Kijk op de TV — het rad draait!</div>
-            </div>`;
+          banner.innerHTML = `<div style="text-align:center;padding:6px 0;"><div style="font-size:18px;font-weight:900;color:#fde047;">🎰 Kijk op de TV — het rad draait!</div></div>`;
         } else if (phase === 'READY' && cat) {
           banner.style.background = `linear-gradient(135deg, ${cat.bg1}cc, ${cat.bg2}88)`;
           banner.style.borderColor = cat.color;
           banner.innerHTML = `
             <div style="text-align:center;padding:4px 0;">
               <div style="font-size:19px;font-weight:900;">${cat.icon} ${cat.name}</div>
-              <div style="font-size:14px;margin-top:6px;opacity:0.95;">🎧 <strong>Klaar voor de start!</strong></div>
-              <div style="font-size:12px;margin-top:3px;opacity:0.85;">De antwoorden openen zodra de host de muziek start…</div>
+              <div style="font-size:14px;margin-top:5px;opacity:0.95;">🎧 <strong>Klaar voor de start!</strong></div>
+              <div style="font-size:12px;margin-top:3px;opacity:0.86;">${isDJ ? 'Zet het nummer aan en tik onderaan op ▶️ Open antwoorden!' : 'Antwoorden openen voor iedereen tegelijk zodra de DJ start…'}</div>
+            </div>`;
+        } else if (phase === 'COUNTDOWN' && cat) {
+          banner.style.background = `linear-gradient(135deg, ${cat.bg1}, ${cat.bg2})`;
+          banner.style.borderColor = '#fde047';
+          banner.innerHTML = `
+            <div style="text-align:center;padding:4px 0;">
+              <div style="font-size:14px;font-weight:800;opacity:0.9;">${cat.icon} ${cat.name}</div>
+              <div style="font-size:52px;font-weight:900;color:#fde047;line-height:1.1;">${countdownVal}</div>
+              <div style="font-size:13px;font-weight:700;">Vingers klaar…</div>
             </div>`;
         } else if (phase === 'ANSWERING' && cat) {
           banner.style.background = `linear-gradient(135deg, ${cat.bg1}dd, ${cat.bg2}aa)`;
           banner.style.borderColor = cat.color;
-
           if (settings.quickMode) {
             banner.innerHTML = `
               <div style="text-align:center;">
@@ -3052,12 +3701,11 @@
                 <div style="font-size:13px;opacity:0.92;margin-top:4px;">Luister naar het nummer! De host wijst straks de snelste winnaar aan.</div>
               </div>`;
           } else if (me.answer !== null && me.answer !== '') {
-            const tStr = fmtSec(me.answerTimeMs);
             banner.innerHTML = `
               <div style="text-align:center;">
                 <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.12em;font-weight:800;opacity:0.9;">${cat.icon} ${cat.name}</div>
-                <div style="font-size:18px;font-weight:900;margin-top:6px;">🔒 Ingeleverd${tStr ? ` in ${tStr}` : ''}!</div>
-                <div style="font-size:14px;opacity:0.92;margin-top:4px;">Wacht tot de antwoorden op de TV worden onthuld…</div>
+                <div style="font-size:18px;font-weight:900;margin-top:5px;">🔒 Ingeleverd${me.answerTimeMs != null ? ` in ${formatSpeed(me.answerTimeMs)}` : ''}!</div>
+                <div style="font-size:13px;opacity:0.9;margin-top:4px;">Wacht tot de antwoorden worden onthuld…</div>
               </div>`;
           } else {
             renderAnswerInput(banner, cat, settings);
@@ -3067,7 +3715,7 @@
           if (settings.winMode === 'fastest' && me.isRoundWinner) {
             badge = `<span style="color:#fde047;">🏆 SNELSTE GOEDE ANTWOORD!</span>`;
           } else if (me.graded === true && settings.winMode === 'fastest' && rw) {
-            badge = `<span style="color:#86efac;">✓ Ook goed</span><div style="font-size:13px;color:var(--muted);margin-top:3px;">Maar ${rw.avatar} ${escapeHtml(rw.name)} was sneller (${fmtSec(rw.timeMs)})!</div>`;
+            badge = `<span style="color:#86efac;">✓ Ook goed</span><div style="font-size:13px;color:var(--muted);margin-top:3px;">Maar ${rw.avatar} ${escapeHtml(rw.name)} was sneller (${formatSpeed(rw.timeMs)})!</div>`;
           } else if (me.graded === true) {
             badge = '<span style="color:#86efac;">✅ GOED!</span>';
           } else if (me.graded === false) {
@@ -3089,36 +3737,29 @@
                 <div style="font-size:20px;font-weight:900;color:#fde047;">${settings.winMode === 'fastest' ? '🏆 JIJ WAS HET SNELST!' : '🎉 GOED! Kies jouw vakje!'}</div>
                 <div style="font-size:14px;margin-top:4px;">
                   ${cat.id === 'gold' || !hasFree
-                    ? '⭐ JOKER — tik op een willekeurig nog vrij vakje op je kaart!'
+                    ? '⭐ JOKER — tik op een willekeurig vrij vakje op je kaart!'
                     : `Tik op één van de pulserende <strong>${(cat.short || cat.name).toUpperCase()}</strong>-vakjes hieronder!`}
                 </div>
               </div>`;
           } else if (me.pickedThisRound) {
-            banner.innerHTML = `
-              <div style="text-align:center;">
-                <div style="font-size:17px;font-weight:800;color:#86efac;">✨ Vakje afgestreept!</div>
-                <div style="font-size:13px;color:var(--muted);margin-top:4px;">Even wachten op de volgende ronde…</div>
-              </div>`;
+            banner.innerHTML = `<div style="text-align:center;"><div style="font-size:17px;font-weight:800;color:#86efac;">✨ Vakje afgestreept!</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">Klaar voor de volgende ronde…</div></div>`;
           } else {
             const winText = rw
-              ? `${rw.avatar} <strong>${escapeHtml(rw.name)}</strong>${rw.timeMs ? ` (${fmtSec(rw.timeMs)})` : ''} won deze ronde en kiest nu een vakje.`
+              ? `${rw.avatar} <strong>${escapeHtml(rw.name)}</strong>${rw.timeMs ? ` (${formatSpeed(rw.timeMs)})` : ''} won deze ronde en kiest nu een vakje.`
               : 'De winnaar kiest nu een vakje. Volgende nummer is voor jou!';
-            banner.innerHTML = `
-              <div style="text-align:center;">
-                <div style="font-size:16px;font-weight:800;">${me.graded === true ? '⚡ Net te laat!' : 'Helaas deze ronde!'}</div>
-                <div style="font-size:13px;color:var(--muted);margin-top:4px;">${winText}</div>
-              </div>`;
+            banner.innerHTML = `<div style="text-align:center;"><div style="font-size:16px;font-weight:800;">${me.graded === true ? '⚡ Net te laat!' : 'Helaas deze ronde!'}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">${winText}</div></div>`;
           }
         } else if (phase === 'BINGO') {
           const iWon = winners.some((w) => w.id === me.id);
           banner.style.background = iWon ? 'rgba(250, 204, 21, 0.22)' : 'rgba(168, 85, 247, 0.2)';
           banner.style.borderColor = iWon ? '#fde047' : '#c084fc';
           banner.innerHTML = iWon
-            ? `<div style="text-align:center;"><div style="font-size:24px;font-weight:900;color:#fde047;">🏆 JIJ HEBT BINGO!! 🎉</div></div>`
-            : `<div style="text-align:center;"><div style="font-size:18px;font-weight:900;">🎉 BINGO voor ${winners.map((w) => `${w.avatar} ${escapeHtml(w.name)}`).join(' & ')}!</div></div>`;
+            ? `<div style="text-align:center;"><div style="font-size:24px;font-weight:900;color:#fde047;">🏆 JIJ HEBT BEAT BINGO!! 🎉</div></div>`
+            : `<div style="text-align:center;"><div style="font-size:18px;font-weight:900;">🎉 BEAT BINGO voor ${winners.map((w) => `${w.avatar} ${escapeHtml(w.name)}`).join(' & ')}!</div></div>`;
         }
 
         renderBingoGrid(me.card, me.marks, pickColor, ev.winningCells);
+        renderDjDock();
       }
 
       function submitAnswer(val) {
@@ -3136,24 +3777,18 @@
               <button type="button" class="choice-btn" data-bin="voor2000">◀️ Vóór 2000<br><small style="opacity:.8">≤ 1999</small></button>
               <button type="button" class="choice-btn" data-bin="na2000">2000 of later ▶️<br><small style="opacity:.8">≥ 2000</small></button>
             </div>`;
-          container.querySelectorAll('[data-bin]').forEach((b) => {
-            b.onclick = () => submitAnswer(b.dataset.bin);
-          });
+          container.querySelectorAll('[data-bin]').forEach((b) => { b.onclick = () => submitAnswer(b.dataset.bin); });
           return;
         }
-
         if (cat.inputType === 'decade') {
           container.innerHTML = `
             <div style="text-align:center;font-weight:900;font-size:18px;">${cat.icon} ${cat.name}</div>
             <div class="choice-grid decades">
               ${DECADES.map((d) => `<button type="button" class="choice-btn" data-dec="${d}">${d}</button>`).join('')}
             </div>`;
-          container.querySelectorAll('[data-dec]').forEach((b) => {
-            b.onclick = () => submitAnswer(b.dataset.dec);
-          });
+          container.querySelectorAll('[data-dec]').forEach((b) => { b.onclick = () => submitAnswer(b.dataset.dec); });
           return;
         }
-
         if (cat.inputType === 'year') {
           let yr = parseInt(draftAnswer, 10) || 1995;
           container.innerHTML = `
@@ -3171,19 +3806,14 @@
           const rngEl = document.getElementById('pYearRange');
           const syncY = (v) => {
             yr = Math.max(1940, Math.min(2026, parseInt(v, 10) || 1995));
-            draftAnswer = yr;
-            numEl.value = yr;
-            rngEl.value = Math.max(1955, Math.min(2026, yr));
+            draftAnswer = yr; numEl.value = yr; rngEl.value = Math.max(1955, Math.min(2026, yr));
           };
           numEl.oninput = () => syncY(numEl.value);
           rngEl.oninput = () => syncY(rngEl.value);
-          container.querySelectorAll('[data-dy]').forEach((b) => {
-            b.onclick = () => syncY(yr + parseInt(b.dataset.dy, 10));
-          });
+          container.querySelectorAll('[data-dy]').forEach((b) => { b.onclick = () => syncY(yr + parseInt(b.dataset.dy, 10)); });
           document.getElementById('pYearSubmitBtn').onclick = () => submitAnswer(String(yr));
           return;
         }
-
         if (cat.inputType === 'double') {
           const cur = (typeof draftAnswer === 'object' && draftAnswer) ? draftAnswer : { artist: '', title: '' };
           container.innerHTML = `
@@ -3202,7 +3832,6 @@
           return;
         }
 
-        // Standard text input (Artist or Title)
         container.innerHTML = `
           <div style="text-align:center;font-weight:900;font-size:18px;">${cat.icon} ${cat.name}</div>
           <input id="pTextAns" class="input-field" placeholder="${escapeHtml(cat.placeholder || 'Typ je antwoord…')}" value="${escapeHtml(typeof draftAnswer === 'string' ? draftAnswer : '')}" />
@@ -3214,8 +3843,22 @@
         inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
       }
 
-      document.getElementById('joinSubmitBtn').onclick = joinRoom;
-      nameInput.onkeydown = (e) => { if (e.key === 'Enter') joinRoom(); };
+      document.getElementById('joinSubmitBtn').onclick = () => joinRoom(false);
+      nameInput.onkeydown = (e) => { if (e.key === 'Enter') joinRoom(false); };
+      document.getElementById('pDjToggleBtn').onclick = () => {
+        isDJ = !isDJ;
+        document.getElementById('pDjToggleBtn').classList.toggle('active', isDJ);
+        try {
+          const prof = JSON.parse(localStorage.getItem('tvgames_profile') || '{}');
+          prof.isDJ = isDJ;
+          localStorage.setItem('tvgames_profile', JSON.stringify(prof));
+        } catch (_) {}
+        sendHello(loadSession(roomCode));
+        renderDjDock();
+      };
+      document.getElementById('pReconnectBtn').onclick = () => {
+        if (clientNet) clientNet.forceReconnect();
+      };
       document.getElementById('openStandaloneCardBtn').onclick = openStandalone;
       document.getElementById('standaloneNewCardBtn').onclick = () => {
         standaloneCard = generateBingoCard();
@@ -3230,20 +3873,28 @@
       document.getElementById('switchToTvBtn').onclick = () => {
         location.href = location.href.split('?')[0];
       };
+
+      // Auto-rejoin if iOS/Android reloaded the tab for the same active room!
+      if (roomCode) {
+        const existing = loadSession(roomCode);
+        if (existing && existing.joined && existing.name) {
+          nameInput.value = existing.name;
+          if (existing.avatar && AVATARS.includes(existing.avatar)) selectedAvatar = existing.avatar;
+          djCheck.checked = !!existing.isDJ;
+          joinRoom(true);
+        }
+      }
     }
 
     /* =====================================================================
-       BOOT ROUTER: ?room=XXXX => Mobile Player, otherwise => TV Host
+       BOOT ROUTER
     ===================================================================== */
     (function boot() {
       const params = new URLSearchParams(location.search);
       const room = params.get('room');
       const mode = params.get('mode');
-      if (room || mode === 'player') {
-        initMobilePlayer(room || '');
-      } else {
-        initTVHost();
-      }
+      if (room || mode === 'player') initMobilePlayer(room || '');
+      else initTVHost();
     })();
   </script>
 </body>
