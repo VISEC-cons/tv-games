@@ -1,0 +1,514 @@
+<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Games Hub</title>
+  <style>
+    :root {
+      --bg-0: #070712;
+      --bg-1: #0f1024;
+      --card: rgba(255, 255, 255, 0.055);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #a855f7;
+      --accent-2: #38bdf8;
+      --gold: #facc15;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient TV living-room glow */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(168, 85, 247, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(234, 179, 8, 0.12), transparent 45%),
+        linear-gradient(180deg, #070712 0%, #0d0e22 100%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: clamp(20px, 3vw, 44px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #a855f7, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.35);
+    }
+
+    .brand h1 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: clamp(13px, 1.2vw, 16px);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .section-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px;
+      min-height: 320px;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(.2,.8,.2,1), border-color 0.22s ease, box-shadow 0.22s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .game-card.playable {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(168, 85, 247, 0.28), transparent 55%),
+        radial-gradient(circle at 10% 90%, rgba(34, 197, 94, 0.18), transparent 50%),
+        rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+
+    .game-card.playable.theme-nye {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(250, 204, 21, 0.26), transparent 55%),
+        radial-gradient(circle at 12% 88%, rgba(236, 72, 153, 0.22), transparent 52%),
+        rgba(255, 255, 255, 0.06);
+    }
+
+    .game-card.playable:hover,
+    .game-card.playable:focus-visible,
+    .game-card.playable.selected {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #c084fc;
+      box-shadow: 0 24px 60px rgba(168, 85, 247, 0.32), 0 0 0 3px rgba(192, 132, 252, 0.25);
+      outline: none;
+    }
+
+    .game-card.playable.theme-nye:hover,
+    .game-card.playable.theme-nye:focus-visible,
+    .game-card.playable.theme-nye.selected {
+      border-color: #fde047;
+      box-shadow: 0 24px 60px rgba(250, 204, 21, 0.28), 0 0 0 3px rgba(250, 204, 21, 0.22);
+    }
+
+    .game-card.coming-soon {
+      opacity: 0.56;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .game-art {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      background: linear-gradient(135deg, rgba(168,85,247,.35), rgba(59,130,246,.35));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .game-card.theme-nye .game-art {
+      background: linear-gradient(135deg, rgba(250,204,21,.34), rgba(236,72,153,.36));
+    }
+
+    .vinyl-spin {
+      animation: spin 10s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge.new-tag {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fef08a;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .badge.soon {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .game-card h2 {
+      font-size: clamp(24px, 2.2vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .game-card .desc {
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .color-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .play-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0b0717;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+    }
+
+    .how-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .how-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .how-num {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">📺</div>
+        <div>
+          <h1>TV Games Hub</h1>
+          <p>Speel samen op de TV · Iedereen doet mee op z'n eigen mobiel via QR</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="fsBtn" title="Volledig scherm (F)">
+          <span id="fsIcon">⛶</span>
+          <span id="fsLabel">Fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="section-label">Kies een game (<span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Enter</span>)</div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </main>
+
+    <footer class="how-bar">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div>Sluit je laptop via <strong>HDMI</strong> aan op de TV en zet op <strong>Fullscreen</strong> (<span class="kbd">F</span>).</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div>Kies een game en laat de <strong>QR-code</strong> op het TV-scherm zien.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div>Spelers scannen de QR met hun <strong>telefoon</strong> en spelen direct tegen elkaar!</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const GAMES = [
+      {
+        id: 'beat-bingo',
+        title: 'Beat Bingo',
+        href: './beat-bingo/index.html',
+        icon: '🪩',
+        spinIcon: true,
+        status: 'SPEELBAAR',
+        playable: true,
+        players: '2–12+ spelers · Solo tegen elkaar',
+        description:
+          'Speel met je eigen muziekkaarten of playlist ieder voor zich! Draai het kleurenrad op de TV, raad als snelste de categorie op je mobiel en streep strategisch jouw unieke 5×5 bingokaart vol.',
+        colors: ['#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444', '#eab308']
+      },
+      {
+        id: 'woordvuurwerk',
+        title: 'WoordVuurwerk 2027',
+        href: './oud-en-nieuw/index.html',
+        icon: '🎆',
+        themeClass: 'theme-nye',
+        badgeClass: 'new-tag',
+        status: 'NIEUW · OUD & NIEUW',
+        playable: true,
+        players: 'Onbeperkt gasten · TV Board + Mobiel',
+        description:
+          'Interactief Oudjaarsavond-feestbord met grote aftelklok naar 2027, live vuurwerk op de TV en elk half uur een pittig woord uit de Dikke Van Dale als meerkeuzequiz op je telefoon!',
+        colors: ['#facc15', '#f97316', '#ec4899', '#38bdf8']
+      },
+      {
+        id: 'slot-3',
+        title: 'Game #3 — Binnenkort',
+        href: null,
+        icon: '🕹️',
+        status: 'BINNENKORT',
+        playable: false,
+        players: 'TV + Mobiel / Controller',
+        description:
+          'Voeg straks eenvoudig nieuwe games toe aan deze hub — alles werkt direct via dezelfde vaste link.'
+      }
+    ];
+
+    const grid = document.getElementById('gamesGrid');
+    let selectedIndex = 0;
+
+    function renderGames() {
+      grid.innerHTML = '';
+      GAMES.forEach((g, idx) => {
+        const el = document.createElement(g.playable ? 'a' : 'div');
+        el.className = `game-card ${g.playable ? 'playable' : 'coming-soon'} ${g.themeClass || ''} ${idx === selectedIndex ? 'selected' : ''}`;
+        if (g.playable) el.href = g.href;
+        el.dataset.idx = idx;
+
+        const dotsHtml = g.colors
+          ? `<div class="color-dots">${g.colors.map(c => `<span class="color-dot" style="background:${c};color:${c}"></span>`).join('')}</div>`
+          : '';
+
+        const badgeCls = g.playable ? (g.badgeClass || '') : 'soon';
+
+        el.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="game-art"><span class="${g.spinIcon ? 'vinyl-spin' : ''}">${g.icon}</span></div>
+              <span class="badge ${badgeCls}">${g.status}</span>
+            </div>
+            <h2>${g.title}</h2>
+            <p class="desc">${g.description}</p>
+            ${dotsHtml}
+          </div>
+          <div class="card-footer">
+            <span>${g.players}</span>
+            ${g.playable ? '<span class="play-cta">Start Game →</span>' : '<span>Nog leeg slot</span>'}
+          </div>
+        `;
+        if (g.playable) {
+          el.addEventListener('mouseenter', () => {
+            selectedIndex = idx;
+            updateSelection();
+          });
+        }
+        grid.appendChild(el);
+      });
+    }
+
+    function updateSelection() {
+      document.querySelectorAll('.game-card').forEach((card, i) => {
+        card.classList.toggle('selected', i === selectedIndex);
+      });
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      const active = !!document.fullscreenElement;
+      document.getElementById('fsLabel').textContent = active ? 'Sluit Fullscreen' : 'Fullscreen';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      } else if (e.key === 'ArrowRight') {
+        const playable = GAMES.map((g, i) => g.playable ? i : -1).filter(i => i >= 0);
+        const pos = playable.indexOf(selectedIndex);
+        selectedIndex = playable[(pos + 1) % playable.length];
+        updateSelection();
+      } else if (e.key === 'ArrowLeft') {
+        const playable = GAMES.map((g, i) => g.playable ? i : -1).filter(i => i >= 0);
+        const pos = playable.indexOf(selectedIndex);
+        selectedIndex = playable[(pos - 1 + playable.length) % playable.length];
+        updateSelection();
+      } else if (e.key === 'Enter') {
+        const g = GAMES[selectedIndex];
+        if (g && g.playable && g.href) window.location.href = g.href;
+      }
+    });
+
+    renderGames();
+  </script>
+</body>
+</html>

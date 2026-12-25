@@ -1,0 +1,3607 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WoordVuurwerk 2027 — Oud & Nieuw TV Board</title>
+  <script src="../shared/qr.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);})()"></script>
+  <style>
+    :root {
+      --bg-0: #04040e;
+      --bg-1: #0b0c22;
+      --panel: rgba(12, 14, 34, 0.72);
+      --panel-strong: rgba(20, 22, 52, 0.85);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-gold: rgba(250, 204, 21, 0.42);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #facc15;
+      --amber: #f97316;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-sky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(250, 204, 21, 0.13), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(236, 72, 153, 0.15), transparent 44%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.14), transparent 46%),
+        linear-gradient(180deg, #04040e 0%, #090a1e 55%, #110c24 100%);
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Shared UI primitives */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #0b0717;
+      border: none;
+      box-shadow: 0 10px 28px rgba(249, 115, 22, 0.36);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fef08a, #fb923c);
+      box-shadow: 0 14px 36px rgba(250, 204, 21, 0.46);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      border: none;
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      color: #fff;
+      border: none;
+      box-shadow: 0 10px 28px rgba(236, 72, 153, 0.36);
+    }
+
+    .btn-lg {
+      padding: 14px 24px;
+      font-size: 17px;
+      border-radius: 15px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .dot.warn { background: #facc15; box-shadow: 0 0 10px #facc15; }
+    .dot.err { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.38);
+    }
+
+    .section-h {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* =====================================================
+       TV HOST ROOT
+    ===================================================== */
+    #tvRoot {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 16px 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tv-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tv-title {
+      font-size: clamp(20px, 2vw, 30px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, #fde047, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .room-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      letter-spacing: 0.16em;
+      padding: 6px 13px;
+      border-radius: 11px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.48);
+      color: #fef08a;
+      font-weight: 900;
+    }
+
+    .mini-clock-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tv-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tv-banner {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fef08a;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Main 2-column TV grid */
+    .tv-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr minmax(310px, 390px);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 540px;
+    }
+
+    /* Floating guest firework shoutout toasts */
+    #toastStream {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .sky-toast {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(15, 16, 38, 0.86);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 0 24px rgba(250, 204, 21, 0.25);
+      font-weight: 800;
+      font-size: 17px;
+      color: #fef9c3;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastFloat 4.2s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+
+    @keyframes toastFloat {
+      0% { opacity: 0; transform: translateY(16px) scale(0.9); }
+      12% { opacity: 1; transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(-6px) scale(1); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.96); }
+    }
+
+    /* ---- STANDBY / COUNTDOWN VIEW ---- */
+    .countdown-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      height: 100%;
+      padding: 8px 6px;
+    }
+
+    .year-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.13);
+      border: 1px solid rgba(250, 204, 21, 0.36);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .big-countdown-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .days-badge {
+      font-size: clamp(16px, 1.8vw, 24px);
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .countdown-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(64px, 10.5vw, 152px);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 36px rgba(250, 204, 21, 0.35));
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-sub {
+      font-size: clamp(15px, 1.4vw, 20px);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .next-q-bar {
+      width: 100%;
+      max-width: 780px;
+      padding: 18px 22px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(56, 189, 248, 0.14));
+      border: 1.5px solid rgba(192, 132, 252, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+
+    .next-q-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .next-q-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .next-q-sub {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #facc15);
+      transition: width 0.5s linear;
+    }
+
+    .last-word-card {
+      width: 100%;
+      max-width: 780px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .last-word-badge {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    /* ---- ACTIVE QUESTION & REVEAL VIEW ---- */
+    .quiz-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .quiz-top-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .word-hero {
+      width: 100%;
+      padding: 22px 24px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(250, 204, 21, 0.22), transparent 50%),
+        radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.26), transparent 55%),
+        rgba(255, 255, 255, 0.055);
+      border: 1.5px solid rgba(250, 204, 21, 0.36);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+      animation: popIn 0.38s cubic-bezier(.2,.9,.3,1.15);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .word-eyebrow {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #fde047;
+      margin-bottom: 6px;
+    }
+
+    .word-big {
+      font-size: clamp(32px, 4.6vw, 66px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: #ffffff;
+      word-break: break-word;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .word-big.ultra-long {
+      font-size: clamp(22px, 2.7vw, 40px);
+    }
+
+    .word-meta-line {
+      margin-top: 8px;
+      font-size: 15px;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .options-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .opt-card {
+      position: relative;
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid var(--opt-border, rgba(255,255,255,0.16));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .opt-card.opt-A { --opt-color: #38bdf8; --opt-border: rgba(56, 189, 248, 0.42); }
+    .opt-card.opt-B { --opt-color: #c084fc; --opt-border: rgba(192, 132, 252, 0.42); }
+    .opt-card.opt-C { --opt-color: #fbbf24; --opt-border: rgba(251, 191, 36, 0.42); }
+    .opt-card.opt-D { --opt-color: #f472b6; --opt-border: rgba(244, 114, 182, 0.42); }
+
+    .opt-card.revealed-correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #22c55e;
+      box-shadow: 0 0 36px rgba(34, 197, 94, 0.42);
+      transform: scale(1.02);
+      z-index: 2;
+    }
+
+    .opt-card.revealed-wrong {
+      opacity: 0.45;
+      filter: saturate(0.5);
+    }
+
+    .opt-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .opt-letter {
+      flex: 0 0 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--opt-color);
+      color: #090714;
+      font-weight: 900;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .opt-card.revealed-correct .opt-letter {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .opt-text {
+      font-size: clamp(16px, 1.45vw, 21px);
+      font-weight: 700;
+      line-height: 1.38;
+      color: #f8fafc;
+    }
+
+    .opt-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .opt-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .opt-bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .opt-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--opt-color);
+      transition: width 0.6s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .opt-card.revealed-correct .opt-bar-fill {
+      background: #22c55e;
+    }
+
+    .reveal-fact-box {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1.5px solid rgba(34, 197, 94, 0.38);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .voter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .voter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .voter-chip.voted {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #bbf7d0;
+    }
+
+    .quiz-footer-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .q-timer-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fde047;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+
+    /* ---- RIGHT SIDEBAR (QR + LEADERBOARD) ---- */
+    .tv-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .qr-compact-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .qr-compact-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+    }
+
+    .qr-thumb {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .qr-thumb svg { display: block; width: 106px; height: 106px; }
+
+    .qr-compact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .qr-compact-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fde047;
+    }
+
+    .leaderboard-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 260px;
+      max-height: calc(100vh - 285px);
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: popIn 0.25s ease;
+    }
+
+    .lb-row.rank-1 {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(249, 115, 22, 0.14));
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+    .lb-row.rank-2 {
+      background: rgba(226, 232, 240, 0.1);
+      border-color: rgba(226, 232, 240, 0.35);
+    }
+    .lb-row.rank-3 {
+      background: rgba(251, 146, 60, 0.12);
+      border-color: rgba(251, 146, 60, 0.35);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lb-rank {
+      width: 24px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .lb-name {
+      font-weight: 800;
+      font-size: 15px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-streak {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fb923c;
+      margin-left: 4px;
+    }
+
+    .lb-score {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fde047;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       MIDNIGHT FINAL COUNTDOWN & CELEBRATION OVERLAY
+    ===================================================== */
+    #midnightOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: radial-gradient(circle at 50% 50%, rgba(20, 12, 48, 0.62), rgba(4, 4, 14, 0.84));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      gap: 22px;
+    }
+
+    .midnight-eyebrow {
+      font-size: clamp(18px, 2.4vw, 32px);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #fef08a;
+    }
+
+    .midnight-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(110px, 24vw, 280px);
+      font-weight: 900;
+      line-height: 0.95;
+      background: linear-gradient(180deg, #ffffff 0%, #fde047 50%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 60px rgba(250, 204, 21, 0.6));
+      animation: midnightPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes midnightPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .happy-new-year {
+      font-size: clamp(46px, 8.5vw, 128px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fef08a, #f97316, #ec4899, #38bdf8, #fef08a);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+      filter: drop-shadow(0 0 40px rgba(250, 204, 21, 0.55));
+    }
+
+    @keyframes shimmer {
+      to { background-position: 220% center; }
+    }
+
+    /* =====================================================
+       MODALS (SETTINGS & BIG QR)
+    ===================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #10122a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .setting-row label { font-weight: 700; font-size: 14px; display: block; }
+    .setting-row small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    .setting-row select, .setting-row input[type="text"] {
+      background: #070816;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .setting-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #facc15;
+      cursor: pointer;
+    }
+
+    /* =====================================================
+       MOBILE PLAYER ROOT
+    ===================================================== */
+    #playerRoot {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mobile-card {
+      background: rgba(13, 15, 36, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.38);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .avatar-opt {
+      font-size: 25px;
+      padding: 8px 0;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      text-align: center;
+    }
+    .avatar-opt.selected {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.2);
+      transform: scale(1.06);
+    }
+
+    .mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(13, 15, 36, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .m-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.38;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .m-opt-btn:active:not(:disabled) { transform: scale(0.98); }
+    .m-opt-btn.picked {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.18);
+    }
+    .m-opt-btn.correct {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.22);
+    }
+    .m-opt-btn.wrong-picked {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .m-opt-badge {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #090714;
+    }
+
+    .quick-toast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .host-remote-bar {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 1060px) {
+      .tv-main { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+      .leaderboard-card { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-sky"></div>
+  <canvas id="fireworksCanvas"></canvas>
+  <div id="toastStream"></div>
+
+  <!-- ==================== TV HOST ROOT ==================== -->
+  <div id="tvRoot" class="hidden">
+    <header class="tv-header">
+      <div class="tv-brand">
+        <a href="../index.html" class="btn">← Hub</a>
+        <div class="tv-title">🎆 WOORDVUURWERK <span id="tvTargetYearTitle">2027</span></div>
+        <div class="room-badge" id="tvRoomBadge">----</div>
+        <span class="mini-clock-pill hidden" id="tvMiniClockPill">⏳ <span id="tvMiniClockText">--:--:--</span></span>
+        <span class="pill" id="tvConnPill"><span class="dot warn" id="tvConnDot"></span><span id="tvConnText">Verbinden…</span></span>
+      </div>
+      <div class="tv-controls">
+        <button class="btn btn-gold" id="tvQuickActionBtn">⚡ Nieuwe vraag</button>
+        <button class="btn" id="tvBigQrBtn">📱 Grote QR</button>
+        <button class="btn" id="tvTestPlayerBtn" title="Open een test-speler in een nieuw tabblad">🧪 Test speler</button>
+        <button class="btn" id="tvSettingsBtn">⚙️ Instellingen</button>
+        <button class="btn" id="tvSoundBtn">🔊 Geluid aan</button>
+        <button class="btn" id="tvFsBtn">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <div id="tvFileBanner" class="tv-banner hidden">
+      <span>💡 <strong>Lokale modus (file://):</strong> Telefoons scannen de QR-code via GitHub Pages. Op deze laptop kun je direct testen via <strong>🧪 Test speler</strong>!</span>
+    </div>
+
+    <main class="tv-main">
+      <!-- LEFT: MAIN STAGE (STANDBY CLOCK | ACTIVE QUESTION | REVEAL) -->
+      <section class="card-panel stage-panel" id="tvStagePanel">
+        <!-- 1. STANDBY / COUNTDOWN VIEW -->
+        <div id="stageStandby" class="countdown-stage">
+          <div class="year-eyebrow">
+            <span>🥂 OUDJAARSAVOND LIVE BOARD</span>
+            <span>·</span>
+            <span id="tvRealClockNow">--:--</span>
+          </div>
+
+          <div class="big-countdown-wrap">
+            <div class="days-badge hidden" id="tvDaysBadge"></div>
+            <div class="countdown-digits" id="tvBigCountdown">--:--:--</div>
+            <div class="countdown-sub" id="tvCountdownSub">Aftellen naar 1 januari 2027 · 00:00</div>
+          </div>
+
+          <div class="next-q-bar">
+            <div class="next-q-info" style="flex:1;min-width:240px;">
+              <div class="next-q-title">
+                <span>📚</span>
+                <span id="tvNextQHeadline">Volgende Dikke Van Dale-vraag om --:--</span>
+              </div>
+              <div class="next-q-sub" id="tvNextQSub">Elke 30 minuten verschijnt automatisch een nieuw moeilijk woord op de TV en op alle telefoons.</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="tvNextQProgress" style="width:0%"></div>
+              </div>
+            </div>
+            <button class="btn btn-gold btn-lg" id="tvStartQNowBtn">⚡ Start vraag nu</button>
+          </div>
+
+          <div id="tvLastWordCard" class="last-word-card hidden">
+            <span class="last-word-badge">Laatste woord</span>
+            <div style="min-width:0;">
+              <div style="font-weight:900;font-size:17px;color:#fff;" id="tvLastWordTitle"></div>
+              <div style="font-size:14px;color:#cbd5e1;margin-top:2px;line-height:1.45;" id="tvLastWordDef"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ACTIVE QUESTION & REVEAL VIEW -->
+        <div id="stageQuiz" class="quiz-stage hidden">
+          <div class="quiz-top-meta">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="pill" style="border-color:rgba(250,204,21,0.45);color:#fef08a;" id="tvQRoundBadge">📚 WOORD #1</span>
+              <span class="pill" id="tvQDiffBadge">⭐⭐ Pittig</span>
+              <span class="pill" id="tvQStatusBadge">🟢 Stemmen geopend op je mobiel!</span>
+            </div>
+            <div class="q-timer-pill" id="tvQTimerPill">10:00</div>
+          </div>
+
+          <div class="word-hero">
+            <div class="word-eyebrow" id="tvQPromptEyebrow">DIKKE VAN DALE · WAT BETEKENT DIT WOORD?</div>
+            <div class="word-big" id="tvQWord">DEFENESTRATIE</div>
+            <div class="word-meta-line">
+              <span id="tvQPos">de (v.)</span>
+              <span>·</span>
+              <span id="tvQSyllables" style="font-family:ui-monospace,monospace;color:#fde047;">de·fe·nes·tra·tie</span>
+            </div>
+          </div>
+
+          <div class="options-grid" id="tvOptionsGrid"></div>
+
+          <div id="tvRevealFactBox" class="reveal-fact-box hidden">
+            <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#86efac;" id="tvRevealResultHeadline">✅ Juiste betekenis onthuld!</div>
+            <div style="font-size:16px;color:#f8fafc;line-height:1.45;" id="tvRevealExample"></div>
+            <div style="font-size:14px;color:#cbd5e1;line-height:1.4;" id="tvRevealFact"></div>
+          </div>
+
+          <div class="voter-chips" id="tvVoterChips"></div>
+
+          <div class="quiz-footer-actions">
+            <div style="font-size:14px;color:#cbd5e1;font-weight:700;" id="tvVoteSummaryText">Wachten op stemmen…</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-green btn-lg" id="tvRevealNowBtn">👀 Onthul betekenis</button>
+              <button class="btn btn-gold btn-lg hidden" id="tvNextFromRevealBtn">⚡ Nog een vraag</button>
+              <button class="btn btn-lg hidden" id="tvBackToClockBtn">⏰ Terug naar aftelklok</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: COMPACT QR + LEADERBOARD -->
+      <aside class="tv-sidebar">
+        <div class="card-panel qr-compact-card" id="tvQrCompactBox" title="Klik om de QR-code schermvullend te tonen">
+          <div class="qr-thumb" id="tvQrThumb"></div>
+          <div class="qr-compact-info">
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:800;">Scan & doe mee</div>
+            <div class="qr-compact-code" id="tvSidebarCode">----</div>
+            <div style="font-size:12px;color:#cbd5e1;line-height:1.35;">Speel mee met de halfuurs-quiz & schiet vuurwerk op de TV!</div>
+          </div>
+        </div>
+
+        <div class="card-panel leaderboard-card">
+          <div class="section-h">
+            <span>🏆 Scorebord</span>
+            <span id="tvPlayerCountBadge">0 spelers</span>
+          </div>
+          <div class="leaderboard-list" id="tvLeaderboard">
+            <div style="color:var(--muted);font-size:14px;line-height:1.5;padding:18px 4px;text-align:center;">
+              Scan de QR-code met je mobiel om mee te doen aan de Dikke Van Dale-quiz! 📚🎆
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== MIDNIGHT OVERLAY ==================== -->
+  <div id="midnightOverlay" class="hidden">
+    <div class="midnight-eyebrow" id="midnightEyebrow">LAATSTE SECONDEN VAN 2026</div>
+    <div class="midnight-number" id="midnightNumber">10</div>
+    <div class="happy-new-year hidden" id="happyNewYearText">🎆 GELUKKIG 2027! 🥂</div>
+    <div id="midnightSubText" style="font-size:clamp(18px,2.2vw,28px);color:#e2e8f0;font-weight:700;max-width:760px;"></div>
+    <button class="btn btn-lg" id="closeMidnightBtn" style="margin-top:12px;opacity:0.8;">Terug naar feestbord</button>
+  </div>
+
+  <!-- ==================== BIG QR MODAL ==================== -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal" style="align-items:center;text-align:center;max-width:460px;">
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:21px;font-weight:900;">📱 Doe mee via je telefoon</h2>
+        <button class="btn" id="closeQrModalBtn">✕</button>
+      </div>
+      <div style="background:#fff;padding:18px;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,0.5);" id="tvBigQrBox"></div>
+      <div>
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);font-weight:800;">Kamercode</div>
+        <div style="font-family:ui-monospace,monospace;font-size:46px;font-weight:900;letter-spacing:0.22em;color:#fde047;padding-left:0.22em;" id="tvBigQrCode">----</div>
+      </div>
+      <div id="tvBigQrUrl" style="font-size:12px;color:var(--muted);word-break:break-all;background:rgba(0,0,0,0.3);padding:8px 12px;border-radius:10px;width:100%;"></div>
+      <button class="btn btn-gold" id="tvCopyJoinLinkBtn">📋 Kopieer deelname-link</button>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:21px;font-weight:900;">⚙️ Feestbord Instellingen</h2>
+        <button class="btn" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setScheduleMode">Frequentie van nieuwe vragen</label>
+          <small>Standaard elk heel &amp; half uur (pauzeert automatisch rond 00:00)</small>
+        </div>
+        <select id="setScheduleMode">
+          <option value="halfhour" selected>Elk heel &amp; half uur (:00 / :30)</option>
+          <option value="interval15">Elke 15 minuten</option>
+          <option value="interval10">Elke 10 minuten</option>
+          <option value="interval5">Elke 5 minuten (demo)</option>
+          <option value="manual">Alleen handmatig</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setAnswerSec">Antwoordtijd per vraag</label>
+          <small>Hoe lang gasten hebben om A/B/C/D op hun telefoon te kiezen</small>
+        </div>
+        <select id="setAnswerSec">
+          <option value="120">2 minuten (snel)</option>
+          <option value="300">5 minuten</option>
+          <option value="600" selected>10 minuten (feest-tempo)</option>
+          <option value="900">15 minuten</option>
+          <option value="0">Geen timer (host onthult)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setAutoRevealAll">Direct onthullen als iedereen gestemd heeft</label>
+          <small>Handig bij kleine groepen; wacht anders rustig de timer af</small>
+        </div>
+        <input type="checkbox" id="setAutoRevealAll" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setRevealSec">Onthulling op TV tonen</label>
+          <small>Daarna keert het bord vanzelf terug naar de grote aftelklok</small>
+        </div>
+        <select id="setRevealSec">
+          <option value="45">45 seconden</option>
+          <option value="90" selected>90 seconden</option>
+          <option value="180">3 minuten</option>
+          <option value="0">Blijf staan (handmatig terug)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setFireworksLevel">Vuurwerk-intensiteit achtergrond</label>
+          <small>Subtiel sfeervol of extra feestelijk</small>
+        </div>
+        <select id="setFireworksLevel">
+          <option value="low">Subtiel</option>
+          <option value="medium" selected>Feestelijk (standaard)</option>
+          <option value="high">Vol gas</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setHostPin">Host-PIN (voor mobiele afstandsbediening)</label>
+          <small>Voer deze PIN in op je telefoon onder 🎛️ Host om de TV te bedienen</small>
+        </div>
+        <input type="text" id="setHostPin" maxlength="6" value="2027" style="width:92px;text-align:center;font-family:ui-monospace,monospace;" />
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border);">
+        <button class="btn btn-pink" id="testMidnightBtn" style="flex:1;">🧪 Test 00:00 Finale (15s)</button>
+        <button class="btn" id="resetPartyBtn" style="color:#fca5a5;border-color:rgba(239,68,68,0.4);">🔄 Reset scores &amp; woorden</button>
+      </div>
+
+      <button class="btn btn-gold btn-lg" id="saveSettingsBtn">Opslaan</button>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE PLAYER ROOT ==================== -->
+  <div id="playerRoot" class="hidden">
+    <!-- JOIN SCREEN -->
+    <div id="playerJoinView" class="mobile-card" style="display:flex;flex-direction:column;gap:14px;margin-top:10px;">
+      <div style="text-align:center;">
+        <div style="font-size:44px;line-height:1;margin-bottom:6px;">🎆📚</div>
+        <h1 style="font-size:25px;font-weight:900;">WoordVuurwerk <span id="pJoinYear">2027</span></h1>
+        <p style="color:var(--muted);font-size:14px;margin-top:4px;">Raad elk half uur het moeilijkste woord uit de Dikke Van Dale &amp; schiet vuurwerk op de TV!</p>
+      </div>
+
+      <div>
+        <label style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:6px;">Kamercode (van de TV)</label>
+        <input id="joinRoomInput" class="input-field" maxlength="6" placeholder="bijv. NY27" style="text-transform:uppercase;letter-spacing:0.2em;text-align:center;font-family:ui-monospace,monospace;font-size:22px;" />
+      </div>
+
+      <div>
+        <label style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:6px;">Jouw naam</label>
+        <input id="joinNameInput" class="input-field" maxlength="16" placeholder="Typ je naam…" />
+      </div>
+
+      <div>
+        <label style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;">Kies je feest-avatar</label>
+        <div class="avatar-grid" id="avatarGrid"></div>
+      </div>
+
+      <button class="btn btn-gold btn-lg" id="joinSubmitBtn" style="width:100%;">🥂 Doe mee aan het feest</button>
+      <div id="joinErrorMsg" style="color:#fca5a5;font-size:13px;text-align:center;" class="hidden"></div>
+
+      <div style="text-align:center;padding-top:8px;border-top:1px solid var(--border);">
+        <button class="btn" id="switchToTvBtn" style="font-size:13px;">📺 Open als TV-scherm</button>
+      </div>
+    </div>
+
+    <!-- CONNECTED PLAYER SCREEN -->
+    <div id="playerPlayView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="mobile-topbar">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <span id="pTopAvatar" style="font-size:26px;">🥂</span>
+          <div style="min-width:0;">
+            <div id="pTopName" style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Speler</div>
+            <div style="font-size:11px;color:var(--muted);" id="pTopMeta">Kamer ---- · #1</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="pill" style="padding:4px 10px;font-size:12px;color:#fde047;"><span class="dot ok" id="pConnDot"></span><span id="pScoreText">0 pt</span></span>
+          <button class="btn" id="pHostToggleBtn" style="padding:6px 10px;font-size:12px;" title="Host-afstandsbediening">🎛️</button>
+        </div>
+      </div>
+
+      <!-- Optional Host Remote Bar -->
+      <div id="pHostRemoteBar" class="host-remote-bar hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#fde047;">
+          <span>🎛️ HOST AFSTANDSBEDIENING</span>
+          <button class="btn" id="pHostHideBtn" style="padding:3px 8px;font-size:11px;">Sluit</button>
+        </div>
+        <div id="pHostPinArea" style="display:flex;gap:8px;">
+          <input id="pHostPinInput" class="input-field" placeholder="Host PIN (bijv. 2027)" maxlength="6" style="padding:9px 12px;font-size:14px;" />
+          <button class="btn btn-gold" id="pHostPinSubmit">Ontgrendel</button>
+        </div>
+        <div id="pHostButtons" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-gold" data-host-cmd="next_question">⚡ Nieuwe vraag</button>
+          <button class="btn btn-green" data-host-cmd="reveal">👀 Onthul</button>
+          <button class="btn" data-host-cmd="standby">⏰ Naar klok</button>
+          <button class="btn btn-pink" data-host-cmd="salvo">🎆 Vuurwerksalvo</button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC MAIN AREA (STANDBY | QUESTION | REVEAL) -->
+      <div id="pMainCard" class="mobile-card" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+      <!-- PARTY INTERACTION: LAUNCH FIREWORK & TOAST TO TV -->
+      <div class="mobile-card" id="pFireworkBox">
+        <div class="section-h" style="margin-bottom:8px;">
+          <span>🎆 Schiet vuurwerk naar de TV</span>
+          <span id="pFwCooldown" style="color:#fde047;font-size:11px;">Klaar!</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="pToastInput" class="input-field" maxlength="36" placeholder="Korte proost of shoutout… (optioneel)" style="padding:10px 12px;font-size:14px;" />
+          <button class="btn btn-pink" id="pLaunchFwBtn">🚀</button>
+        </div>
+        <div class="quick-toast-grid">
+          <button class="btn" data-quick-toast="Proost op 2027! 🥂">🥂 Proost!</button>
+          <button class="btn" data-quick-toast="Oliebollen-tijd! 🍩">🍩 Oliebol!</button>
+          <button class="btn" data-quick-toast="Wat een woord?! 📚">📚 Wat een woord!</button>
+          <button class="btn" data-quick-toast="Gelukkig Nieuwjaar! 🎆">🎆 Vuurwerk!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =====================================================================
+       DIKKE VAN DALE WOORDENBANK (36 geverifieerde, pittige Nederlandse woorden)
+    ===================================================================== */
+    const WORD_BANK = [
+      {
+        id: 'defenestratie',
+        word: 'Defenestratie',
+        pos: 'de (v.)',
+        syllables: 'de·fe·nes·tra·tie',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Het uit een raam gooien van iets of iemand (vaak als politieke daad)',
+        decoys: [
+          'Het plechtig verwijderen van een schilderij uit een museumcollectie',
+          'Een zeldzame oogaandoening waarbij men dubbel ziet in het schemerlicht',
+          'Het dichtmetselen van ramen om belasting op daglicht te ontwijken'
+        ],
+        example: '“Na de verhitte vergadering dreigde de burgemeester gekscherend met defenestratie van de begroting.”',
+        fact: 'Komt van het Latijnse de (uit) + fenestra (raam). Beroemd geworden door de Praagse Defenestratie in 1618!'
+      },
+      {
+        id: 'palimpsest',
+        word: 'Palimpsest',
+        pos: 'de (m.)',
+        syllables: 'pa·limp·sest',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Een vel perkament waarvan de oude tekst is weggekrabd om het opnieuw te beschrijven',
+        decoys: [
+          'Een middeleeuws snaarinstrument met twaalf dubbele snaren',
+          'Een stijlfiguur waarbij een hele zin van achter naar voren hetzelfde leest',
+          'Een verharde laag hars die gebruikt wordt om wijnvaten waterdicht te maken'
+        ],
+        example: '“Onder de middeleeuwse gezangen bleek het manuscript een palimpsest met een vergeten tekst van Cicero.”',
+        fact: 'Uit het Grieks: palin (opnieuw) + psēstos (afgekrabd). Perkament was vroeger peperduur en werd dus hergebruikt.'
+      },
+      {
+        id: 'verdonkeremanen',
+        word: 'Verdonkeremanen',
+        pos: 'werkwoord',
+        syllables: 'ver·don·ke·re·ma·nen',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Iets stiekem wegmaken, verduisteren of achteroverdrukken',
+        decoys: [
+          'Tijdens een maansverduistering bijgelovige rituelen uitvoeren',
+          'Een verhaal zo ingewikkeld navertellen dat niemand er nog iets van snapt',
+          'Je eigen gezicht met roet onherkenbaar maken in het donker'
+        ],
+        example: '“Wie heeft de laatste drie appelbeignets uit de schaal weten te verdonkeremanen?”',
+        fact: 'Een 17e-eeuwse speelse samenstelling van “verdonkeren” en “maan” — letterlijk iets in het donker laten verdwijnen.'
+      },
+      {
+        id: 'sycofant',
+        word: 'Sycofant',
+        pos: 'de (m.)',
+        syllables: 'sy·co·fant',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Een kruiperige vleier, hielenlikker of aanbrenger uit eigenbelang',
+        decoys: [
+          'Een reizende verkoper van exotische vruchten in het oude Griekenland',
+          'Een orkestlid dat uitsluitend slagwerk en grote bekkens bespeelt',
+          'Iemand die lijdt aan overmatige angst voor afgesloten ruimtes'
+        ],
+        example: '“De directeur had niets aan een kamer vol sycofanten die alleen maar ja en amen knikten.”',
+        fact: 'Uit het Griekse sykophantēs (letterlijk “vijgenaanwijzer”), oorspronkelijk iemand die smokkelaars van vijgen verklikte.'
+      },
+      {
+        id: 'sardonisch',
+        word: 'Sardonisch',
+        pos: 'bijv. naamwoord',
+        syllables: 'sar·do·nisch',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Bijtend spottend, bitter en honend (vooral bij een glimlach of lach)',
+        decoys: [
+          'Afkomstig van het Italiaanse eiland Sardinië of in die stijl bereid',
+          'Overdreven plechtig en gedragen tijdens een feestelijke toespraak',
+          'Zwaarmoedig stilzwijgend tijdens het vallen van de avond'
+        ],
+        example: '“Met een sardonische glimlach zag hij zijn tegenstander het verkeerde antwoord aanklikken.”',
+        fact: 'Vernoemd naar een giftige Sardijnse plant die bij inname krampen veroorzaakte waardoor het gezicht leek te grijnzen.'
+      },
+      {
+        id: 'efemeer',
+        word: 'Efemeer',
+        pos: 'bijv. naamwoord',
+        syllables: 'e·fe·meer',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Kortstondig, vluchtig en van voorbijgaande aard',
+        decoys: [
+          'Volkomen symmetrisch opgebouwd rondom een centrale as',
+          'Gemaakt van vederlicht materiaal dat blijft drijven op olie',
+          'Betrekking hebbend op de hoogste luchtlaag van de dampkring'
+        ],
+        example: '“Vuurwerk is prachtig, maar helaas efemeer: na drie seconden blijft alleen een wolkje rook over.”',
+        fact: 'Komt van het Griekse ephēmeros, wat letterlijk “één dag durend” betekent (net als een eendagsvlieg).'
+      },
+      {
+        id: 'apocrief',
+        word: 'Apocrief',
+        pos: 'bijv. naamwoord',
+        syllables: 'a·po·crief',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Van twijfelachtige echtheid of herkomst; niet officieel als echt erkend',
+        decoys: [
+          'Geschreven in een geheimschrift dat alleen met spiegels leesbaar is',
+          'Voorspellend dat er een grote natuurramp op komst is',
+          'Volledig uitgestorven in de gesproken taal sinds de 18e eeuw'
+        ],
+        example: '“Het verhaal dat oom Wim ooit de Elfstedentocht op noren won, klinkt inmiddels behoorlijk apocrief.”',
+        fact: 'Uit het Griekse apokryphos (“verborgen”), oorspronkelijk voor geschriften die buiten de officiële Bijbel vielen.'
+      },
+      {
+        id: 'pernicieus',
+        word: 'Pernicieus',
+        pos: 'bijv. naamwoord',
+        syllables: 'per·ni·ci·eus',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Zeer verderfelijk, schadelijk of noodlottig',
+        decoys: [
+          'Buitengewoon nauwkeurig en tot in het kleinste detail afgewerkt',
+          'Hardnekkig volhoudend tegen beter weten in',
+          'Glimmend met een parelmoerachtige glans in kunstlicht'
+        ],
+        example: '“Een vierde schaal oliebollen vlak voor middernacht bleek een pernicieus plan.”',
+        fact: 'Komt van het Latijnse pernicies (“verderf, ondergang”). In de geneeskunde bestaat bijv. pernicieuze anemie.'
+      },
+      {
+        id: 'magnaniem',
+        word: 'Magnaniem',
+        pos: 'bijv. naamwoord',
+        syllables: 'mag·na·niem',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Grootmoedig, edelmoedig en vergevingsgezind',
+        decoys: [
+          'Aangetrokken tot sterke magnetische velden of kompassen',
+          'Uitzonderlijk luidruchtig wanneer men iets probeert te vieren',
+          'Verslaafd aan het verzamelen van grote, onhandige voorwerpen'
+        ],
+        example: '“Hoewel hij dik voorstond, liet hij magnaniem zijn tegenstander nog één herkansing nemen.”',
+        fact: 'Latijn: magnus (groot) + animus (geest/ziel) — letterlijk “groot van geest”.'
+      },
+      {
+        id: 'kattebelletje',
+        word: 'Kattebelletje',
+        pos: 'het (o.)',
+        syllables: 'kat·te·bel·le·tje',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een haastig en slordig opgeschreven kort briefje of krabbeltje',
+        decoys: [
+          'Een klein zilveren belletje aan de halsband van een huiskat',
+          'Een vinnig maar speels verwijt tijdens een familiediner',
+          'Een Oud-Hollands gezelschapsspel met koperen muntjes'
+        ],
+        example: '“Op de koelkast hing alleen een onleesbaar kattebelletje: ‘Champagne staat koud!’”',
+        fact: 'Heeft niets met katten of bellen te maken! Het komt waarschijnlijk van het Italiaanse scartabello (“kladboekje”).'
+      },
+      {
+        id: 'kwinkslag',
+        word: 'Kwinkslag',
+        pos: 'de (m.)',
+        syllables: 'kwink·slag',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een geestige, spitsvondige opmerking of woordspeling',
+        decoys: [
+          'Een plotselinge rukwind die de vlaggenmast doet klapperen',
+          'Een snelle polsbeweging bij het schermen of tafeltennissen',
+          'Een korte melodische versiering op een klavecimbel'
+        ],
+        example: '“Met één droge kwinkslag kreeg ze de hele woonkamer aan het lachen.”',
+        fact: 'Verwant aan het oude werkwoord “kwinken” (schitteren, flonkeren of kwinkeleren).'
+      },
+      {
+        id: 'kniesoor',
+        word: 'Kniesoor',
+        pos: 'de (m.)',
+        syllables: 'knies·oor',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een zeurpiet, kniezerige muggenzifter of klager',
+        decoys: [
+          'Een pijnlijke ontsteking aan de binnenzijde van het kniegewricht',
+          'Een oud zeilschip met een kenmerkend laag vooronder',
+          'Iemand die altijd als laatste een mop begrijpt'
+        ],
+        example: '“Kom op, wees geen kniesoor en pak gewoon een glas bubbels!”',
+        fact: 'Afgeleid van “kniezen” (somber mopperen of tobben), met de spottende uitgang -oor (zoals in stijfkop/ezelsoor).'
+      },
+      {
+        id: 'schuinsmarcheerder',
+        word: 'Schuinsmarcheerder',
+        pos: 'de (m.)',
+        syllables: 'schuins·mar·cheer·der',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een losbol die het niet zo nauw neemt met de zeden of huwelijkstrouw',
+        decoys: [
+          'Een soldaat die tijdens de parade steeds uit de maat loopt',
+          'Een zeekrab die uitsluitend zijwaarts over het strand rent',
+          'Een timmerman die gespecialiseerd is in scheve dakkapellen'
+        ],
+        example: '“In de 19e-eeuwse roman bleek de charmante graaf een beruchte schuinsmarcheerder.”',
+        fact: 'Letterlijk iemand die “schuin” (buiten het rechte pad) marcheert!'
+      },
+      {
+        id: 'cacofonie',
+        word: 'Cacofonie',
+        pos: 'de (v.)',
+        syllables: 'ca·co·fo·nie',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een onaangename, rommelige verzameling van wanklanken door elkaar',
+        decoys: [
+          'Het plechtig in koor zingen van een eeuwenoude hymne',
+          'Een tropische vogelsoort die menselijke stemmen perfect imiteert',
+          'De leer van het zuiver stemmen van kerkorgels'
+        ],
+        example: '“Toen zes mensen tegelijk een ander nummer opzetten, ontstond er een prachtige cacofonie.”',
+        fact: 'Grieks: kakos (slecht/lelijk) + phōnē (geluid/stem). Het tegenovergestelde heet eufonie!'
+      },
+      {
+        id: 'solipsisme',
+        word: 'Solipsisme',
+        pos: 'het (o.)',
+        syllables: 'so·lip·sis·me',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'De opvatting dat alleen het eigen bewustzijn zeker bestaat en de rest mogelijk illusie is',
+        decoys: [
+          'Een architectuurstroming waarbij gebouwen volledig op zonlicht draaien',
+          'Het verschijnsel dat een planeet altijd dezelfde kant naar de zon keert',
+          'De gewoonte om tijdens een feestje het liefst alleen in een hoekje te lezen'
+        ],
+        example: '“Een aanhanger van het solipsisme vraagt zich af of dit hele oudjaarsfeest niet gewoon in zijn eigen hoofd plaatsvindt.”',
+        fact: 'Latijn: solus (alleen) + ipse (zelf). Een klassiek filosofisch gedachte-experiment.'
+      },
+      {
+        id: 'anachronisme',
+        word: 'Anachronisme',
+        pos: 'het (o.)',
+        syllables: 'a·na·chro·nis·me',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Iets wat niet thuishoort in het tijdperk waarin het geplaatst wordt',
+        decoys: [
+          'Een mechanisch zakhorloge dat achteruit loopt',
+          'Het vergeten van een belangrijke afspraak door tijdsverlies',
+          'Een historische kroniek zonder vermelding van jaartallen'
+        ],
+        example: '“Een Romeinse keizer met een smartwatch om zijn pols is een schoolvoorbeeld van een anachronisme.”',
+        fact: 'Grieks: ana (tegen/terug) + chronos (tijd).'
+      },
+      {
+        id: 'flegmatiek',
+        word: 'Flegmatiek',
+        pos: 'bijv. naamwoord',
+        syllables: 'fleg·ma·tiek',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Onverstoorbaar kalm, koelbloedig en niet snel uit het veld geslagen',
+        decoys: [
+          'Lijdend aan een hardnekkige winterverkoudheid',
+          'Snel geïrriteerd bij het kleinste geluidje in de kamer',
+          'Overdreven dramatisch bij het vertellen van een anekdote'
+        ],
+        example: '“Zelfs toen de champagnekurk de lamp raakte, bleef hij flegmatiek doorschenken.”',
+        fact: 'Komt uit de oude vier-sappenleer (phlegma = slijm), waarvan men dacht dat het mensen extra rustig maakte.'
+      },
+      {
+        id: 'abject',
+        word: 'Abject',
+        pos: 'bijv. naamwoord',
+        syllables: 'ab·ject',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Verachtelijk, laag, verwerpelijk of minderwaardig',
+        decoys: [
+          'Volkomen neutraal en vrij van enige persoonlijke voorkeur',
+          'Losgekoppeld van een groter technisch systeem',
+          'Plotseling afgebroken midden in een betoog'
+        ],
+        example: '“Wie de laatste bitterbal zonder te vragen wegpakt, vertoont abject gedrag.”',
+        fact: 'Latijn: abicere (“wegwerpen”) — letterlijk iets dat zo laag is dat men het wegwerpt.'
+      },
+      {
+        id: 'ubiquitair',
+        word: 'Ubiquitair',
+        pos: 'bijv. naamwoord',
+        syllables: 'u·bi·qui·tair',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Alomtegenwoordig; overal tegelijk aanwezig of voorkomend',
+        decoys: [
+          'Zeldzaam en slechts op één enkele plek ter wereld te vinden',
+          'Voorzien van een dubbele betekenis in juridische contracten',
+          'Gelijk verdeeld tussen alle erfgenamen zonder uitzondering'
+        ],
+        example: '“Op 31 december is de geur van gebakken oliebollen werkelijk ubiquitair.”',
+        fact: 'Komt van het Latijnse ubique (“overal”).'
+      },
+      {
+        id: 'malversatie',
+        word: 'Malversatie',
+        pos: 'de (v.)',
+        syllables: 'mal·ver·sa·tie',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Fraude, knoeierij of oneerlijk beheer van toevertrouwd geld',
+        decoys: [
+          'Een onhandig gekozen gespreksonderwerp tijdens een formeel diner',
+          'Het slecht verteren van te vet voedsel laat op de avond',
+          'Een verkeerd vertaalde zin in een diplomatiek verdrag'
+        ],
+        example: '“Na de penningmeester-malversatie werd de kas voortaan door twee mensen gecontroleerd.”',
+        fact: 'Via het Frans uit het Latijnse male (slecht) + versari (handelen/zich gedragen).'
+      },
+      {
+        id: 'schrander',
+        word: 'Schrander',
+        pos: 'bijv. naamwoord',
+        syllables: 'schran·der',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Slim, scherpzinnig en vlug van begrip',
+        decoys: [
+          'Zuinig tot op het gierige af bij het betalen van de rekening',
+          'Schichtig en schuw in het gezelschap van onbekenden',
+          'Ruw en oneffen geschuurd, zoals onbehandeld eikenhout'
+        ],
+        example: '“Met een schrandere gok pakte ze precies de koppositie op het scorebord.”',
+        fact: 'Een oer-Nederlands woord dat al sinds de 17e eeuw voorkomt en vroeger ook “behendig” betekende.'
+      },
+      {
+        id: 'onverlaat',
+        word: 'Onverlaat',
+        pos: 'de (m.)',
+        syllables: 'on·ver·laat',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een schurk, misdadiger of gewetenloze booswicht',
+        decoys: [
+          'Iemand die nooit op tijd een feestje durft te verlaten',
+          'Een vergeten pakketje dat onbeheerd op het station achterblijft',
+          'Een sluiswachter die het water te laat laat weglopen'
+        ],
+        example: '“Welke onverlaat heeft de afstandsbediening van de TV verstopt?”',
+        fact: 'Komt oorspronkelijk van iemand op wie men zich niet kan “verlaten” (niet betrouwbaar)!'
+      },
+      {
+        id: 'wispelturig',
+        word: 'Wispelturig',
+        pos: 'bijv. naamwoord',
+        syllables: 'wis·pel·tu·rig',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Veranderlijk van aard of stemming; onberekenbaar en grillig',
+        decoys: [
+          'Zachtjes fluisterend tegen de persoon naast zich',
+          'Voortdurend op zoek naar avontuur in verre landen',
+          'Vol met fijne twijgjes en dorre bladeren langs de weg'
+        ],
+        example: '“Het Nederlandse oudjaarsweer is wispelturig: eerst zon, vijf minuten later hagel.”',
+        fact: 'Verwant aan het oude “wispelen” (heen en weer bewegen, kwispelen).'
+      },
+      {
+        id: 'bargoens',
+        word: 'Bargoens',
+        pos: 'het (o.)',
+        syllables: 'bar·goens',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Oorspronkelijk een geheimtaal van dieven, landlopers en handelaren',
+        decoys: [
+          'Een Bourgondische levensstijl met veel wijn en uitgebreide diners',
+          'Het dialect dat rond 1800 in de haven van Bergen op Zoom werd gesproken',
+          'Een kruidige marinade voor wildgerechten met jeneverbessen'
+        ],
+        example: '“Woorden als ‘jatten’, ‘gabber’, ‘bajes’ en ‘gozer’ komen rechtstreeks uit het Bargoens.”',
+        fact: 'Waarschijnlijk afgeleid van het Franse baragouin (“koeterwaals, onbegrijpelijke taal”).'
+      },
+      {
+        id: 'tautologie',
+        word: 'Tautologie',
+        pos: 'de (v.)',
+        syllables: 'tau·to·lo·gie',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Het twee keer uitdrukken van precies hetzelfde begrip met andere woorden',
+        decoys: [
+          'De wetenschap die het knopen van scheepstouwen bestudeert',
+          'Een medische scan waarbij de spierspanning wordt gemeten',
+          'Een redenering waarbij men expres het tegenovergestelde bedoelt'
+        ],
+        example: '“‘Enkel en alleen’, ‘altijd en eeuwig’ en ‘gratis en voor niets’ zijn bekende tautologieën.”',
+        fact: 'Grieks: to auto (hetzelfde) + logos (woord).'
+      },
+      {
+        id: 'esoterisch',
+        word: 'Esoterisch',
+        pos: 'bijv. naamwoord',
+        syllables: 'e·so·te·risch',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Alleen toegankelijk of begrijpelijk voor een kleine kring van ingewijden',
+        decoys: [
+          'Volkomen logisch en door iedereen met gezond verstand te volgen',
+          'Betrekking hebbend op de uiterste rand van ons zonnestelsel',
+          'Gevoelig voor plotselinge schommelingen in luchtdruk'
+        ],
+        example: '“De grap tussen die twee was zo esoterisch dat de rest van de tafel hen vragend aankeek.”',
+        fact: 'Grieks: esōterikos (“innerlijk”), oorspronkelijk voor de geheime lessen van filosofen als Pythagoras.'
+      },
+      {
+        id: 'laconiek',
+        word: 'Laconiek',
+        pos: 'bijv. naamwoord',
+        syllables: 'la·co·niek',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Kort, bondig en droogkomisch onbewogen (zelfs bij iets schokkends)',
+        decoys: [
+          'Overdreven emotioneel en snel in tranen bij een ontroerende film',
+          'Oppervlakkig glanzend, zoals meubels met meerdere lagen lak',
+          'Traag en slaperig na een lange winterwandeling'
+        ],
+        example: '“Toen de schaal viel, merkte hij laconiek op: ‘Nou, dat scheelt weer afwassen.’”',
+        fact: 'Vernoemd naar de Spartanen uit Laconië, beroemd om hun extreem korte antwoorden (bijv. gewoon: “Als.”).'
+      },
+      {
+        id: 'recalcitrant',
+        word: 'Recalcitrant',
+        pos: 'bijv. naamwoord',
+        syllables: 're·cal·ci·trant',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Dwars, weerspannig, eigenzinnig en ongehoorzaam',
+        decoys: [
+          'Rijk aan kalk, zoals grondwater in heuvelachtige gebieden',
+          'Bereid om een eerdere berekening nogmaals kritisch na te lopen',
+          'Opvallend rustig en meegaand onder grote groepsdruk'
+        ],
+        example: '“De recalcitrante kurk weigerde met geen mogelijkheid uit de champagnefles te komen.”',
+        fact: 'Latijn: recalcitrare — letterlijk “met de hielen achteruitslaan”, zoals een koppig paard!'
+      },
+      {
+        id: 'kolderiek',
+        word: 'Kolderiek',
+        pos: 'bijv. naamwoord',
+        syllables: 'kol·de·riek',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Absurd, dwaas en op een dolkomische manier overdreven',
+        decoys: [
+          'IJskoud en guur, met een snijdende oostenwind',
+          'Kleurrijk beschilderd in de traditie van 17e-eeuwse volkskunst',
+          'Snel opvliegend en lichtgeraakt bij kleine tegenslagen'
+        ],
+        example: '“Rond één uur ’s nachts veranderde de karaoke in een kolderiek schouwspel.”',
+        fact: 'Afgeleid van “kolder” (onzin, gekheid), dat oorspronkelijk een hersenziekte bij paarden aanduidde.'
+      },
+      {
+        id: 'apotheose',
+        word: 'Apotheose',
+        pos: 'de (v.)',
+        syllables: 'a·po·the·o·se',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Het grootse hoogtepunt, sluitstuk of de triomfantelijke ontknoping',
+        decoys: [
+          'Een oud boek waarin geneeskrachtige kruiden en drankjes staan beschreven',
+          'Het geleidelijk uitdoven van een feest wanneer de laatste gasten vertrekken',
+          'Een wetenschappelijke stelling die nog niet bewezen is'
+        ],
+        example: '“Het grote vuurwerk om middernacht vormde de spetterende apotheose van de avond.”',
+        fact: 'Grieks: apotheōsis — oorspronkelijk “vergoddelijking” (het verheffen van een mens tot god).'
+      },
+      {
+        id: 'futiliteit',
+        word: 'Futiliteit',
+        pos: 'de (v.)',
+        syllables: 'fu·ti·li·teit',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een onbeduidende kleinigheid, beuzelarij of iets zonder belang',
+        decoys: [
+          'Een uitzonderlijk soepele en atletische lichaamsbeweging',
+          'De eigenschap van een metaal om snel te smelten bij lage temperatuur',
+          'Een hardnekkig gerucht dat zich razendsnel verspreidt'
+        ],
+        example: '“Laten we op oudjaarsavond niet ruziën over zo’n futiliteit als wie de afwas doet.”',
+        fact: 'Komt van het Latijnse futilis, wat oorspronkelijk “lek” of “gemakkelijk uitgietend” betekende (zoals een lek vat).'
+      },
+      {
+        id: 'pluimstrijker',
+        word: 'Pluimstrijker',
+        pos: 'de (m.)',
+        syllables: 'pluim·strij·ker',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een overdreven vleier of iemand die iemand anders naar de mond praat',
+        decoys: [
+          'Een ambachtsman die vroeger ganzenveren voor vulpennen sneed',
+          'Een vogelsoort die zijn veren urenlang met olie insmeert',
+          'Een kledingborstel van struisvogelveren voor hoge hoeden'
+        ],
+        example: '“Die pluimstrijker prees zelfs de aangebrande hapjes nog de hemel in.”',
+        fact: 'Oorspronkelijk iemand die letterlijk de stofjes en pluisjes (pluimen) van de jas van een belangrijk persoon streek.'
+      },
+      {
+        id: 'obsoleet',
+        word: 'Obsoleet',
+        pos: 'bijv. naamwoord',
+        syllables: 'ob·so·leet',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Verouderd, in onbruik geraakt en ingehaald door de tijd',
+        decoys: [
+          'Volkomen ondoorzichtig, zodat er geen straaltje licht doorheen valt',
+          'Tot op het bot versleten door intensief dagelijks gebruik',
+          'Onverzettelijk vasthoudend aan een eenmaal genomen besluit'
+        ],
+        example: '“Met dit live TV-bord is de papieren scorelijst definitief obsoleet geworden.”',
+        fact: 'Latijn: obsoletus (“afgesleten, uit de mode geraakt”).'
+      },
+      {
+        id: 'onomatopee',
+        word: 'Onomatopee',
+        pos: 'de (v.)',
+        syllables: 'o·no·ma·to·pee',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een klanknabootsend woord dat klinkt als het geluid dat het beschrijft',
+        decoys: [
+          'Een gedicht waarvan elke regel met dezelfde letter begint',
+          'Een zeldzame lijst met uitgestorven achternamen uit de Gouden Eeuw',
+          'Een lange rij moeilijke medische termen achter elkaar'
+        ],
+        example: '“‘Boem’, ‘sissen’, ‘plop’ en ‘knisperen’ zijn heerlijke oudjaars-onomatopeeën.”',
+        fact: 'Grieks: onoma (naam) + poiein (maken) — letterlijk “woorden maken uit klank”.'
+      },
+      {
+        id: 'pleonasme',
+        word: 'Pleonasme',
+        pos: 'het (o.)',
+        syllables: 'ple·o·nas·me',
+        difficulty: '⭐⭐ Pittig',
+        correct: 'Een uitdrukking waarbij een eigenschap dubbel wordt genoemd (bijv. “witte sneeuw”)',
+        decoys: [
+          'Een plechtige toespraak gehouden bij het openen van een nieuw jaar',
+          'Het subtiel verzachten van een onaangename boodschap',
+          'Een biologische cel die zich binnen enkele seconden vermenigvuldigt'
+        ],
+        example: '“Een ‘ronde cirkel’ of ‘koude ijsklontjes’ zijn klassieke pleonasmen.”',
+        fact: 'Grieks: pleonasmos (“overvloed”). Anders dan een tautologie (twee synoniemen) noemt een pleonasme een vanzelfsprekende eigenschap.'
+      },
+      {
+        id: 'zandzeepsodemineraalwatersteenstralen',
+        word: 'Zandzeepsodemineraalwatersteenstralen',
+        pos: 'werkwoord',
+        syllables: 'zand·zeep·so·de·mi·ne·raal·wa·ter·steen·stra·len',
+        difficulty: '⭐⭐⭐ Meesterlijk',
+        correct: 'Oprotten, opsodemieteren of maken dat je wegkomt',
+        decoys: [
+          'Het industrieel reinigen van oude bakstenen gevels onder hoge druk',
+          'Een 19e-eeuwse kuuroordbehandeling met schuimend mineraalwater',
+          'Het polijsten van ruwe edelstenen met kwartszand en loog'
+        ],
+        example: '“Jarenlang het beroemdste monsterwoord uit de Dikke Van Dale: ‘Jij kunt zandzeepsodemineraalwatersteenstralen!’”',
+        fact: 'Met 37 letters jarenlang het langste woord in de Dikke Van Dale — een schertsende verbastering van “opsodemieteren”!'
+      }
+    ];
+
+    const AVATARS = ['🥂', '🎆', '🎩', '🦉', '📚', '🍾', '✨', '🦊', '🪩', '🧠', '🍸', '🎉'];
+    const OPT_LETTERS = ['A', 'B', 'C', 'D'];
+    const OPT_COLORS = { A: '#38bdf8', B: '#c084fc', C: '#fbbf24', D: '#f472b6' };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function makeRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = '';
+      for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    function makePlayerId() {
+      return 'p_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${pad2(m)}:${pad2(r)}`;
+    }
+
+    function getTargetNewYearDate() {
+      const now = new Date();
+      // If it's Jan 1 before 04:00, keep celebrating the year that just started!
+      if (now.getMonth() === 0 && now.getDate() === 1 && now.getHours() < 4) {
+        return new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+      }
+      return new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0, 0);
+    }
+
+    /* =====================================================================
+       WEB AUDIO SYNTHESIZER (Geen externe audiobestanden nodig)
+    ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', gainVal = 0.11, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(gainVal, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      }
+
+      return {
+        setEnabled(v) { enabled = !!v; },
+        isEnabled() { return enabled; },
+        newQuestion() {
+          tone(523.25, 0.16, 'triangle', 0.11, 0);
+          tone(659.25, 0.16, 'triangle', 0.11, 0.1);
+          tone(783.99, 0.28, 'triangle', 0.13, 0.2);
+          tone(1046.5, 0.36, 'sine', 0.11, 0.32);
+        },
+        reveal() {
+          tone(440, 0.14, 'triangle', 0.1, 0);
+          tone(554.37, 0.14, 'triangle', 0.1, 0.09);
+          tone(659.25, 0.18, 'triangle', 0.12, 0.18);
+          tone(880, 0.42, 'sine', 0.13, 0.28);
+        },
+        vote() { tone(680, 0.06, 'sine', 0.06); },
+        join() { tone(523.25, 0.09, 'sine', 0.08, 0); tone(659.25, 0.13, 'sine', 0.08, 0.07); },
+        tick() { tone(920, 0.07, 'triangle', 0.12); },
+        midnight() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+          notes.forEach((f, i) => tone(f, 0.32, 'triangle', 0.16, i * 0.12));
+        }
+      };
+    })();
+
+    /* =====================================================================
+       FIREWORKS CANVAS ENGINE (60 FPS ambient + party + midnight finale)
+    ===================================================================== */
+    const Fireworks = (() => {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const stars = [];
+      const rockets = [];
+      const sparks = [];
+      let intensity = 'medium'; // 'low' | 'medium' | 'high' | 'midnight'
+      let nextAutoAt = 0;
+
+      const PALETTES = [
+        ['#fde047', '#f97316', '#ffffff'],
+        ['#38bdf8', '#818cf8', '#e0f2fe'],
+        ['#ec4899', '#f472b6', '#fde047'],
+        ['#22c55e', '#86efac', '#fef08a'],
+        ['#c084fc', '#38bdf8', '#ffffff']
+      ];
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars.length = 0;
+        const count = Math.min(90, Math.floor((W * H) / 18000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.8,
+            r: 0.6 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.015 + Math.random() * 0.025
+          });
+        }
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launchRocket(customX, customPalette) {
+        const x = customX ?? (W * (0.12 + Math.random() * 0.76));
+        const targetY = H * (0.12 + Math.random() * 0.36);
+        const palette = customPalette || PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        rockets.push({
+          x,
+          y: H + 12,
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: -(7.5 + Math.random() * 3.8),
+          targetY,
+          color: palette[0],
+          palette,
+          trail: []
+        });
+      }
+
+      function burst(x, y, palette, count = 68) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+          const speed = 1.4 + Math.random() * 5.2;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.014,
+            size: 1.6 + Math.random() * 2.4,
+            color: palette[i % palette.length],
+            twinkle: Math.random() < 0.35
+          });
+        }
+      }
+
+      function salvo(n = 5) {
+        for (let i = 0; i < n; i++) {
+          setTimeout(() => launchRocket(), i * 190);
+        }
+      }
+
+      function setIntensity(level) {
+        intensity = level || 'medium';
+      }
+
+      function loop(ts) {
+        // Gentle trail fade (transparent clear so bg-sky shines through cleanly)
+        ctx.clearRect(0, 0, W, H);
+
+        // Twinkling stars
+        for (const st of stars) {
+          st.phase += st.speed;
+          const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(st.phase));
+          ctx.fillStyle = `rgba(255, 250, 230, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Auto-launch rockets
+        if (ts >= nextAutoAt) {
+          const intervalMs =
+            intensity === 'midnight' ? 280 + Math.random() * 340 :
+            intensity === 'high' ? 1100 + Math.random() * 1100 :
+            intensity === 'low' ? 4200 + Math.random() * 3200 :
+            2100 + Math.random() * 1800;
+          nextAutoAt = ts + intervalMs;
+          if (rockets.length < 14 && sparks.length < 900) {
+            launchRocket();
+          }
+        }
+
+        // Update rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 9) r.trail.shift();
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy *= 0.986;
+
+          for (let t = 0; t < r.trail.length; t++) {
+            const p = r.trail[t];
+            const alpha = (t / r.trail.length) * 0.65;
+            ctx.fillStyle = `rgba(254, 240, 138, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (r.y <= r.targetY || r.vy >= -1.2) {
+            const cnt = intensity === 'midnight' ? 92 : 64;
+            burst(r.x, r.y, r.palette, cnt);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Update sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.972;
+          s.vy = s.vy * 0.972 + 0.048;
+          s.alpha -= s.decay;
+
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          const a = s.twinkle && Math.random() < 0.25 ? s.alpha * 0.35 : s.alpha;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.fillStyle = s.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+
+      return { launchRocket, salvo, setIntensity };
+    })();
+
+    /* =====================================================================
+       DUAL TRANSPORT (PeerJS WebRTC + BroadcastChannel voor lokaal testen)
+    ===================================================================== */
+    const PEER_PREFIX = 'tvgames-woordvuurwerk-v1-';
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' }
+        ]
+      }
+    };
+
+    function waitForPeer(cb, maxMs = 4500) {
+      if (location.protocol === 'file:') { cb(false); return; }
+      const start = Date.now();
+      (function poll() {
+        if (typeof window.Peer !== 'undefined') { cb(true); return; }
+        if (Date.now() - start >= maxMs) { cb(false); return; }
+        setTimeout(poll, 120);
+      })();
+    }
+
+    function createHostTransport(roomCode, onMessage, onStatus) {
+      let peer = null;
+      const conns = new Map();
+      let bc = null;
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(PEER_PREFIX + roomCode);
+          bc.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg && msg.__from === 'client') {
+              onMessage(msg.clientId, msg.payload);
+            }
+          };
+        }
+      } catch (_) {}
+
+      function startPeer(hasPeer) {
+        if (location.protocol === 'file:') {
+          onStatus('local', 'Lokaal (tabblad-test)');
+          return;
+        }
+        if (!hasPeer) {
+          onStatus('local', 'Offline / Lokaal');
+          return;
+        }
+        onStatus('connecting', 'WebRTC verbinden…');
+        try {
+          peer = new window.Peer(PEER_PREFIX + roomCode, PEER_CONFIG);
+          peer.on('open', () => onStatus('online', 'Live voor telefoons'));
+          peer.on('connection', (conn) => {
+            conn.on('data', (data) => {
+              if (data && data.clientId) {
+                conns.set(data.clientId, conn);
+                onMessage(data.clientId, data.payload);
+              }
+            });
+            conn.on('close', () => {
+              for (const [k, v] of conns.entries()) if (v === conn) conns.delete(k);
+            });
+          });
+          peer.on('error', () => onStatus('warn', 'Lokaal / Herverbinden…'));
+          peer.on('disconnected', () => {
+            onStatus('warn', 'Herverbinden…');
+            setTimeout(() => { try { peer && !peer.destroyed && peer.reconnect(); } catch (_) {} }, 2500);
+          });
+        } catch (_) {
+          onStatus('local', 'Lokaal');
+        }
+      }
+
+      waitForPeer(startPeer);
+
+      return {
+        sendTo(clientId, payload) {
+          const conn = conns.get(clientId);
+          if (conn && conn.open) {
+            try { conn.send(payload); } catch (_) {}
+          }
+          if (bc) {
+            try { bc.postMessage({ __from: 'host', target: clientId, payload }); } catch (_) {}
+          }
+        },
+        broadcast(payload) {
+          for (const conn of conns.values()) {
+            if (conn.open) {
+              try { conn.send(payload); } catch (_) {}
+            }
+          }
+          if (bc) {
+            try { bc.postMessage({ __from: 'host', target: '*', payload }); } catch (_) {}
+          }
+        }
+      };
+    }
+
+    function createClientTransport(roomCode, clientId, onHostPayload, onStatus) {
+      let peer = null;
+      let conn = null;
+      let bc = null;
+      let connectedViaBc = false;
+      let destroyed = false;
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(PEER_PREFIX + roomCode);
+          bc.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg && msg.__from === 'host' && (msg.target === '*' || msg.target === clientId)) {
+              connectedViaBc = true;
+              onStatus('online');
+              onHostPayload(msg.payload);
+            }
+          };
+        }
+      } catch (_) {}
+
+      function connectPeer(hasPeer) {
+        if (destroyed || !hasPeer) return;
+        onStatus('connecting');
+        try {
+          peer = new window.Peer(undefined, PEER_CONFIG);
+          peer.on('open', () => {
+            openConn();
+          });
+          peer.on('disconnected', () => {
+            if (!connectedViaBc) onStatus('warn');
+            setTimeout(() => {
+              if (!destroyed && peer && !peer.destroyed) {
+                try { peer.reconnect(); } catch (_) {}
+              }
+            }, 2200);
+          });
+          peer.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
+        } catch (_) {}
+      }
+
+      function openConn() {
+        if (destroyed || !peer || peer.destroyed) return;
+        try {
+          conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+          conn.on('open', () => {
+            onStatus('online');
+            onHostPayload({ type: '__CONNECTED__' });
+          });
+          conn.on('data', (data) => onHostPayload(data));
+          conn.on('close', () => {
+            if (!connectedViaBc) onStatus('warn');
+            setTimeout(() => { if (!destroyed) openConn(); }, 2500);
+          });
+          conn.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
+        } catch (_) {}
+      }
+
+      // Auto-reconnect when waking phone back up 30 min later!
+      const handleWake = () => {
+        if (destroyed || document.visibilityState !== 'visible') return;
+        if (conn && conn.open) {
+          onHostPayload({ type: '__CONNECTED__' });
+        } else if (peer && !peer.destroyed) {
+          if (peer.disconnected) {
+            try { peer.reconnect(); } catch (_) {}
+          }
+          openConn();
+        }
+      };
+      document.addEventListener('visibilitychange', handleWake);
+      window.addEventListener('focus', handleWake);
+
+      waitForPeer(connectPeer);
+
+      return {
+        send(payload) {
+          if (conn && conn.open) {
+            try { conn.send({ clientId, payload }); } catch (_) {}
+          }
+          if (bc) {
+            try { bc.postMessage({ __from: 'client', clientId, payload }); } catch (_) {}
+          }
+        },
+        destroy() {
+          destroyed = true;
+          document.removeEventListener('visibilitychange', handleWake);
+          window.removeEventListener('focus', handleWake);
+          try { conn && conn.close(); } catch (_) {}
+          try { peer && peer.destroy(); } catch (_) {}
+          try { bc && bc.close(); } catch (_) {}
+        }
+      };
+    }
+
+    /* =====================================================================
+       TV HOST CONTROLLER
+    ===================================================================== */
+    function initTVHost() {
+      document.getElementById('tvRoot').classList.remove('hidden');
+
+      const STORAGE_KEY = 'woordvuurwerk_tv_state_v1';
+
+      const defaultSettings = {
+        scheduleMode: 'halfhour', // 'halfhour' | 'interval15' | 'interval10' | 'interval5' | 'manual'
+        answerSec: 600,           // 10 min default
+        autoRevealAll: false,
+        revealSec: 90,
+        fireworksLevel: 'medium',
+        hostPin: '2027'
+      };
+
+      const state = {
+        roomCode: makeRoomCode(),
+        phase: 'STANDBY', // 'STANDBY' | 'QUESTION' | 'REVEAL'
+        roundNumber: 0,
+        usedWordIds: [],
+        currentQ: null, // { roundNumber, wordId, word, pos, syllables, difficulty, options:[{letter,text,isCorrect}], example, fact, startedAt, endsAt, votes: {playerId: letter}, revealEndsAt }
+        lastWord: null, // { word, def }
+        players: {},    // playerId -> { id, name, avatar, score, streak, correctCount, lastSeen }
+        settings: Object.assign({}, defaultSettings),
+        nextScheduledAt: 0,
+        scheduleWindowMs: 30 * 60 * 1000,
+        simulatedMidnightAt: null,
+        midnightCelebrated: false,
+        midnightDismissed: false,
+        lastCountdownBeepSec: -1
+      };
+
+      // Restore persisted state if available
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && saved.roomCode) {
+            state.roomCode = saved.roomCode;
+            state.roundNumber = saved.roundNumber || 0;
+            state.usedWordIds = Array.isArray(saved.usedWordIds) ? saved.usedWordIds : [];
+            state.players = saved.players || {};
+            state.lastWord = saved.lastWord || null;
+            state.settings = Object.assign({}, defaultSettings, saved.settings || {});
+          }
+        }
+      } catch (_) {}
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            roomCode: state.roomCode,
+            roundNumber: state.roundNumber,
+            usedWordIds: state.usedWordIds,
+            players: state.players,
+            lastWord: state.lastWord,
+            settings: state.settings
+          }));
+        } catch (_) {}
+      }
+
+      const targetDate = getTargetNewYearDate();
+      const targetYear = targetDate.getFullYear();
+      document.getElementById('tvTargetYearTitle').textContent = targetYear;
+      document.title = `WoordVuurwerk ${targetYear} — Oud & Nieuw TV Board`;
+
+      Fireworks.setIntensity(state.settings.fireworksLevel);
+
+      function getJoinUrl() {
+        const base = location.href.split('?')[0].split('#')[0];
+        return `${base}?room=${encodeURIComponent(state.roomCode)}`;
+      }
+
+      function renderQRs() {
+        const joinUrl = getJoinUrl();
+        document.getElementById('tvRoomBadge').textContent = state.roomCode;
+        document.getElementById('tvSidebarCode').textContent = state.roomCode;
+        document.getElementById('tvBigQrCode').textContent = state.roomCode;
+        document.getElementById('tvBigQrUrl').textContent = joinUrl;
+
+        try {
+          document.getElementById('tvQrThumb').innerHTML = window.TVGamesQR.toSVG(joinUrl, {
+            sizePx: 112, margin: 3, dark: '#090714', light: '#ffffff'
+          });
+          document.getElementById('tvBigQrBox').innerHTML = window.TVGamesQR.toSVG(joinUrl, {
+            sizePx: 250, margin: 4, dark: '#090714', light: '#ffffff'
+          });
+        } catch (_) {
+          document.getElementById('tvQrThumb').textContent = state.roomCode;
+          document.getElementById('tvBigQrBox').textContent = joinUrl;
+        }
+      }
+      renderQRs();
+
+      if (location.protocol === 'file:') {
+        document.getElementById('tvFileBanner').classList.remove('hidden');
+      }
+
+      /* ---- Scheduling Helper ---- */
+      function computeNextSchedule(fromMs = Date.now()) {
+        const mode = state.settings.scheduleMode;
+        if (mode === 'manual') {
+          state.nextScheduledAt = 0;
+          return;
+        }
+        if (mode === 'halfhour') {
+          const d = new Date(fromMs);
+          d.setSeconds(0, 0);
+          const mins = d.getMinutes();
+          if (mins < 30) {
+            d.setMinutes(30);
+          } else {
+            d.setHours(d.getHours() + 1, 0, 0, 0);
+          }
+          // Skip midnight celebration window (23:55 - 00:05 on NYE)
+          const tMs = targetDate.getTime();
+          if (Math.abs(d.getTime() - tMs) <= 5 * 60 * 1000) {
+            d.setMinutes(d.getMinutes() + 30);
+          }
+          state.scheduleWindowMs = 30 * 60 * 1000;
+          state.nextScheduledAt = d.getTime();
+          return;
+        }
+        const minsMap = { interval15: 15, interval10: 10, interval5: 5 };
+        const stepMin = minsMap[mode] || 30;
+        state.scheduleWindowMs = stepMin * 60 * 1000;
+        state.nextScheduledAt = fromMs + state.scheduleWindowMs;
+      }
+      computeNextSchedule();
+
+      /* ---- Toast Overlay on TV ---- */
+      function showSkyToast(icon, text) {
+        const stream = document.getElementById('toastStream');
+        const el = document.createElement('div');
+        el.className = 'sky-toast';
+        el.innerHTML = `<span style="font-size:20px;">${escapeHtml(icon)}</span><span>${escapeHtml(text)}</span>`;
+        stream.appendChild(el);
+        while (stream.children.length > 3) stream.removeChild(stream.firstChild);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 4300);
+      }
+
+      /* ---- Quiz Logic ---- */
+      function pickNextWord() {
+        let pool = WORD_BANK.filter((w) => !state.usedWordIds.includes(w.id));
+        if (pool.length === 0) {
+          state.usedWordIds = [];
+          pool = WORD_BANK.slice();
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        state.usedWordIds.push(chosen.id);
+        return chosen;
+      }
+
+      function startNewQuestion() {
+        const w = pickNextWord();
+        state.roundNumber += 1;
+        const rawOpts = shuffle([
+          { text: w.correct, isCorrect: true },
+          ...w.decoys.map((d) => ({ text: d, isCorrect: false }))
+        ]);
+        const options = rawOpts.map((o, idx) => ({
+          letter: OPT_LETTERS[idx],
+          text: o.text,
+          isCorrect: o.isCorrect
+        }));
+
+        const now = Date.now();
+        const durSec = state.settings.answerSec;
+        state.phase = 'QUESTION';
+        state.currentQ = {
+          roundNumber: state.roundNumber,
+          wordId: w.id,
+          word: w.word,
+          pos: w.pos,
+          syllables: w.syllables,
+          difficulty: w.difficulty,
+          options,
+          example: w.example,
+          fact: w.fact,
+          startedAt: now,
+          endsAt: durSec > 0 ? now + durSec * 1000 : 0,
+          votes: {},
+          revealEndsAt: 0,
+          scored: false
+        };
+
+        SoundFX.newQuestion();
+        Fireworks.salvo(3);
+        persist();
+        renderTV();
+        broadcastState();
+      }
+
+      function revealCurrentQuestion() {
+        if (!state.currentQ || state.phase === 'REVEAL') return;
+        const q = state.currentQ;
+        const correctOpt = q.options.find((o) => o.isCorrect);
+        const correctLetter = correctOpt ? correctOpt.letter : 'A';
+
+        if (!q.scored) {
+          q.scored = true;
+          let winners = 0;
+          for (const p of Object.values(state.players)) {
+            const pick = q.votes[p.id];
+            if (!pick) continue;
+            if (pick === correctLetter) {
+              p.streak = (p.streak || 0) + 1;
+              p.correctCount = (p.correctCount || 0) + 1;
+              const bonus = p.streak >= 2 ? 25 : 0;
+              p.score = (p.score || 0) + 100 + bonus;
+              winners++;
+            } else {
+              p.streak = 0;
+            }
+          }
+          if (winners > 0) Fireworks.salvo(6);
+          else Fireworks.salvo(2);
+        }
+
+        state.lastWord = {
+          word: q.word,
+          pos: q.pos,
+          def: correctOpt ? correctOpt.text : ''
+        };
+
+        state.phase = 'REVEAL';
+        const revSec = state.settings.revealSec;
+        q.revealEndsAt = revSec > 0 ? Date.now() + revSec * 1000 : 0;
+        computeNextSchedule(Date.now());
+
+        SoundFX.reveal();
+        persist();
+        renderTV();
+        broadcastState();
+      }
+
+      function returnToStandby() {
+        state.phase = 'STANDBY';
+        if (!state.nextScheduledAt || state.nextScheduledAt <= Date.now()) {
+          computeNextSchedule(Date.now());
+        }
+        renderTV();
+        broadcastState();
+      }
+
+      /* ---- Build Public State Snapshot for Phones ---- */
+      function getRankedPlayers() {
+        return Object.values(state.players).sort((a, b) => {
+          if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+          return (b.correctCount || 0) - (a.correctCount || 0);
+        });
+      }
+
+      function buildClientSnapshot(targetPlayerId) {
+        const ranked = getRankedPlayers();
+        const rankMap = {};
+        ranked.forEach((p, idx) => { rankMap[p.id] = idx + 1; });
+
+        const q = state.currentQ;
+        let qPub = null;
+        if (q && (state.phase === 'QUESTION' || state.phase === 'REVEAL')) {
+          qPub = {
+            roundNumber: q.roundNumber,
+            word: q.word,
+            pos: q.pos,
+            syllables: q.syllables,
+            difficulty: q.difficulty,
+            endsAt: q.endsAt,
+            options: q.options.map((o) => ({
+              letter: o.letter,
+              text: o.text,
+              isCorrect: state.phase === 'REVEAL' ? o.isCorrect : undefined
+            })),
+            myVote: targetPlayerId ? (q.votes[targetPlayerId] || null) : null,
+            example: state.phase === 'REVEAL' ? q.example : null,
+            fact: state.phase === 'REVEAL' ? q.fact : null
+          };
+        }
+
+        const me = targetPlayerId ? state.players[targetPlayerId] : null;
+        return {
+          type: 'STATE',
+          roomCode: state.roomCode,
+          targetMs: (state.simulatedMidnightAt || targetDate.getTime()),
+          targetYear,
+          phase: state.phase,
+          nextScheduledAt: state.nextScheduledAt,
+          scheduleMode: state.settings.scheduleMode,
+          lastWord: state.lastWord,
+          question: qPub,
+          me: me ? {
+            id: me.id,
+            name: me.name,
+            avatar: me.avatar,
+            score: me.score || 0,
+            streak: me.streak || 0,
+            rank: rankMap[me.id] || 1
+          } : null,
+          totalPlayers: ranked.length,
+          top3: ranked.slice(0, 3).map((p, idx) => ({
+            rank: idx + 1,
+            name: p.name,
+            avatar: p.avatar,
+            score: p.score || 0
+          }))
+        };
+      }
+
+      /* ---- Transport ---- */
+      const hostNet = createHostTransport(
+        state.roomCode,
+        (clientId, msg) => handleClientMessage(clientId, msg),
+        (status, label) => {
+          const dot = document.getElementById('tvConnDot');
+          dot.className = 'dot ' + (status === 'online' ? 'ok' : status === 'warn' ? 'warn' : status === 'local' ? 'ok' : 'warn');
+          document.getElementById('tvConnText').textContent = label;
+        }
+      );
+
+      function broadcastState() {
+        for (const pid of Object.keys(state.players)) {
+          hostNet.sendTo(pid, buildClientSnapshot(pid));
+        }
+      }
+
+      const lastFireworkByPlayer = {};
+
+      function handleClientMessage(clientId, msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'JOIN') {
+          const existing = state.players[clientId];
+          const cleanName = String(msg.name || 'Gast').trim().slice(0, 16) || 'Gast';
+          const cleanAvatar = AVATARS.includes(msg.avatar) ? msg.avatar : AVATARS[0];
+          if (!existing) {
+            state.players[clientId] = {
+              id: clientId,
+              name: cleanName,
+              avatar: cleanAvatar,
+              score: 0,
+              streak: 0,
+              correctCount: 0,
+              lastSeen: Date.now()
+            };
+            SoundFX.join();
+            showSkyToast(cleanAvatar, `${cleanName} doet mee!`);
+            Fireworks.launchRocket();
+          } else {
+            existing.name = cleanName;
+            existing.avatar = cleanAvatar;
+            existing.lastSeen = Date.now();
+          }
+          persist();
+          renderTV();
+          hostNet.sendTo(clientId, buildClientSnapshot(clientId));
+          return;
+        }
+
+        if (msg.type === 'VOTE') {
+          if (state.phase !== 'QUESTION' || !state.currentQ) return;
+          const p = state.players[clientId];
+          if (!p) return;
+          const letter = String(msg.letter || '').toUpperCase();
+          if (!OPT_LETTERS.includes(letter)) return;
+          if (!state.currentQ.votes[clientId]) {
+            state.currentQ.votes[clientId] = letter;
+            p.lastSeen = Date.now();
+            SoundFX.vote();
+            renderTV();
+            hostNet.sendTo(clientId, buildClientSnapshot(clientId));
+
+            // Optional auto-reveal once all players voted
+            const totalP = Object.keys(state.players).length;
+            const totalV = Object.keys(state.currentQ.votes).length;
+            if (state.settings.autoRevealAll && totalP > 0 && totalV >= totalP) {
+              setTimeout(() => {
+                if (state.phase === 'QUESTION') revealCurrentQuestion();
+              }, 800);
+            }
+          }
+          return;
+        }
+
+        if (msg.type === 'FIREWORK') {
+          const p = state.players[clientId];
+          if (!p) return;
+          const now = Date.now();
+          if (now - (lastFireworkByPlayer[clientId] || 0) < 3500) return;
+          lastFireworkByPlayer[clientId] = now;
+          Fireworks.launchRocket();
+          const toastText = String(msg.toast || '').trim().slice(0, 36);
+          if (toastText) {
+            showSkyToast(p.avatar, `${p.name}: ${toastText}`);
+          } else {
+            showSkyToast('🎆', `${p.name} schiet vuurwerk af!`);
+          }
+          return;
+        }
+
+        if (msg.type === 'HOST_CMD') {
+          if (String(msg.pin || '') !== String(state.settings.hostPin || '2027')) {
+            hostNet.sendTo(clientId, { type: 'HOST_AUTH', ok: false });
+            return;
+          }
+          hostNet.sendTo(clientId, { type: 'HOST_AUTH', ok: true });
+          if (msg.cmd === 'auth') return;
+          if (msg.cmd === 'next_question') startNewQuestion();
+          else if (msg.cmd === 'reveal') revealCurrentQuestion();
+          else if (msg.cmd === 'standby') returnToStandby();
+          else if (msg.cmd === 'salvo') {
+            Fireworks.salvo(7);
+            showSkyToast('🎆', 'Vuurwerksalvo!');
+          }
+        }
+      }
+
+      /* ---- TV Render ---- */
+      function renderLeaderboard() {
+        const ranked = getRankedPlayers();
+        document.getElementById('tvPlayerCountBadge').textContent =
+          `${ranked.length} ${ranked.length === 1 ? 'speler' : 'spelers'}`;
+        const list = document.getElementById('tvLeaderboard');
+
+        if (ranked.length === 0) {
+          list.innerHTML = `<div style="color:var(--muted);font-size:14px;line-height:1.5;padding:18px 4px;text-align:center;">
+            Scan de QR-code met je mobiel om mee te doen aan de Dikke Van Dale-quiz! 📚🎆
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = ranked.map((p, i) => {
+          const rank = i + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}.`;
+          const cls = rank <= 3 ? `rank-${rank}` : '';
+          const streakBadge = p.streak >= 2 ? `<span class="lb-streak">🔥${p.streak}</span>` : '';
+          return `
+            <div class="lb-row ${cls}">
+              <div class="lb-left">
+                <div class="lb-rank">${medal}</div>
+                <span style="font-size:22px;">${escapeHtml(p.avatar)}</span>
+                <div class="lb-name">${escapeHtml(p.name)}${streakBadge}</div>
+              </div>
+              <div class="lb-score">${p.score || 0} pt</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTV() {
+        const isStandby = state.phase === 'STANDBY';
+        const isQuestion = state.phase === 'QUESTION';
+        const isReveal = state.phase === 'REVEAL';
+
+        document.getElementById('stageStandby').classList.toggle('hidden', !isStandby);
+        document.getElementById('stageQuiz').classList.toggle('hidden', isStandby);
+        document.getElementById('tvMiniClockPill').classList.toggle('hidden', isStandby);
+
+        const quickBtn = document.getElementById('tvQuickActionBtn');
+        if (isQuestion) {
+          quickBtn.textContent = '👀 Onthul antwoord';
+          quickBtn.className = 'btn btn-green';
+        } else {
+          quickBtn.textContent = '⚡ Nieuwe vraag';
+          quickBtn.className = 'btn btn-gold';
+        }
+
+        // Last word recap on standby
+        const lwCard = document.getElementById('tvLastWordCard');
+        if (isStandby && state.lastWord) {
+          lwCard.classList.remove('hidden');
+          document.getElementById('tvLastWordTitle').textContent = `${state.lastWord.word} (${state.lastWord.pos})`;
+          document.getElementById('tvLastWordDef').textContent = state.lastWord.def;
+        } else {
+          lwCard.classList.add('hidden');
+        }
+
+        // Question / Reveal rendering
+        if (!isStandby && state.currentQ) {
+          const q = state.currentQ;
+          document.getElementById('tvQRoundBadge').textContent = `📚 WOORD #${q.roundNumber}`;
+          document.getElementById('tvQDiffBadge').textContent = q.difficulty;
+          document.getElementById('tvQStatusBadge').textContent = isQuestion
+            ? '🟢 Stemmen geopend op je mobiel!'
+            : '🎉 Betekenis onthuld!';
+
+          const wordEl = document.getElementById('tvQWord');
+          wordEl.textContent = q.word;
+          wordEl.classList.toggle('ultra-long', q.word.length >= 20);
+          document.getElementById('tvQPos').textContent = q.pos;
+          document.getElementById('tvQSyllables').textContent = q.syllables;
+
+          const totalVotes = Object.keys(q.votes).length;
+          const totalPlayers = Object.keys(state.players).length;
+
+          // Render 4 options
+          const grid = document.getElementById('tvOptionsGrid');
+          grid.innerHTML = q.options.map((opt) => {
+            const votersForOpt = Object.entries(q.votes)
+              .filter(([, l]) => l === opt.letter)
+              .map(([pid]) => state.players[pid])
+              .filter(Boolean);
+            const pct = totalVotes > 0 ? Math.round((votersForOpt.length / totalVotes) * 100) : 0;
+
+            let stateCls = '';
+            if (isReveal) {
+              stateCls = opt.isCorrect ? 'revealed-correct' : 'revealed-wrong';
+            }
+
+            const barHtml = isReveal ? `
+              <div class="opt-bar-wrap">
+                <div class="opt-bar-row">
+                  <span>${votersForOpt.map((p) => escapeHtml(p.avatar)).join(' ') || '—'}</span>
+                  <span>${votersForOpt.length} ${votersForOpt.length === 1 ? 'stem' : 'stemmen'} (${pct}%)</span>
+                </div>
+                <div class="opt-bar-bg">
+                  <div class="opt-bar-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            ` : '';
+
+            return `
+              <div class="opt-card opt-${opt.letter} ${stateCls}">
+                <div class="opt-head">
+                  <div class="opt-letter">${isReveal && opt.isCorrect ? '✓' : opt.letter}</div>
+                  <div class="opt-text">${escapeHtml(opt.text)}</div>
+                </div>
+                ${barHtml}
+              </div>
+            `;
+          }).join('');
+
+          // Reveal box
+          const factBox = document.getElementById('tvRevealFactBox');
+          factBox.classList.toggle('hidden', !isReveal);
+          if (isReveal) {
+            const correctLetter = q.options.find((o) => o.isCorrect)?.letter;
+            const rightPlayers = Object.entries(q.votes)
+              .filter(([, l]) => l === correctLetter)
+              .map(([pid]) => state.players[pid])
+              .filter(Boolean);
+            document.getElementById('tvRevealResultHeadline').textContent =
+              rightPlayers.length > 0
+                ? `🎉 Goed geraden (+100 pt): ${rightPlayers.map((p) => `${p.avatar} ${p.name}`).join(', ')}`
+                : '😅 Niemand had deze goed! Een echte hersenkraker uit de Van Dale.';
+            document.getElementById('tvRevealExample').textContent = q.example;
+            document.getElementById('tvRevealFact').textContent = '💡 ' + q.fact;
+          }
+
+          // Voter status chips
+          const chipsEl = document.getElementById('tvVoterChips');
+          const allPlayers = getRankedPlayers();
+          if (isQuestion && allPlayers.length > 0) {
+            chipsEl.classList.remove('hidden');
+            chipsEl.innerHTML = allPlayers.map((p) => {
+              const hasVoted = !!q.votes[p.id];
+              return `<span class="voter-chip ${hasVoted ? 'voted' : ''}">${escapeHtml(p.avatar)} ${escapeHtml(p.name)} ${hasVoted ? '✅' : '⏳'}</span>`;
+            }).join('');
+          } else {
+            chipsEl.classList.add('hidden');
+          }
+
+          document.getElementById('tvVoteSummaryText').textContent = isQuestion
+            ? `${totalVotes} van ${totalPlayers} ${totalPlayers === 1 ? 'speler' : 'spelers'} heeft gestemd`
+            : `Totaal ${totalVotes} ${totalVotes === 1 ? 'stem' : 'stemmen'} uitgebracht`;
+
+          document.getElementById('tvRevealNowBtn').classList.toggle('hidden', !isQuestion);
+          document.getElementById('tvNextFromRevealBtn').classList.toggle('hidden', !isReveal);
+          document.getElementById('tvBackToClockBtn').classList.toggle('hidden', !isReveal);
+        }
+
+        renderLeaderboard();
+      }
+
+      /* ---- Master 250ms Clock & Scheduler Tick ---- */
+      function tick() {
+        const now = Date.now();
+        const dNow = new Date(now);
+        document.getElementById('tvRealClockNow').textContent =
+          `${pad2(dNow.getHours())}:${pad2(dNow.getMinutes())}`;
+
+        const effectiveTargetMs = state.simulatedMidnightAt || targetDate.getTime();
+        const diffMs = effectiveTargetMs - now;
+
+        // Midnight countdown overlay check!
+        const overlay = document.getElementById('midnightOverlay');
+        if (!state.midnightDismissed && diffMs <= 60000 && diffMs > -300000) {
+          overlay.classList.remove('hidden');
+          if (diffMs > 0) {
+            const secsLeft = Math.ceil(diffMs / 1000);
+            document.getElementById('midnightEyebrow').textContent =
+              secsLeft <= 10 ? `TEL MEE NAAR ${targetYear}!` : `BIJNA ${targetYear}!`;
+            document.getElementById('midnightNumber').classList.remove('hidden');
+            document.getElementById('midnightNumber').textContent = secsLeft;
+            document.getElementById('happyNewYearText').classList.add('hidden');
+            document.getElementById('midnightSubText').textContent =
+              secsLeft <= 10 ? '🥂 Glazen omhoog!' : 'Nog minder dan een minuut…';
+            Fireworks.setIntensity(secsLeft <= 15 ? 'midnight' : 'high');
+
+            if (secsLeft <= 10 && secsLeft !== state.lastCountdownBeepSec) {
+              state.lastCountdownBeepSec = secsLeft;
+              SoundFX.tick();
+            }
+          } else {
+            document.getElementById('midnightEyebrow').textContent = 'PROOST OP EEN FANTASTISCH JAAR';
+            document.getElementById('midnightNumber').classList.add('hidden');
+            document.getElementById('happyNewYearText').classList.remove('hidden');
+            document.getElementById('happyNewYearText').textContent = `🎆 GELUKKIG ${targetYear}! 🥂`;
+            const top = getRankedPlayers()[0];
+            document.getElementById('midnightSubText').textContent = top
+              ? `🏆 Huidige WoordVuurwerk-kampioen: ${top.avatar} ${top.name} (${top.score} pt)`
+              : 'Veel geluk, gezondheid en prachtige woorden in het nieuwe jaar!';
+            Fireworks.setIntensity('midnight');
+
+            if (!state.midnightCelebrated) {
+              state.midnightCelebrated = true;
+              SoundFX.midnight();
+              Fireworks.salvo(10);
+            }
+          }
+        } else if (state.simulatedMidnightAt && diffMs <= -300000) {
+          state.simulatedMidnightAt = null;
+          overlay.classList.add('hidden');
+          Fireworks.setIntensity(state.settings.fireworksLevel);
+        }
+
+        // Format main countdown clock
+        const posDiffSec = Math.max(0, Math.ceil(diffMs / 1000));
+        const days = Math.floor(posDiffSec / 86400);
+        const hrs = Math.floor((posDiffSec % 86400) / 3600);
+        const mins = Math.floor((posDiffSec % 3600) / 60);
+        const secs = posDiffSec % 60;
+
+        const hmsStr = `${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
+        document.getElementById('tvBigCountdown').textContent = diffMs <= 0 ? '00:00:00' : hmsStr;
+        document.getElementById('tvMiniClockText').textContent =
+          days > 0 ? `${days}d ${hmsStr}` : (diffMs <= 0 ? `🎆 ${targetYear}!` : hmsStr);
+
+        const daysBadge = document.getElementById('tvDaysBadge');
+        if (days > 0) {
+          daysBadge.classList.remove('hidden');
+          daysBadge.textContent = `Nog ${days} ${days === 1 ? 'dag' : 'dagen'} tot ${targetYear}`;
+        } else {
+          daysBadge.classList.add('hidden');
+        }
+
+        document.getElementById('tvCountdownSub').textContent = diffMs <= 0
+          ? `🥂 Welkom in ${targetYear}!`
+          : `Aftellen naar 1 januari ${targetYear} · 00:00`;
+
+        // Auto-schedule check during STANDBY
+        if (state.phase === 'STANDBY') {
+          if (state.settings.scheduleMode === 'manual' || !state.nextScheduledAt) {
+            document.getElementById('tvNextQHeadline').textContent = 'Handmatige modus actief';
+            document.getElementById('tvNextQSub').textContent = 'Klik op “Start vraag nu” (of druk op Spatie) voor het volgende Van Dale-woord.';
+            document.getElementById('tvNextQProgress').style.width = '100%';
+          } else {
+            const remMs = state.nextScheduledAt - now;
+            const nd = new Date(state.nextScheduledAt);
+            const clockLabel = `${pad2(nd.getHours())}:${pad2(nd.getMinutes())}`;
+            document.getElementById('tvNextQHeadline').textContent =
+              `Volgende Dikke Van Dale-vraag om ${clockLabel}`;
+            document.getElementById('tvNextQSub').textContent =
+              `Over ${formatMMSS(remMs / 1000)} verschijnt een nieuw moeilijk woord op de TV en alle telefoons.`;
+            const pct = Math.max(0, Math.min(100, (1 - remMs / state.scheduleWindowMs) * 100));
+            document.getElementById('tvNextQProgress').style.width = `${pct.toFixed(1)}%`;
+
+            // Don't interrupt midnight overlay!
+            const overlayOpen = !overlay.classList.contains('hidden');
+            if (remMs <= 0 && !overlayOpen) {
+              startNewQuestion();
+            }
+          }
+        }
+
+        // Active question timer
+        if (state.phase === 'QUESTION' && state.currentQ) {
+          const pill = document.getElementById('tvQTimerPill');
+          if (state.currentQ.endsAt > 0) {
+            const remSec = (state.currentQ.endsAt - now) / 1000;
+            pill.textContent = `⏱ ${formatMMSS(remSec)}`;
+            if (remSec <= 0) {
+              revealCurrentQuestion();
+            }
+          } else {
+            pill.textContent = '⏱ Open';
+          }
+        }
+
+        // Reveal auto-return timer
+        if (state.phase === 'REVEAL' && state.currentQ) {
+          const pill = document.getElementById('tvQTimerPill');
+          if (state.currentQ.revealEndsAt > 0) {
+            const remSec = (state.currentQ.revealEndsAt - now) / 1000;
+            pill.textContent = `⏰ Klok in ${formatMMSS(remSec)}`;
+            if (remSec <= 0) {
+              returnToStandby();
+            }
+          } else {
+            pill.textContent = '✅ Onthuld';
+          }
+        }
+      }
+
+      setInterval(tick, 250);
+      renderTV();
+      tick();
+
+      /* ---- TV Button Handlers ---- */
+      document.getElementById('tvStartQNowBtn').onclick = () => startNewQuestion();
+      document.getElementById('tvRevealNowBtn').onclick = () => revealCurrentQuestion();
+      document.getElementById('tvNextFromRevealBtn').onclick = () => startNewQuestion();
+      document.getElementById('tvBackToClockBtn').onclick = () => returnToStandby();
+      document.getElementById('tvQuickActionBtn').onclick = () => {
+        if (state.phase === 'QUESTION') revealCurrentQuestion();
+        else startNewQuestion();
+      };
+
+      document.getElementById('tvTestPlayerBtn').onclick = () => {
+        window.open(getJoinUrl(), '_blank', 'noopener');
+      };
+
+      const openBigQr = () => document.getElementById('qrModal').classList.remove('hidden');
+      document.getElementById('tvBigQrBtn').onclick = openBigQr;
+      document.getElementById('tvQrCompactBox').onclick = openBigQr;
+      document.getElementById('closeQrModalBtn').onclick = () => document.getElementById('qrModal').classList.add('hidden');
+      document.getElementById('tvCopyJoinLinkBtn').onclick = () => {
+        navigator.clipboard?.writeText(getJoinUrl()).then(() => {
+          showSkyToast('📋', 'Deelname-link gekopieerd!');
+        }).catch(() => {});
+      };
+
+      // Midnight overlay close
+      document.getElementById('closeMidnightBtn').onclick = () => {
+        const wasSimulated = !!state.simulatedMidnightAt;
+        state.simulatedMidnightAt = null;
+        state.midnightCelebrated = false;
+        if (!wasSimulated) state.midnightDismissed = true;
+        document.getElementById('midnightOverlay').classList.add('hidden');
+        Fireworks.setIntensity(state.settings.fireworksLevel);
+      };
+
+      // Settings modal
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('tvSettingsBtn').onclick = () => {
+        document.getElementById('setScheduleMode').value = state.settings.scheduleMode;
+        document.getElementById('setAnswerSec').value = String(state.settings.answerSec);
+        document.getElementById('setAutoRevealAll').checked = !!state.settings.autoRevealAll;
+        document.getElementById('setRevealSec').value = String(state.settings.revealSec);
+        document.getElementById('setFireworksLevel').value = state.settings.fireworksLevel;
+        document.getElementById('setHostPin').value = state.settings.hostPin || '2027';
+        settingsModal.classList.remove('hidden');
+      };
+      document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.add('hidden');
+      document.getElementById('saveSettingsBtn').onclick = () => {
+        state.settings.scheduleMode = document.getElementById('setScheduleMode').value;
+        state.settings.answerSec = parseInt(document.getElementById('setAnswerSec').value, 10) || 0;
+        state.settings.autoRevealAll = document.getElementById('setAutoRevealAll').checked;
+        state.settings.revealSec = parseInt(document.getElementById('setRevealSec').value, 10) || 0;
+        state.settings.fireworksLevel = document.getElementById('setFireworksLevel').value;
+        state.settings.hostPin = document.getElementById('setHostPin').value.trim() || '2027';
+
+        Fireworks.setIntensity(state.settings.fireworksLevel);
+        computeNextSchedule(Date.now());
+        persist();
+        renderTV();
+        broadcastState();
+        settingsModal.classList.add('hidden');
+        showSkyToast('⚙️', 'Instellingen opgeslagen!');
+      };
+
+      document.getElementById('testMidnightBtn').onclick = () => {
+        settingsModal.classList.add('hidden');
+        state.midnightCelebrated = false;
+        state.midnightDismissed = false;
+        state.lastCountdownBeepSec = -1;
+        state.simulatedMidnightAt = Date.now() + 15000;
+        tick();
+      };
+
+      document.getElementById('resetPartyBtn').onclick = () => {
+        if (!confirm('Scores en gebruikte woorden resetten voor een nieuw feestje?')) return;
+        state.roundNumber = 0;
+        state.usedWordIds = [];
+        state.lastWord = null;
+        state.currentQ = null;
+        state.phase = 'STANDBY';
+        for (const p of Object.values(state.players)) {
+          p.score = 0;
+          p.streak = 0;
+          p.correctCount = 0;
+        }
+        computeNextSchedule(Date.now());
+        persist();
+        renderTV();
+        broadcastState();
+        settingsModal.classList.add('hidden');
+        showSkyToast('🔄', 'Nieuw feestje gestart!');
+      };
+
+      // Sound toggle
+      const soundBtn = document.getElementById('tvSoundBtn');
+      const toggleSound = () => {
+        SoundFX.setEnabled(!SoundFX.isEnabled());
+        soundBtn.textContent = SoundFX.isEnabled() ? '🔊 Geluid aan' : '🔇 Geluid uit';
+      };
+      soundBtn.onclick = toggleSound;
+
+      // Fullscreen toggle
+      const toggleFs = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      };
+      document.getElementById('tvFsBtn').onclick = toggleFs;
+      document.addEventListener('fullscreenchange', () => {
+        document.getElementById('tvFsBtn').textContent = document.fullscreenElement ? '⛶ Sluit Fullscreen' : '⛶ Fullscreen';
+      });
+
+      // Keyboard shortcuts on TV
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+        if (e.key === 'f' || e.key === 'F') toggleFs();
+        else if (e.key === 'm' || e.key === 'M') toggleSound();
+        else if (e.key === 'q' || e.key === 'Q') document.getElementById('qrModal').classList.toggle('hidden');
+        else if (e.key === ' ' || e.key === 'n' || e.key === 'N') {
+          e.preventDefault();
+          if (state.phase === 'QUESTION') revealCurrentQuestion();
+          else startNewQuestion();
+        } else if (e.key === 'Escape') {
+          document.getElementById('qrModal').classList.add('hidden');
+          settingsModal.classList.add('hidden');
+        }
+      });
+    }
+
+    /* =====================================================================
+       MOBILE PLAYER CONTROLLER
+    ===================================================================== */
+    function initMobilePlayer(initialRoom) {
+      document.getElementById('playerRoot').classList.remove('hidden');
+      Fireworks.setIntensity('low');
+
+      const PROFILE_KEY = 'woordvuurwerk_player_profile_v1';
+      let savedProfile = {};
+      try { savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); } catch (_) {}
+
+      const playerId = savedProfile.id || makePlayerId();
+      let selectedAvatar = savedProfile.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)];
+      let roomCode = (initialRoom || savedProfile.roomCode || '').toUpperCase();
+      let playerName = savedProfile.name || '';
+      let clientNet = null;
+      let latestState = null;
+      let fwCooldownUntil = 0;
+      let hostUnlockedPin = null;
+
+      document.getElementById('pJoinYear').textContent = getTargetNewYearDate().getFullYear();
+
+      const roomInput = document.getElementById('joinRoomInput');
+      const nameInput = document.getElementById('joinNameInput');
+      roomInput.value = roomCode;
+      nameInput.value = playerName;
+
+      // Render avatar picker
+      const avGrid = document.getElementById('avatarGrid');
+      function renderAvatars() {
+        avGrid.innerHTML = AVATARS.map((av) =>
+          `<button type="button" class="avatar-opt ${av === selectedAvatar ? 'selected' : ''}" data-av="${av}">${av}</button>`
+        ).join('');
+        avGrid.querySelectorAll('.avatar-opt').forEach((btn) => {
+          btn.onclick = () => {
+            selectedAvatar = btn.dataset.av;
+            renderAvatars();
+          };
+        });
+      }
+      renderAvatars();
+
+      function saveProfile() {
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify({
+            id: playerId,
+            name: playerName,
+            avatar: selectedAvatar,
+            roomCode
+          }));
+        } catch (_) {}
+      }
+
+      function showErr(msg) {
+        const el = document.getElementById('joinErrorMsg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function joinRoom() {
+        roomCode = roomInput.value.trim().toUpperCase();
+        playerName = nameInput.value.trim().slice(0, 16);
+        if (!roomCode) { showErr('Vul de kamercode van de TV in.'); return; }
+        if (!playerName) { showErr('Vul eerst je naam in.'); return; }
+
+        saveProfile();
+        document.getElementById('joinErrorMsg').classList.add('hidden');
+        document.getElementById('playerJoinView').classList.add('hidden');
+        document.getElementById('playerPlayView').classList.remove('hidden');
+        document.getElementById('pTopAvatar').textContent = selectedAvatar;
+        document.getElementById('pTopName').textContent = playerName;
+        document.getElementById('pTopMeta').textContent = `Kamer ${roomCode}`;
+
+        if (clientNet) clientNet.destroy();
+        clientNet = createClientTransport(
+          roomCode,
+          playerId,
+          (payload) => {
+            if (!payload) return;
+            if (payload.type === '__CONNECTED__') {
+              clientNet.send({ type: 'JOIN', name: playerName, avatar: selectedAvatar });
+              return;
+            }
+            if (payload.type === 'HOST_AUTH') {
+              if (payload.ok) {
+                document.getElementById('pHostPinArea').classList.add('hidden');
+                document.getElementById('pHostButtons').classList.remove('hidden');
+              } else {
+                hostUnlockedPin = null;
+                alert('Onjuiste Host-PIN. Kijk in ⚙️ Instellingen op de TV.');
+              }
+              return;
+            }
+            if (payload.type === 'STATE') {
+              latestState = payload;
+              renderPlayer();
+            }
+          },
+          (status) => {
+            const dot = document.getElementById('pConnDot');
+            dot.className = 'dot ' + (status === 'online' ? 'ok' : status === 'warn' ? 'warn' : 'warn');
+          }
+        );
+
+        // Immediately send via BroadcastChannel if open locally
+        setTimeout(() => {
+          clientNet && clientNet.send({ type: 'JOIN', name: playerName, avatar: selectedAvatar });
+        }, 250);
+        renderPlayer();
+      }
+
+      function renderPlayer() {
+        const card = document.getElementById('pMainCard');
+        if (!latestState) {
+          card.innerHTML = `
+            <div style="text-align:center;padding:18px 6px;">
+              <div style="font-size:36px;margin-bottom:8px;">📡</div>
+              <div style="font-weight:800;font-size:17px;">Verbinden met TV kamer ${escapeHtml(roomCode)}…</div>
+              <p style="color:var(--muted);font-size:13px;margin-top:6px;">Zorg dat het TV-bord openstaat met dezelfde kamercode.</p>
+            </div>`;
+          return;
+        }
+
+        const st = latestState;
+        if (st.me) {
+          document.getElementById('pScoreText').textContent = `${st.me.score} pt`;
+          document.getElementById('pTopMeta').textContent =
+            `Kamer ${st.roomCode} · #${st.me.rank} van ${st.totalPlayers}`;
+        }
+
+        if (st.phase === 'STANDBY') {
+          const remMs = st.nextScheduledAt ? Math.max(0, st.nextScheduledAt - Date.now()) : 0;
+          const nextClock = st.nextScheduledAt
+            ? `${pad2(new Date(st.nextScheduledAt).getHours())}:${pad2(new Date(st.nextScheduledAt).getMinutes())}`
+            : null;
+
+          const topHtml = (st.top3 && st.top3.length > 0)
+            ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+                ${st.top3.map((p) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:14px;font-weight:700;">
+                    <span>${p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : '🥉'} ${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</span>
+                    <span style="color:#fde047;font-family:ui-monospace,monospace;">${p.score} pt</span>
+                  </div>`).join('')}
+              </div>`
+            : '';
+
+          const lastWordHtml = st.lastWord
+            ? `<div style="padding:12px 14px;border-radius:14px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);font-size:13px;line-height:1.45;">
+                <div style="font-weight:800;color:#86efac;margin-bottom:2px;">Laatste woord: ${escapeHtml(st.lastWord.word)}</div>
+                <div style="color:#e2e8f0;">${escapeHtml(st.lastWord.def)}</div>
+              </div>`
+            : '';
+
+          card.innerHTML = `
+            <div style="text-align:center;">
+              <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#fde047;">Aftellen naar ${st.targetYear}</div>
+              <div id="pLiveCountdown" style="font-family:ui-monospace,monospace;font-size:38px;font-weight:900;color:#fff;margin:4px 0;">--:--:--</div>
+              <div style="font-size:13px;color:#cbd5e1;" id="pNextQText">
+                ${nextClock ? `📚 Volgende Van Dale-vraag om <strong>${nextClock}</strong> (over ${formatMMSS(remMs / 1000)})` : '📚 Wachten op de volgende Van Dale-vraag van de host…'}
+              </div>
+            </div>
+            ${lastWordHtml}
+            ${topHtml}
+          `;
+          updateMobileTimers();
+          return;
+        }
+
+        if (st.phase === 'QUESTION' && st.question) {
+          const q = st.question;
+          const myVote = q.myVote;
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#fde047;">
+              <span>📚 WOORD #${q.roundNumber} · ${escapeHtml(q.difficulty)}</span>
+              <span id="pQTimerText">${q.endsAt ? '⏱ ' + formatMMSS((q.endsAt - Date.now()) / 1000) : '⏱ Open'}</span>
+            </div>
+            <div style="text-align:center;padding:8px 0;">
+              <div style="font-size:${q.word.length >= 20 ? '20px' : '28px'};font-weight:900;line-height:1.1;word-break:break-word;">${escapeHtml(q.word)}</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px;">${escapeHtml(q.pos)} · ${escapeHtml(q.syllables)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              ${q.options.map((o) => {
+                const picked = myVote === o.letter;
+                return `
+                  <button type="button" class="m-opt-btn ${picked ? 'picked' : ''}" data-opt="${o.letter}" ${myVote ? 'disabled' : ''}>
+                    <span class="m-opt-badge" style="background:${OPT_COLORS[o.letter]};">${o.letter}</span>
+                    <span>${escapeHtml(o.text)}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+            <div style="text-align:center;font-size:13px;font-weight:700;color:${myVote ? '#86efac' : '#cbd5e1'};">
+              ${myVote ? `✅ Antwoord ${myVote} vergrendeld! Kijk op de TV voor de onthulling.` : 'Tik op de juiste betekenis uit de Dikke Van Dale!'}
+            </div>
+          `;
+          if (!myVote) {
+            card.querySelectorAll('[data-opt]').forEach((btn) => {
+              btn.onclick = () => {
+                const letter = btn.dataset.opt;
+                q.myVote = letter;
+                clientNet && clientNet.send({ type: 'VOTE', letter });
+                renderPlayer();
+              };
+            });
+          }
+          return;
+        }
+
+        if (st.phase === 'REVEAL' && st.question) {
+          const q = st.question;
+          const correctOpt = q.options.find((o) => o.isCorrect);
+          const gotIt = q.myVote && correctOpt && q.myVote === correctOpt.letter;
+          const statusLine = !q.myVote
+            ? '⏱ Deze ronde gemist — op naar het volgende woord!'
+            : gotIt
+              ? '🎉 Spot on! +100 punten op het scorebord!'
+              : `😅 Helaas! Het juiste antwoord was ${correctOpt?.letter}.`;
+
+          card.innerHTML = `
+            <div style="text-align:center;">
+              <div style="font-size:13px;font-weight:800;color:${gotIt ? '#86efac' : '#fde047'};margin-bottom:4px;">${statusLine}</div>
+              <div style="font-size:${q.word.length >= 20 ? '19px' : '25px'};font-weight:900;word-break:break-word;">${escapeHtml(q.word)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${q.options.map((o) => {
+                let cls = '';
+                if (o.isCorrect) cls = 'correct';
+                else if (q.myVote === o.letter) cls = 'wrong-picked';
+                return `
+                  <div class="m-opt-btn ${cls}" style="cursor:default;">
+                    <span class="m-opt-badge" style="background:${o.isCorrect ? '#22c55e' : OPT_COLORS[o.letter]};">${o.isCorrect ? '✓' : o.letter}</span>
+                    <span>${escapeHtml(o.text)}</span>
+                  </div>`;
+              }).join('')}
+            </div>
+            <div style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.05);font-size:13px;line-height:1.45;color:#e2e8f0;">
+              <div>${escapeHtml(q.example)}</div>
+              <div style="color:#94a3b8;margin-top:6px;">💡 ${escapeHtml(q.fact)}</div>
+            </div>
+          `;
+        }
+      }
+
+      function updateMobileTimers() {
+        if (!latestState) return;
+        const now = Date.now();
+        const cdEl = document.getElementById('pLiveCountdown');
+        if (cdEl) {
+          const diffSec = Math.max(0, Math.ceil((latestState.targetMs - now) / 1000));
+          const d = Math.floor(diffSec / 86400);
+          const h = Math.floor((diffSec % 86400) / 3600);
+          const m = Math.floor((diffSec % 3600) / 60);
+          const s = diffSec % 60;
+          cdEl.textContent = d > 0 ? `${d}d ${pad2(h)}:${pad2(m)}:${pad2(s)}` : `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+        }
+        const nqEl = document.getElementById('pNextQText');
+        if (nqEl && latestState.phase === 'STANDBY' && latestState.nextScheduledAt) {
+          const nd = new Date(latestState.nextScheduledAt);
+          const remSec = Math.max(0, (latestState.nextScheduledAt - now) / 1000);
+          nqEl.innerHTML = `📚 Volgende Van Dale-vraag om <strong>${pad2(nd.getHours())}:${pad2(nd.getMinutes())}</strong> (over ${formatMMSS(remSec)})`;
+        }
+        const qtEl = document.getElementById('pQTimerText');
+        if (qtEl && latestState.phase === 'QUESTION' && latestState.question && latestState.question.endsAt) {
+          qtEl.textContent = '⏱ ' + formatMMSS((latestState.question.endsAt - now) / 1000);
+        }
+        const fwEl = document.getElementById('pFwCooldown');
+        if (fwEl) {
+          const rem = Math.ceil((fwCooldownUntil - now) / 1000);
+          fwEl.textContent = rem > 0 ? `Wacht ${rem}s…` : 'Klaar!';
+        }
+      }
+      setInterval(updateMobileTimers, 500);
+
+      // Firework launcher on mobile
+      function sendFirework(customToast) {
+        const now = Date.now();
+        if (now < fwCooldownUntil) return;
+        fwCooldownUntil = now + 4000;
+        const inp = document.getElementById('pToastInput');
+        const text = customToast !== undefined ? customToast : inp.value.trim();
+        if (customToast === undefined) inp.value = '';
+        clientNet && clientNet.send({ type: 'FIREWORK', toast: text });
+        Fireworks.launchRocket();
+        updateMobileTimers();
+      }
+
+      document.getElementById('pLaunchFwBtn').onclick = () => sendFirework();
+      document.getElementById('pToastInput').onkeydown = (e) => { if (e.key === 'Enter') sendFirework(); };
+      document.querySelectorAll('[data-quick-toast]').forEach((btn) => {
+        btn.onclick = () => sendFirework(btn.dataset.quickToast);
+      });
+
+      // Host Remote on mobile
+      document.getElementById('pHostToggleBtn').onclick = () => {
+        document.getElementById('pHostRemoteBar').classList.toggle('hidden');
+      };
+      document.getElementById('pHostHideBtn').onclick = () => {
+        document.getElementById('pHostRemoteBar').classList.add('hidden');
+      };
+      document.getElementById('pHostPinSubmit').onclick = () => {
+        const pin = document.getElementById('pHostPinInput').value.trim();
+        if (!pin) return;
+        hostUnlockedPin = pin;
+        clientNet && clientNet.send({ type: 'HOST_CMD', pin, cmd: 'auth' });
+      };
+      document.querySelectorAll('[data-host-cmd]').forEach((btn) => {
+        btn.onclick = () => {
+          if (!hostUnlockedPin) return;
+          clientNet && clientNet.send({ type: 'HOST_CMD', pin: hostUnlockedPin, cmd: btn.dataset.hostCmd });
+        };
+      });
+
+      document.getElementById('joinSubmitBtn').onclick = joinRoom;
+      nameInput.onkeydown = (e) => { if (e.key === 'Enter') joinRoom(); };
+      document.getElementById('switchToTvBtn').onclick = () => {
+        location.href = location.href.split('?')[0];
+      };
+
+      // Auto-rejoin seamlessly if returning to same room with saved name!
+      if (initialRoom && savedProfile.name && savedProfile.roomCode === initialRoom.toUpperCase()) {
+        joinRoom();
+      }
+    }
+
+    /* =====================================================================
+       BOOT ROUTER: ?room=XXXX => Mobile Player, anders => TV Host
+    ===================================================================== */
+    (function boot() {
+      const params = new URLSearchParams(location.search);
+      const room = params.get('room');
+      const mode = params.get('mode');
+      if (room || mode === 'player') {
+        initMobilePlayer(room || '');
+      } else {
+        initTVHost();
+      }
+    })();
+  </script>
+</body>
+</html>
