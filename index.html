@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -36,7 +36,7 @@
       background:
         radial-gradient(circle at 15% 18%, rgba(168, 85, 247, 0.22), transparent 42%),
         radial-gradient(circle at 85% 22%, rgba(56, 189, 248, 0.18), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(234, 179, 8, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.14), transparent 45%),
         linear-gradient(180deg, #070712 0%, #0d0e22 100%);
     }
 
@@ -168,6 +168,13 @@
         rgba(255, 255, 255, 0.06);
     }
 
+    .game-card.playable.theme-jukebox {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.28), transparent 55%),
+        radial-gradient(circle at 10% 90%, rgba(236, 72, 153, 0.24), transparent 52%),
+        rgba(255, 255, 255, 0.06);
+    }
+
     .game-card.playable:hover,
     .game-card.playable:focus-visible,
     .game-card.playable.selected {
@@ -182,6 +189,13 @@
     .game-card.playable.theme-nye.selected {
       border-color: #fde047;
       box-shadow: 0 24px 60px rgba(250, 204, 21, 0.28), 0 0 0 3px rgba(250, 204, 21, 0.22);
+    }
+
+    .game-card.playable.theme-jukebox:hover,
+    .game-card.playable.theme-jukebox:focus-visible,
+    .game-card.playable.theme-jukebox.selected {
+      border-color: #22d3ee;
+      box-shadow: 0 24px 60px rgba(34, 211, 238, 0.3), 0 0 0 3px rgba(34, 211, 238, 0.22);
     }
 
     .game-card.coming-soon {
@@ -214,6 +228,10 @@
       background: linear-gradient(135deg, rgba(250,204,21,.34), rgba(236,72,153,.36));
     }
 
+    .game-card.theme-jukebox .game-art {
+      background: linear-gradient(135deg, rgba(34,211,238,.36), rgba(236,72,153,.36));
+    }
+
     .vinyl-spin {
       animation: spin 10s linear infinite;
     }
@@ -242,6 +260,12 @@
       background: rgba(250, 204, 21, 0.18);
       color: #fef08a;
       border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .badge.cyan-tag {
+      background: rgba(34, 211, 238, 0.18);
+      color: #a5f3fc;
+      border-color: rgba(34, 211, 238, 0.48);
     }
 
     .badge.soon {
@@ -300,6 +324,12 @@
       color: #0b0717;
       background: linear-gradient(135deg, #facc15, #f97316);
       box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+    }
+
+    .game-card.theme-jukebox .play-cta {
+      background: linear-gradient(135deg, #22d3ee, #ec4899);
+      color: #060913;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.32);
     }
 
     .how-bar {
@@ -365,7 +395,7 @@
     </header>
 
     <main>
-      <div class="section-label">Kies een game (<span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Enter</span>)</div>
+      <div class="section-label">Kies een app of game (<span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Enter</span>)</div>
       <div class="games-grid" id="gamesGrid"></div>
     </main>
 
@@ -376,11 +406,11 @@
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
-        <div>Kies een game en laat de <strong>QR-code</strong> op het TV-scherm zien.</div>
+        <div>Kies een app en laat de <strong>QR-code</strong> op het TV-scherm zien.</div>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
-        <div>Spelers scannen de QR met hun <strong>telefoon</strong> en spelen direct tegen elkaar!</div>
+        <div>Gasten scannen de QR met hun <strong>iPhone of Android</strong> en doen direct mee!</div>
       </div>
     </footer>
   </div>
@@ -396,8 +426,9 @@
         status: 'SPEELBAAR',
         playable: true,
         players: '2–12+ spelers · Solo tegen elkaar',
+        ctaLabel: 'Start Game →',
         description:
-          'Speel met je eigen muziekkaarten of playlist ieder voor zich! Draai het kleurenrad op de TV, raad als snelste de categorie op je mobiel en streep strategisch jouw unieke 5×5 bingokaart vol.',
+          'Speel met je eigen muziekkaarten of de ingebouwde TV Muziekbox ieder voor zich! Draai het kleurenrad op de TV, raad als snelste de categorie op je mobiel en streep jouw 5×5 bingokaart vol.',
         colors: ['#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444', '#eab308']
       },
       {
@@ -407,23 +438,28 @@
         icon: '🎆',
         themeClass: 'theme-nye',
         badgeClass: 'new-tag',
-        status: 'NIEUW · OUD & NIEUW',
+        status: 'OUD & NIEUW',
         playable: true,
         players: 'Onbeperkt gasten · TV Board + Mobiel',
+        ctaLabel: 'Start Game →',
         description:
           'Interactief Oudjaarsavond-feestbord met grote aftelklok naar 2027, live vuurwerk op de TV en elk half uur een pittig woord uit de Dikke Van Dale als meerkeuzequiz op je telefoon!',
         colors: ['#facc15', '#f97316', '#ec4899', '#38bdf8']
       },
       {
-        id: 'slot-3',
-        title: 'Game #3 — Binnenkort',
-        href: null,
-        icon: '🕹️',
-        status: 'BINNENKORT',
-        playable: false,
-        players: 'TV + Mobiel / Controller',
+        id: 'jukebox-live',
+        title: 'Jukebox Live',
+        href: './jukebox-live/index.html',
+        icon: '🎵',
+        themeClass: 'theme-jukebox',
+        badgeClass: 'cyan-tag',
+        status: 'NIEUW · VERZOEKNUMMERS',
+        playable: true,
+        players: 'Onbeperkt gasten · iPhone + Android',
+        ctaLabel: 'Open Jukebox →',
         description:
-          'Voeg straks eenvoudig nieuwe games toe aan deze hub — alles werkt direct via dezelfde vaste link.'
+          'Drop tot 3 verzoeknummers vanaf je telefoon en breng jouw enige stem uit op je favoriet van een ander! Op de TV staat live de ranglijst én de lijst met gewonnen nummers voor de DJ.',
+        colors: ['#22d3ee', '#ec4899', '#facc15', '#a855f7']
       }
     ];
 
@@ -456,7 +492,7 @@
           </div>
           <div class="card-footer">
             <span>${g.players}</span>
-            ${g.playable ? '<span class="play-cta">Start Game →</span>' : '<span>Nog leeg slot</span>'}
+            ${g.playable ? `<span class="play-cta">${g.ctaLabel || 'Start Game →'}</span>` : '<span>Nog leeg slot</span>'}
           </div>
         `;
         if (g.playable) {
