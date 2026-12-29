@@ -1,0 +1,3484 @@
+<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>De Gouden Slok — 8 Bekers Blinde Proeverij</title>
+  <script src="../shared/qr.js"></script>
+  <style>
+    :root {
+      --bg-0: #08040d;
+      --bg-1: #14081b;
+      --panel: rgba(20, 11, 30, 0.8);
+      --panel-strong: rgba(28, 15, 42, 0.92);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-gold: rgba(250, 204, 21, 0.48);
+      --text: #faf8fc;
+      --muted: #a699b5;
+      --gold: #facc15;
+      --gold-soft: #fef08a;
+      --amber: #f59e0b;
+      --wine: #e11d48;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-cellar {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(225, 29, 72, 0.22), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(250, 204, 21, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 94%, rgba(245, 158, 11, 0.15), transparent 48%),
+        linear-gradient(180deg, #08040d 0%, #12081a 55%, #170a1d 100%);
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Shared UI primitives */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #160a05;
+      border: none;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.36);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fef08a, #fbbf24);
+    }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #fff;
+      border: none;
+      box-shadow: 0 10px 26px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      border: none;
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-lg { padding: 13px 22px; font-size: 16px; border-radius: 15px; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 10px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .pill-gold { background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.48); color: #fef08a; }
+    .pill-wine { background: rgba(225, 29, 72, 0.2); border-color: rgba(251, 113, 133, 0.48); color: #fecdd3; }
+    .pill-green { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.46); color: #bbf7d0; }
+    .pill-cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .dot.warn { background: #facc15; box-shadow: 0 0 10px #facc15; }
+    .dot.err { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    .section-h {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #toastStream {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .sky-toast {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(24, 10, 34, 0.92);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+      font-weight: 800;
+      font-size: 15.5px;
+      color: #fef9c3;
+      animation: toastFloat 4s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+
+    @keyframes toastFloat {
+      0% { opacity: 0; transform: translateY(16px) scale(0.92); }
+      12% { opacity: 1; transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(-6px) scale(1); }
+      100% { opacity: 0; transform: translateY(-20px) scale(0.96); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================
+       TV HOST ROOT (8 BEKERS GRID + SPOTLIGHT + FINALE)
+    ===================================================== */
+    #tvRoot {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 14px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tv-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+    }
+
+    .tv-title {
+      font-size: clamp(20px, 2vw, 29px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, #fde047, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .room-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      letter-spacing: 0.16em;
+      padding: 6px 12px;
+      border-radius: 11px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.48);
+      color: #fef08a;
+      font-weight: 900;
+    }
+
+    .tv-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tv-banner {
+      padding: 9px 15px;
+      border-radius: 13px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fef08a;
+      font-size: 13px;
+    }
+
+    .tv-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr minmax(290px, 355px);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 540px;
+    }
+
+    /* ---- BOARD TOP BAR ---- */
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .board-title-wrap h1 {
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .board-title-wrap p {
+      font-size: 13.5px;
+      color: #d6cae4;
+      margin-top: 2px;
+    }
+
+    /* ---- 8-CUP GRID (4 x 2 ON TV) ---- */
+    .cups-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      align-items: stretch;
+    }
+
+    .cup-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 15px 14px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.13);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      overflow: hidden;
+      text-align: left;
+      color: inherit;
+    }
+    .cup-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(255, 255, 255, 0.085);
+    }
+
+    .cup-card.cat-white { background: radial-gradient(circle at 85% 12%, rgba(253, 224, 71, 0.14), transparent 55%), rgba(255, 255, 255, 0.045); }
+    .cup-card.cat-red   { background: radial-gradient(circle at 85% 12%, rgba(225, 29, 72, 0.2), transparent 55%), rgba(255, 255, 255, 0.045); }
+    .cup-card.cat-craft { background: radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.2), transparent 55%), rgba(255, 255, 255, 0.045); }
+    .cup-card.cat-beer  { background: radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.16), transparent 55%), rgba(255, 255, 255, 0.045); }
+
+    .cup-card.status-locked {
+      border-color: rgba(250, 204, 21, 0.55);
+      box-shadow: 0 8px 26px rgba(250, 204, 21, 0.14);
+    }
+    .cup-card.revealed-high {
+      border-color: #facc15;
+      background:
+        radial-gradient(circle at 50% 8%, rgba(250, 204, 21, 0.3), transparent 62%),
+        rgba(250, 204, 21, 0.09);
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.22);
+    }
+    .cup-card.revealed-low {
+      border-color: rgba(148, 163, 184, 0.45);
+      background:
+        radial-gradient(circle at 50% 8%, rgba(148, 163, 184, 0.14), transparent 62%),
+        rgba(255, 255, 255, 0.04);
+    }
+
+    .cup-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cup-num-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .cup-num-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      font-family: ui-monospace, monospace;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fef08a;
+    }
+    .revealed-high .cup-num-circle {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #160a05;
+      border: none;
+    }
+
+    .cup-status-tag {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-open { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .tag-locked { background: rgba(250, 204, 21, 0.2); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.45); }
+    .tag-high { background: linear-gradient(135deg, #fde047, #f59e0b); color: #160a05; }
+    .tag-low { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); }
+
+    /* Stylized cup visual */
+    .cup-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .cup-svg-wrap {
+      position: relative;
+      width: 58px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cup-cat-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #efe8f7;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cup-reveal-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cup-metrics-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12px;
+    }
+
+    .mini-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mini-stat-row .k { color: var(--muted); font-weight: 700; }
+    .mini-stat-row .v { font-family: ui-monospace, monospace; font-weight: 900; color: #fef08a; }
+
+    .vote-bar-mini {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .vote-bar-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      transition: width 0.4s ease;
+    }
+
+    /* ---- SPOTLIGHT VIEW (SINGLE CUP DETAIL / REVEAL) ---- */
+    .spotlight-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      animation: popIn 0.25s ease;
+    }
+
+    .spot-hero {
+      padding: 20px 24px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 86% 15%, rgba(250, 204, 21, 0.2), transparent 55%),
+        radial-gradient(circle at 12% 85%, rgba(225, 29, 72, 0.22), transparent 55%),
+        rgba(255, 255, 255, 0.055);
+      border: 1.5px solid rgba(250, 204, 21, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .spot-hero.is-high {
+      border-color: #facc15;
+      background: radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.32), transparent 60%), rgba(250, 204, 21, 0.1);
+      box-shadow: 0 0 44px rgba(250, 204, 21, 0.24);
+    }
+    .spot-hero.is-low {
+      border-color: rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at 85% 20%, rgba(148, 163, 184, 0.2), transparent 60%), rgba(255, 255, 255, 0.05);
+    }
+
+    .spot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .spot-box {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .spot-box-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .spot-big-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 900;
+      color: #fef08a;
+      line-height: 1.05;
+    }
+
+    .split-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      display: flex;
+    }
+    .split-bar-high {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      height: 100%;
+      transition: width 0.55s ease;
+    }
+    .split-bar-low {
+      background: linear-gradient(90deg, #64748b, #94a3b8);
+      height: 100%;
+      transition: width 0.55s ease;
+    }
+
+    .voter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .voter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .voter-chip.voted { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
+    .voter-chip.wrong { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.42); color: #fecaca; }
+    .voter-chip.bullseye { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 21, 0.35); }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* ---- FINALE STAGE ---- */
+    .finale-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .podium-card {
+      padding: 16px 12px;
+      border-radius: 18px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .podium-card.p-1 {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.25), rgba(245, 158, 11, 0.1));
+      border-color: #facc15;
+      padding-top: 22px;
+      padding-bottom: 20px;
+      box-shadow: 0 14px 40px rgba(250, 204, 21, 0.24);
+    }
+
+    .awards-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .award-mini {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .award-mini .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 800; }
+    .award-mini .val { font-size: 14.5px; font-weight: 900; color: #fef08a; margin-top: 3px; }
+    .award-mini .sub { font-size: 12px; color: #d6cae4; margin-top: 2px; }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    .summary-table th {
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .summary-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* ---- RIGHT SIDEBAR ---- */
+    .tv-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qr-compact-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .qr-compact-card:hover { border-color: var(--border-gold); transform: translateY(-2px); }
+
+    .qr-thumb {
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .qr-thumb svg { display: block; width: 96px; height: 96px; }
+
+    .qr-compact-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fde047;
+    }
+
+    .leaderboard-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 240px;
+      max-height: calc(100vh - 265px);
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lb-row.rank-1 { background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(245, 158, 11, 0.14)); border-color: rgba(250, 204, 21, 0.55); }
+    .lb-row.rank-2 { background: rgba(226, 232, 240, 0.1); border-color: rgba(226, 232, 240, 0.35); }
+    .lb-row.rank-3 { background: rgba(251, 146, 60, 0.12); border-color: rgba(251, 146, 60, 0.35); }
+
+    .lb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lb-rank { width: 22px; text-align: center; font-weight: 900; font-size: 14px; color: var(--muted); }
+    .lb-name { font-weight: 800; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { font-family: ui-monospace, monospace; font-weight: 900; font-size: 14.5px; color: #fde047; flex-shrink: 0; }
+
+    /* =====================================================
+       MODALS
+    ===================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 12, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #160b24;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+    }
+
+    .input-field, select.input-field {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.38);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input-field:focus { border-color: #fde047; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22); }
+
+    .cup-edit-card {
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .qual-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .qual-btn {
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2d9ec;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .qual-btn.active-high {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.26), rgba(245, 158, 11, 0.22));
+      border-color: #facc15;
+      color: #fef08a;
+    }
+    .qual-btn.active-low {
+      background: rgba(148, 163, 184, 0.24);
+      border-color: #94a3b8;
+      color: #f1f5f9;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .setting-row label { font-weight: 700; font-size: 14px; display: block; }
+    .setting-row small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+
+    /* =====================================================
+       MOBILE PLAYER ROOT
+    ===================================================== */
+    #playerRoot {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 12px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .mobile-card {
+      background: rgba(20, 10, 32, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 15px;
+      background: rgba(20, 10, 32, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .avatar-opt {
+      font-size: 24px;
+      padding: 7px 0;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      text-align: center;
+    }
+    .avatar-opt.selected { border-color: #fde047; background: rgba(250, 204, 21, 0.2); }
+
+    /* Mobile 8-cup selector grid */
+    .m-cups-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .m-cup-tab {
+      position: relative;
+      padding: 8px 4px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-weight: 800;
+      font-size: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .m-cup-tab:active { transform: scale(0.96); }
+    .m-cup-tab.active {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.18);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+    }
+    .m-cup-tab.voted-high { border-color: rgba(250, 204, 21, 0.55); }
+    .m-cup-tab.voted-low { border-color: rgba(148, 163, 184, 0.55); }
+    .m-cup-tab.is-revealed { background: rgba(34, 197, 94, 0.14); }
+    .m-cup-dot {
+      font-size: 10px;
+      font-weight: 900;
+      color: #cbd5e1;
+    }
+
+    /* Mobile High/Low choice cards */
+    .m-qual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .m-qual-card {
+      padding: 15px 10px;
+      border-radius: 17px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.055);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .m-qual-card:active { transform: scale(0.97); }
+    .m-qual-card.pick-high.selected {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.2);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.26);
+    }
+    .m-qual-card.pick-low.selected {
+      border-color: #94a3b8;
+      background: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 0 20px rgba(148, 163, 184, 0.22);
+    }
+
+    /* Price input box on mobile */
+    .price-box, .rating-box {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .price-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .euro-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 13px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1.5px solid rgba(250, 204, 21, 0.38);
+    }
+    .euro-wrap span {
+      font-size: 22px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .euro-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 24px;
+      font-weight: 900;
+      outline: none;
+    }
+
+    .quick-prices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .qp-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #efe8f7;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qp-chip:active { background: rgba(250, 204, 21, 0.25); }
+
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .step-btn:active { transform: scale(0.93); background: rgba(250, 204, 21, 0.25); }
+
+    .slider-controls { display: flex; align-items: center; gap: 10px; }
+    input[type="range"].taste-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 45%, #22c55e 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].taste-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fef08a;
+      border: 3px solid #160b24;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+    input[type="range"].taste-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fef08a;
+      border: 3px solid #160b24;
+      cursor: pointer;
+    }
+
+    .host-remote-bar {
+      padding: 12px 13px;
+      border-radius: 17px;
+      background: rgba(250, 204, 21, 0.11);
+      border: 1.5px solid rgba(250, 204, 21, 0.44);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .remote-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .remote-tab {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .remote-tab.active { background: rgba(250, 204, 21, 0.25); color: #fef08a; }
+
+    .quick-toast-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 7px; }
+
+    @media (max-width: 1240px) {
+      .cups-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1040px) {
+      .tv-main { grid-template-columns: 1fr; }
+      .leaderboard-card { max-height: none; }
+      .spot-grid, .podium-grid, .awards-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-cellar"></div>
+  <canvas id="fxCanvas"></canvas>
+  <div id="toastStream"></div>
+
+  <!-- ==================== TV HOST ROOT ==================== -->
+  <div id="tvRoot" class="hidden">
+    <header class="tv-header">
+      <div class="tv-brand">
+        <a href="../index.html" class="btn">← Hub</a>
+        <div class="tv-title">🍷 DE GOUDEN SLOK</div>
+        <div class="room-badge" id="tvRoomBadge">----</div>
+        <span class="pill" id="tvConnPill"><span class="dot warn" id="tvConnDot"></span><span id="tvConnText">Verbinden…</span></span>
+      </div>
+      <div class="tv-controls">
+        <button class="btn btn-gold" id="tvSetupCupsBtn">🍾 8 Bekers instellen (geheim)</button>
+        <button class="btn" id="tvBigQrBtn">📱 Grote QR</button>
+        <button class="btn" id="tvTestPlayerBtn">🧪 Test speler</button>
+        <button class="btn" id="tvSettingsBtn">⚙️ Instellingen</button>
+        <button class="btn" id="tvSoundBtn">🔊 Geluid aan</button>
+        <button class="btn" id="tvFsBtn">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <div id="tvFileBanner" class="tv-banner hidden">
+      💡 <strong>Lokale modus (file://):</strong> Telefoons scannen de QR-code via GitHub Pages. Op deze laptop kun je direct testen via <strong>🧪 Test speler</strong>!
+    </div>
+
+    <main class="tv-main">
+      <!-- LEFT MAIN STAGE -->
+      <section class="card-panel stage-panel">
+        <!-- 1. 8-CUPS BOARD VIEW -->
+        <div id="stageBoard" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="board-top">
+            <div class="board-title-wrap">
+              <h1>🥂 8 Bekers Blind Proeven · 4 Hoog vs. 4 Laag</h1>
+              <p>Raad per beker op je telefoon of het <strong>Hoog kwalitatief</strong> of <strong>Laag kwalitatief</strong> is, schat de <strong>prijs (€)</strong> en geef een cijfer (<strong>1,0–5,0</strong>).</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill pill-gold" id="tvRevealedCountPill">0 / 8 onthuld</span>
+              <button class="btn btn-sm" id="tvLockAllBtn" title="Sluit alle open bekers in één keer">🔒 Sluit alle open bekers</button>
+              <button class="btn btn-gold btn-sm" id="tvOpenFinaleBtn">🏆 Einduitslag</button>
+            </div>
+          </div>
+
+          <div class="cups-grid" id="tvCupsGrid"></div>
+
+          <div class="stage-footer">
+            <div style="font-size:13.5px;color:#d6cae4;" id="tvBoardHint">
+              💡 Klik op een <strong>beker</strong> op de TV (of kies hem op je <strong>🎛️ Host Remote</strong>) om de stemmen te bekijken &amp; te onthullen!
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-gold" id="tvRevealNextBtn">🎉 Onthul volgende beker →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SINGLE CUP SPOTLIGHT / REVEAL VIEW -->
+        <div id="stageSpotlight" class="spotlight-stage hidden"></div>
+
+        <!-- 3. FINALE VIEW -->
+        <div id="stageFinale" class="finale-stage hidden">
+          <div style="text-align:center;">
+            <span class="pill pill-gold">🏆 EINDUITSLAG · 8 BEKERS PROEVERIJ</span>
+            <h2 style="font-size:clamp(26px,3vw,42px);font-weight:900;margin-top:6px;">De Grote Proeverij-Uitslag</h2>
+          </div>
+          <div class="podium-grid" id="tvFinalePodium"></div>
+          <div class="awards-row" id="tvFinaleAwards"></div>
+          <div style="overflow-x:auto;background:rgba(0,0,0,0.22);border-radius:16px;border:1px solid rgba(255,255,255,0.1);padding:5px 8px;">
+            <table class="summary-table" id="tvFinaleTable"></table>
+          </div>
+          <div class="stage-footer">
+            <button class="btn" id="tvFinaleBackBtn">← Terug naar alle 8 bekers</button>
+            <button class="btn btn-gold" id="tvRestartBtn">🔄 Nieuwe proeverij (scores resetten)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: QR + LEADERBOARD -->
+      <aside class="tv-sidebar">
+        <div class="card-panel qr-compact-card" id="tvQrCompactBox" title="Klik voor schermvullende QR-code">
+          <div class="qr-thumb" id="tvQrThumb"></div>
+          <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:800;">Scan &amp; proef mee</div>
+            <div class="qr-compact-code" id="tvSidebarCode">----</div>
+            <div style="font-size:11.8px;color:#d6cae4;line-height:1.35;">Kies Hoog/Laag + indicatieve prijs (€) + cijfer per beker!</div>
+          </div>
+        </div>
+
+        <div class="card-panel leaderboard-card">
+          <div class="section-h">
+            <span>🏆 Stand (+10 goed · +5 prijs)</span>
+            <span id="tvPlayerCountBadge">0 proevers</span>
+          </div>
+          <div class="leaderboard-list" id="tvLeaderboard">
+            <div style="color:var(--muted);font-size:13.5px;line-height:1.5;padding:18px 4px;text-align:center;">
+              Scan de QR-code met je telefoon om op alle 8 bekers te stemmen! 🍷🍺
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== BIG QR MODAL ==================== -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal" style="align-items:center;text-align:center;max-width:450px;">
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:20px;font-weight:900;">📱 Doe mee met De Gouden Slok</h2>
+        <button class="btn btn-sm" id="closeQrModalBtn">✕</button>
+      </div>
+      <div style="background:#fff;padding:16px;border-radius:20px;" id="tvBigQrBox"></div>
+      <div>
+        <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);font-weight:800;">Kamercode</div>
+        <div style="font-family:ui-monospace,monospace;font-size:44px;font-weight:900;letter-spacing:0.22em;color:#fde047;padding-left:0.22em;" id="tvBigQrCode">----</div>
+      </div>
+      <div id="tvBigQrUrl" style="font-size:11.5px;color:var(--muted);word-break:break-all;background:rgba(0,0,0,0.3);padding:8px 10px;border-radius:10px;width:100%;"></div>
+      <button class="btn btn-gold" id="tvCopyJoinLinkBtn">📋 Kopieer deelname-link</button>
+    </div>
+  </div>
+
+  <!-- ==================== 8 CUPS SECRET SETUP MODAL (TV/LAPTOP) ==================== -->
+  <div id="cupsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <h2 style="font-size:20px;font-weight:900;">🍾 8 Bekers instellen (Geheim)</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill pill-gold" id="cupsModalBalance">0 Hoog · 0 Laag</span>
+          <button class="btn btn-sm" id="closeCupsModalBtn">✕</button>
+        </div>
+      </div>
+      <div style="padding:10px 13px;border-radius:12px;background:rgba(225,29,72,0.16);border:1px solid rgba(251,113,133,0.42);font-size:12.8px;color:#fecdd3;">
+        🔒 <strong>Pas op voor meekijkers op de TV!</strong> Staat de TV al aan? Vul de 8 bekers dan liever stiekem in via <strong>🎛️ Host → 🍾 Bekers</strong> op je eigen telefoon (met Host-PIN).
+      </div>
+      <div id="cupsModalList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn" id="cancelCupsModalBtn">Annuleer</button>
+        <button class="btn btn-gold btn-lg" id="saveCupsModalBtn">💾 Alle 8 bekers opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK REVEAL SAFETY MODAL ==================== -->
+  <div id="quickRevealModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:440px;text-align:center;">
+      <h2 style="font-size:20px;font-weight:900;" id="qrModalTitle">👑 Was Beker #1 Hoog of Laag?</h2>
+      <p style="font-size:13.5px;color:#d6cae4;line-height:1.45;">
+        Je had voor deze beker nog niet ingesteld of hij hoog of laag kwalitatief was. Vul optioneel nog snel naam &amp; prijs in en kies:
+      </p>
+      <input id="qrModalName" class="input-field" placeholder="Naam drank (optioneel, bijv. Chablis)" />
+      <input id="qrModalPrice" class="input-field" type="text" inputmode="decimal" placeholder="Echte prijs in € (optioneel, bijv. 14,95)" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn btn-gold btn-lg" id="qrModalHighBtn">👑 Hoog kwalitatief</button>
+        <button class="btn btn-lg" id="qrModalLowBtn">💸 Laag kwalitatief</button>
+      </div>
+      <button class="btn btn-sm" id="closeQuickRevealBtn">Annuleer</button>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:520px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:20px;font-weight:900;">⚙️ Instellingen</h2>
+        <button class="btn btn-sm" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setHostPin">Host-PIN (mobiele afstandsbediening)</label>
+          <small>Voer deze PIN in onder 🎛️ op je telefoon om bekers geheim in te stellen &amp; te onthullen</small>
+        </div>
+        <input type="text" id="setHostPin" class="input-field" maxlength="6" value="2027" style="width:94px;text-align:center;font-family:ui-monospace,monospace;" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setHideBeforeLock">Stemmen &amp; prijzen verbergen zolang beker open is</label>
+          <small>Voorkomt groepsdruk — groepscijfers verschijnen pas na Sluiten of Onthullen</small>
+        </div>
+        <input type="checkbox" id="setHideBeforeLock" checked style="width:22px;height:22px;accent-color:#facc15;cursor:pointer;" />
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+        <button class="btn" id="resetVotesBtn" style="flex:1;color:#fde68a;border-color:rgba(250,204,21,0.4);">🔄 Reset stemmen &amp; stand</button>
+        <button class="btn" id="resetAllBtn" style="color:#fca5a5;border-color:rgba(239,68,68,0.4);">🗑️ Reset alles (incl. bekers)</button>
+      </div>
+
+      <button class="btn btn-gold btn-lg" id="saveSettingsBtn">Opslaan</button>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE PLAYER ROOT ==================== -->
+  <div id="playerRoot" class="hidden">
+    <!-- JOIN SCREEN -->
+    <div id="playerJoinView" class="mobile-card" style="display:flex;flex-direction:column;gap:13px;margin-top:8px;">
+      <div style="text-align:center;">
+        <div style="font-size:44px;line-height:1;margin-bottom:6px;">🍷🍺</div>
+        <h1 style="font-size:24px;font-weight:900;">De Gouden Slok</h1>
+        <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">8 bekers (4× hoog kwalitatief, 4× laag). Raad per beker goed of slecht, schat de prijs (€) en geef een cijfer!</p>
+      </div>
+
+      <div>
+        <label style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:5px;">Kamercode (van de TV)</label>
+        <input id="joinRoomInput" class="input-field" maxlength="6" placeholder="bijv. SLOK" style="text-transform:uppercase;letter-spacing:0.2em;text-align:center;font-family:ui-monospace,monospace;font-size:22px;" />
+      </div>
+
+      <div>
+        <label style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:5px;">Jouw naam</label>
+        <input id="joinNameInput" class="input-field" maxlength="16" placeholder="Typ je naam…" />
+      </div>
+
+      <div>
+        <label style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;">Kies je avatar</label>
+        <div class="avatar-grid" id="avatarGrid"></div>
+      </div>
+
+      <button class="btn btn-gold btn-lg" id="joinSubmitBtn" style="width:100%;">🥂 Doe mee aan de proeverij</button>
+      <div id="joinErrorMsg" style="color:#fca5a5;font-size:13px;text-align:center;" class="hidden"></div>
+
+      <div style="text-align:center;padding-top:6px;border-top:1px solid var(--border);">
+        <button class="btn btn-sm" id="switchToTvBtn">📺 Open als TV-scherm</button>
+      </div>
+    </div>
+
+    <!-- CONNECTED PLAYER SCREEN -->
+    <div id="playerPlayView" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+      <div class="mobile-topbar">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <span id="pTopAvatar" style="font-size:25px;">🍷</span>
+          <div style="min-width:0;">
+            <div id="pTopName" style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Proever</div>
+            <div style="font-size:11px;color:var(--muted);" id="pTopMeta">Kamer ---- · #1</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="pill" style="padding:4px 9px;font-size:12px;color:#fde047;"><span class="dot ok" id="pConnDot"></span><span id="pScoreText">0 pt</span></span>
+          <button class="btn btn-sm" id="pReconnectBtn" title="Opnieuw verbinden">🔄</button>
+          <button class="btn btn-sm" id="pHostToggleBtn" title="Host-afstandsbediening">🎛️</button>
+        </div>
+      </div>
+
+      <!-- PIN-PROTECTED HOST REMOTE -->
+      <div id="pHostRemoteBar" class="host-remote-bar hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;color:#fde047;">
+          <span>🎛️ HOST AFSTANDSBEDIENING</span>
+          <button class="btn btn-sm" id="pHostHideBtn" style="padding:3px 9px;font-size:11px;">Sluit</button>
+        </div>
+
+        <div id="pHostPinArea" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;gap:8px;">
+            <input id="pHostPinInput" class="input-field" placeholder="Host PIN (standaard 2027)" maxlength="6" style="padding:8px 11px;font-size:14px;" />
+            <button class="btn btn-gold btn-sm" id="pHostPinSubmit">Ontgrendel</button>
+          </div>
+          <div id="pHostPinError" class="hidden" style="font-size:12px;color:#fca5a5;">Onjuiste PIN</div>
+        </div>
+
+        <div id="pHostUnlockedArea" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="remote-tabs">
+            <button class="remote-tab active" id="pTabCtrlBtn">🎮 TV Bediening</button>
+            <button class="remote-tab" id="pTabCupsBtn">🍾 8 Bekers (geheim)</button>
+          </div>
+
+          <div id="pRemoteCtrlPane" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;" id="pRemoteCupBtns"></div>
+            <div id="pRemoteDynamicActions" style="display:flex;flex-direction:column;gap:7px;"></div>
+            <div id="pRemoteWarnBox" class="hidden" style="font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(225,29,72,0.22);border:1px solid rgba(251,113,133,0.45);color:#fecdd3;"></div>
+          </div>
+
+          <div id="pRemoteCupsPane" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#fef08a;font-weight:800;">
+              <span>Kies een beker om geheim in te stellen:</span>
+              <span id="pRemoteBalanceTag">0H / 0L</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;" id="pEditCupTabs"></div>
+            <div id="pEditCupForm" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8-CUP SELECTOR & PERSONAL BALANCE COUNTER -->
+      <div class="mobile-card" style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;">
+          <span style="color:var(--gold-soft);">Kies beker (1 t/m 8)</span>
+          <span id="pMyBalancePill" style="color:#d6cae4;">👑 0 Hoog · 💸 0 Laag (doel: 4/4)</span>
+        </div>
+        <div class="m-cups-nav" id="pCupsNav"></div>
+      </div>
+
+      <!-- ACTIVE CUP VOTING / REVEAL CARD -->
+      <div id="pMainCard" class="mobile-card" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+      <!-- FUN TOAST SHOUTOUTS -->
+      <div class="mobile-card" style="padding:13px 14px;">
+        <div class="section-h" style="margin-bottom:5px;">
+          <span>🥂 Stuur een proost naar de TV</span>
+          <span id="pToastCooldown" style="color:#fde047;font-size:11px;">Klaar!</span>
+        </div>
+        <div class="quick-toast-grid">
+          <button class="btn btn-sm" data-quick-toast="Proost! 🥂">🥂 Proost!</button>
+          <button class="btn btn-sm" data-quick-toast="Dit is sowieso duur! 👑">👑 Duur!</button>
+          <button class="btn btn-sm" data-quick-toast="Dit moet budget zijn 😂">😂 Budget!</button>
+          <button class="btn btn-sm" data-quick-toast="Lastig proeven zeg! 🤔">🤔 Lastig!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =====================================================================
+       CONSTANTS, DRINK TYPES & DEFAULT 8 CUPS
+    ===================================================================== */
+    const STORAGE_KEY = 'tvgames_gouden_slok_8cups_v2';
+    const PLAYER_STORAGE_KEY = 'tvgames_gouden_slok_player_v2';
+    const AVATARS = ['🍷', '🥂', '🍺', '🍻', '🍾', '🍇', '🧀', '🥨', '👑', '😎', '🕺', '💃'];
+
+    const DRINK_TYPES = {
+      white: {
+        id: 'white',
+        emoji: '🥂',
+        label: 'Witte Wijn',
+        unitHint: 'per fles (0,75L)',
+        liquidColor: '#fef08a',
+        liquidDark: '#eab308',
+        quickPrices: [3.5, 5.0, 7.5, 10.0, 15.0, 22.0],
+        step: 0.5,
+        defaultGuess: 7.5
+      },
+      red: {
+        id: 'red',
+        emoji: '🍷',
+        label: 'Rode Wijn',
+        unitHint: 'per fles (0,75L)',
+        liquidColor: '#f43f5e',
+        liquidDark: '#881337',
+        quickPrices: [3.5, 5.0, 8.0, 12.0, 17.5, 25.0],
+        step: 0.5,
+        defaultGuess: 8.5
+      },
+      craft: {
+        id: 'craft',
+        emoji: '🍺',
+        label: 'Speciaalbier',
+        unitHint: 'per flesje/blik',
+        liquidColor: '#fbbf24',
+        liquidDark: '#b45309',
+        quickPrices: [1.0, 1.75, 2.5, 3.5, 4.5, 6.0],
+        step: 0.25,
+        defaultGuess: 2.5
+      },
+      beer: {
+        id: 'beer',
+        emoji: '🍻',
+        label: 'Bier / Pils',
+        unitHint: 'per flesje/blik',
+        liquidColor: '#fde68a',
+        liquidDark: '#ca8a04',
+        quickPrices: [0.5, 0.85, 1.2, 1.5, 2.0, 3.0],
+        step: 0.1,
+        defaultGuess: 1.2
+      }
+    };
+
+    function createDefaultCups() {
+      const types = ['white', 'white', 'red', 'red', 'craft', 'craft', 'beer', 'beer'];
+      return types.map((type, idx) => ({
+        id: `c${idx + 1}`,
+        number: idx + 1,
+        type, // 'white' | 'red' | 'craft' | 'beer'
+        status: 'open', // 'open' | 'locked' | 'revealed'
+        // Secret fields (never sent to players until status === 'revealed'):
+        quality: '', // 'high' | 'low' | ''
+        name: '',
+        realPrice: null, // numeric EUR or null
+        note: ''
+      }));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function clampRating(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 3.0;
+      const rounded = Math.round(n * 10) / 10;
+      return Math.min(5.0, Math.max(1.0, rounded));
+    }
+
+    function parsePrice(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const cleaned = String(val).replace(/[€\s]/g, '').replace(',', '.');
+      const n = Number(cleaned);
+      if (!Number.isFinite(n) || n < 0) return null;
+      return Math.round(Math.min(999, n) * 100) / 100;
+    }
+
+    function formatNL(val) {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+      return Number(val).toFixed(1).replace('.', ',');
+    }
+
+    function formatEuro(val) {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+      return '€ ' + Number(val).toFixed(2).replace('.', ',');
+    }
+
+    function ratingMood(val) {
+      const v = Number(val);
+      if (v < 2.0) return '😬 Bocht / wegspoelen';
+      if (v < 2.8) return '😐 Mwah';
+      if (v < 3.5) return '🙂 Prima';
+      if (v < 4.2) return '😋 Lekker!';
+      if (v < 4.7) return '😍 Erg goed!';
+      return '🏆 Topper!';
+    }
+
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function renderCupSVG(typeId, revealedQuality) {
+      const t = DRINK_TYPES[typeId] || DRINK_TYPES.white;
+      const rimGlow = revealedQuality === 'high' ? '#facc15' : (revealedQuality === 'low' ? '#94a3b8' : 'rgba(255,255,255,0.45)');
+      const gradId = `liq_${typeId}_${revealedQuality || 'm'}`;
+      return `
+        <svg width="54" height="60" viewBox="0 0 54 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${t.liquidColor}" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="${t.liquidDark}" stop-opacity="0.96"/>
+            </linearGradient>
+          </defs>
+          <!-- Cup liquid -->
+          <path d="M11 22 L43 22 L39 51 C38.6 54 36.2 56 33.2 56 L20.8 56 C17.8 56 15.4 54 15 51 Z" fill="url(#${gradId})"/>
+          <!-- Foam / shine top -->
+          <ellipse cx="27" cy="22" rx="16" ry="3.8" fill="${typeId === 'beer' || typeId === 'craft' ? '#fffbeb' : t.liquidColor}" fill-opacity="0.88"/>
+          <!-- Outer cup silhouette -->
+          <path d="M8 9 L46 9 L40.5 52 C40 55.6 37 58 33.4 58 L20.6 58 C17 58 14 55.6 13.5 52 Z" stroke="${rimGlow}" stroke-width="2.4" fill="rgba(255,255,255,0.06)"/>
+          <ellipse cx="27" cy="9" rx="19" ry="4.2" stroke="${rimGlow}" stroke-width="2" fill="rgba(255,255,255,0.08)"/>
+          <!-- Glass highlight -->
+          <path d="M15 16 L18.5 50" stroke="rgba(255,255,255,0.36)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function computeCupStats(cup, votesMap) {
+      const entries = Object.entries(votesMap || {});
+      let countHigh = 0, countLow = 0;
+      let sumPrice = 0, priceCount = 0;
+      let minPrice = Infinity, maxPrice = -Infinity;
+      let sumRating = 0, ratingCount = 0;
+      const perPlayer = {};
+
+      for (const [pid, v] of entries) {
+        if (!v || (v.quality !== 'high' && v.quality !== 'low')) continue;
+        if (v.quality === 'high') countHigh++;
+        else countLow++;
+        const pr = parsePrice(v.estPrice);
+        const rt = clampRating(v.rating);
+        if (pr !== null) {
+          sumPrice += pr;
+          priceCount++;
+          if (pr < minPrice) minPrice = pr;
+          if (pr > maxPrice) maxPrice = pr;
+        }
+        sumRating += rt;
+        ratingCount++;
+        perPlayer[pid] = { quality: v.quality, estPrice: pr, rating: rt };
+      }
+
+      const totalVotes = countHigh + countLow;
+      const pctHigh = totalVotes ? Math.round((countHigh / totalVotes) * 100) : 0;
+      const pctLow = totalVotes ? 100 - pctHigh : 0;
+      const avgPrice = priceCount ? Math.round((sumPrice / priceCount) * 100) / 100 : null;
+      const avgRating = ratingCount ? Math.round((sumRating / ratingCount) * 10) / 10 : null;
+
+      // Closest price winners when revealed & realPrice is set
+      let closestPricePids = [];
+      let bestPriceDiff = Infinity;
+      if (cup.status === 'revealed' && cup.realPrice !== null && Number.isFinite(cup.realPrice)) {
+        for (const [pid, pv] of Object.entries(perPlayer)) {
+          if (pv.estPrice === null) continue;
+          const diff = Math.abs(pv.estPrice - cup.realPrice);
+          if (diff < bestPriceDiff - 0.001) {
+            bestPriceDiff = diff;
+            closestPricePids = [pid];
+          } else if (Math.abs(diff - bestPriceDiff) <= 0.001) {
+            closestPricePids.push(pid);
+          }
+        }
+      }
+
+      return {
+        totalVotes,
+        countHigh,
+        countLow,
+        pctHigh,
+        pctLow,
+        avgPrice,
+        minPrice: priceCount ? minPrice : null,
+        maxPrice: priceCount ? maxPrice : null,
+        avgRating,
+        closestPricePids,
+        bestPriceDiff: Number.isFinite(bestPriceDiff) ? Math.round(bestPriceDiff * 100) / 100 : null,
+        perPlayer
+      };
+    }
+
+    function computeLeaderboard(players, cups, votesByCup) {
+      const cupStatsMap = {};
+      for (const c of cups) {
+        cupStatsMap[c.id] = computeCupStats(c, votesByCup?.[c.id]);
+      }
+
+      const list = Object.values(players || {}).map((p) => {
+        let points = 0;
+        let correctCount = 0;
+        let revealedVoted = 0;
+        let priceWins = 0;
+        let priceErrSum = 0;
+        let priceErrCount = 0;
+        let budgetRatingSum = 0;
+        let budgetRatingCount = 0;
+        let allRatingSum = 0;
+        let allRatingCount = 0;
+
+        for (const c of cups) {
+          const st = cupStatsMap[c.id];
+          const v = st.perPlayer[p.id];
+          if (!v) continue;
+          allRatingSum += v.rating;
+          allRatingCount++;
+
+          if (c.status === 'revealed' && (c.quality === 'high' || c.quality === 'low')) {
+            revealedVoted++;
+            if (v.quality === c.quality) {
+              correctCount++;
+              points += 10;
+            }
+            if (c.quality === 'low') {
+              budgetRatingSum += v.rating;
+              budgetRatingCount++;
+            }
+            if (c.realPrice !== null && v.estPrice !== null) {
+              priceErrSum += Math.abs(v.estPrice - c.realPrice);
+              priceErrCount++;
+              if (st.closestPricePids.includes(p.id)) {
+                priceWins++;
+                points += 5;
+              }
+            }
+          }
+        }
+
+        return {
+          id: p.id,
+          name: p.name,
+          avatar: p.avatar,
+          points,
+          correctCount,
+          revealedVoted,
+          priceWins,
+          avgPriceErr: priceErrCount ? Math.round((priceErrSum / priceErrCount) * 100) / 100 : null,
+          budgetAvg: budgetRatingCount ? Math.round((budgetRatingSum / budgetRatingCount) * 10) / 10 : null,
+          overallAvg: allRatingCount ? Math.round((allRatingSum / allRatingCount) * 10) / 10 : null,
+          joinedAt: p.joinedAt || 0
+        };
+      });
+
+      list.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+        const errA = a.avgPriceErr ?? 9999;
+        const errB = b.avgPriceErr ?? 9999;
+        if (errA !== errB) return errA - errB;
+        return a.joinedAt - b.joinedAt;
+      });
+      return list;
+    }
+
+    // Build spoiler-free state for players (NEVER leaks quality, name, realPrice, note until revealed!)
+    function buildPublicState(state) {
+      const publicCups = state.cups.map((c) => {
+        const st = computeCupStats(c, state.votes[c.id]);
+        const isRev = c.status === 'revealed';
+        const showStats = isRev || c.status === 'locked' || !state.settings.hideBeforeLock;
+
+        const base = {
+          id: c.id,
+          number: c.number,
+          type: c.type,
+          status: c.status,
+          totalVotes: st.totalVotes,
+          votedIds: Object.keys(st.perPlayer)
+        };
+
+        if (showStats) {
+          base.stats = {
+            totalVotes: st.totalVotes,
+            countHigh: st.countHigh,
+            countLow: st.countLow,
+            pctHigh: st.pctHigh,
+            pctLow: st.pctLow,
+            avgPrice: st.avgPrice,
+            minPrice: st.minPrice,
+            maxPrice: st.maxPrice,
+            avgRating: st.avgRating,
+            closestPricePids: isRev ? st.closestPricePids : [],
+            bestPriceDiff: isRev ? st.bestPriceDiff : null
+          };
+        }
+
+        if (isRev) {
+          base.quality = c.quality;
+          base.name = c.name;
+          base.realPrice = c.realPrice;
+          base.note = c.note;
+        }
+        return base;
+      });
+
+      return {
+        type: 'STATE',
+        roomCode: state.roomCode,
+        viewMode: state.viewMode, // 'board' | 'spotlight' | 'finale'
+        spotlightCupIdx: state.spotlightCupIdx,
+        cups: publicCups,
+        leaderboard: computeLeaderboard(state.players, state.cups, state.votes),
+        playerCount: Object.keys(state.players).length
+      };
+    }
+
+    /* =====================================================================
+       WEB AUDIO SYNTHESIZER
+    ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      return {
+        setEnabled(v) { enabled = !!v; },
+        isEnabled() { return enabled; },
+        clink() { tone(1318.5, 0.2, 'sine', 0.06, 0); tone(1760, 0.26, 'triangle', 0.045, 0.04); },
+        votePop() { tone(587.3, 0.08, 'sine', 0.045, 0); tone(880, 0.1, 'sine', 0.045, 0.045); },
+        lock() { tone(392, 0.15, 'triangle', 0.075, 0); tone(330, 0.2, 'triangle', 0.075, 0.11); },
+        reveal() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, 0.34, 'triangle', 0.085, i * 0.085)); },
+        finale() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => tone(n, 0.48, 'triangle', 0.095, i * 0.1)); }
+      };
+    })();
+
+    /* =====================================================================
+       AMBIENT BUBBLES & CONFETTI CANVAS
+    ===================================================================== */
+    const CellarFX = (() => {
+      const canvas = document.getElementById('fxCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const bubbles = [];
+      const confetti = [];
+      const colors = ['#facc15', '#fde047', '#fb7185', '#38bdf8', '#22c55e', '#f59e0b'];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < 32; i++) {
+        bubbles.push({ x: Math.random() * w, y: Math.random() * h, r: 1.2 + Math.random() * 3, vy: 0.22 + Math.random() * 0.5, a: 0.07 + Math.random() * 0.18 });
+      }
+
+      function burst(count = 75) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 8;
+          confetti.push({
+            x: w * (0.25 + Math.random() * 0.5),
+            y: h * (0.22 + Math.random() * 0.25),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.22,
+            life: 1.0
+          });
+        }
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const b of bubbles) {
+          b.y -= b.vy;
+          if (b.y < -10) { b.y = h + 10; b.x = Math.random() * w; }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(254, 240, 138, ${b.a})`;
+          ctx.fill();
+        }
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.x += c.vx; c.y += c.vy; c.vy += 0.14; c.vx *= 0.99; c.rot += c.vr; c.life -= 0.011;
+          if (c.life <= 0 || c.y > h + 40) { confetti.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, c.life);
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+          ctx.restore();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      return { burst };
+    })();
+
+    /* =====================================================================
+       PURE-JS CROSS-OS TRANSPORT: MiniMQTT (MQTT 3.1.1 over WSS) + BroadcastChannel
+    ===================================================================== */
+    const ROOM_TOPIC_PREFIX = 'tvgames/goudenslok8/v1/';
+    const BC_PREFIX = 'tvgames-goudenslok8-bc-';
+    const MQTT_BROKERS = [
+      { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+    ];
+
+    const MiniMQTT = (() => {
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+
+      function encodeUTF8(str) {
+        const b = enc.encode(str);
+        const out = new Uint8Array(2 + b.length);
+        out[0] = (b.length >> 8) & 0xff;
+        out[1] = b.length & 0xff;
+        out.set(b, 2);
+        return out;
+      }
+
+      function encodeVarLen(len) {
+        const out = [];
+        do {
+          let d = len & 0x7f;
+          len >>= 7;
+          if (len > 0) d |= 0x80;
+          out.push(d);
+        } while (len > 0);
+        return out;
+      }
+
+      function buildPacket(typeByte, parts) {
+        let remLen = 0;
+        for (const p of parts) remLen += p.length;
+        const vl = encodeVarLen(remLen);
+        const pkt = new Uint8Array(1 + vl.length + remLen);
+        pkt[0] = typeByte;
+        for (let i = 0; i < vl.length; i++) pkt[1 + i] = vl[i];
+        let off = 1 + vl.length;
+        for (const p of parts) { pkt.set(p, off); off += p.length; }
+        return pkt;
+      }
+
+      function makeConnect(clientId, keepAliveSec = 30) {
+        const varHdr = new Uint8Array([0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff]);
+        return buildPacket(0x10, [varHdr, encodeUTF8(clientId)]);
+      }
+
+      function makeSubscribe(pktId, topicFilter) {
+        return buildPacket(0x82, [new Uint8Array([(pktId >> 8) & 0xff, pktId & 0xff]), encodeUTF8(topicFilter), new Uint8Array([0x00])]);
+      }
+
+      function makePublish(topic, textPayload) {
+        return buildPacket(0x30, [encodeUTF8(topic), enc.encode(textPayload)]);
+      }
+
+      function makePingReq() { return new Uint8Array([0xc0, 0x00]); }
+
+      function createParser(handlers) {
+        let buf = new Uint8Array(0);
+        return function feed(chunk) {
+          const next = new Uint8Array(buf.length + chunk.length);
+          next.set(buf, 0);
+          next.set(chunk, buf.length);
+          buf = next;
+          while (buf.length >= 2) {
+            let mult = 1, remLen = 0, idx = 1, complete = false;
+            while (idx < buf.length && idx <= 4) {
+              const b = buf[idx++];
+              remLen += (b & 0x7f) * mult;
+              if ((b & 0x80) === 0) { complete = true; break; }
+              mult *= 128;
+            }
+            if (!complete) break;
+            const total = idx + remLen;
+            if (buf.length < total) break;
+            const pkt = buf.subarray(0, total);
+            buf = buf.subarray(total);
+            const pType = pkt[0] & 0xf0;
+            if (pType === 0x20 && pkt.length >= 4) handlers.onConnAck?.(pkt[3]);
+            else if (pType === 0x90) handlers.onSubAck?.();
+            else if (pType === 0xd0) handlers.onPingResp?.();
+            else if (pType === 0x30) {
+              const qos = (pkt[0] >> 1) & 0x03;
+              let pos = idx;
+              if (pos + 2 <= total) {
+                const tLen = (pkt[pos] << 8) | pkt[pos + 1];
+                pos += 2;
+                const topic = dec.decode(pkt.subarray(pos, pos + tLen));
+                pos += tLen;
+                if (qos > 0) pos += 2;
+                handlers.onPublish?.(topic, dec.decode(pkt.subarray(pos, total)));
+              }
+            }
+          }
+        };
+      }
+
+      function connect(brokerUrl, { topics, onReady, onMessage, onClose, onError }) {
+        let ws = null, closed = false, connAcked = false, readyFired = false, subAckCount = 0, pktId = 1;
+        let pingTimer = null, connectTimeout = null, subFallbackTimer = null;
+        const topicList = topics || [];
+        const clientId = 'gs8_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+        const fireReadyOnce = () => {
+          if (readyFired || closed) return;
+          readyFired = true;
+          clearTimeout(subFallbackTimer);
+          onReady?.();
+        };
+
+        const parse = createParser({
+          onConnAck(rc) {
+            clearTimeout(connectTimeout);
+            if (rc !== 0) { onError?.('MQTT geweigerd'); try { ws.close(); } catch (_) {} return; }
+            connAcked = true;
+            for (const t of topicList) { try { ws.send(makeSubscribe(pktId++, t)); } catch (_) {} }
+            if (topicList.length === 0) fireReadyOnce();
+            else subFallbackTimer = setTimeout(fireReadyOnce, 400);
+            pingTimer = setInterval(() => {
+              if (ws && ws.readyState === WebSocket.OPEN) { try { ws.send(makePingReq()); } catch (_) {} }
+            }, 20000);
+          },
+          onSubAck() { subAckCount++; if (subAckCount >= topicList.length) fireReadyOnce(); },
+          onPublish(topic, payload) { onMessage?.(topic, payload); }
+        });
+
+        try {
+          ws = new WebSocket(brokerUrl, 'mqtt');
+          ws.binaryType = 'arraybuffer';
+        } catch (err) {
+          onError?.(err?.message || 'WebSocket fout');
+          return { publish() { return false; }, isOpen() { return false; }, close() {} };
+        }
+
+        connectTimeout = setTimeout(() => {
+          if (!connAcked && !closed) { onError?.('Timeout'); try { ws.close(); } catch (_) {} }
+        }, 5000);
+
+        ws.onopen = () => { if (!closed) { try { ws.send(makeConnect(clientId, 30)); } catch (_) {} } };
+        ws.onmessage = (ev) => {
+          if (closed) return;
+          if (ev.data instanceof ArrayBuffer) parse(new Uint8Array(ev.data));
+          else if (ev.data?.arrayBuffer) ev.data.arrayBuffer().then((ab) => { if (!closed) parse(new Uint8Array(ab)); }).catch(() => {});
+        };
+        ws.onerror = () => { if (!closed) onError?.('WebSocket fout'); };
+        ws.onclose = () => {
+          clearTimeout(connectTimeout); clearTimeout(subFallbackTimer); clearInterval(pingTimer);
+          if (!closed) onClose?.(connAcked);
+        };
+
+        return {
+          isOpen() { return !closed && connAcked && ws && ws.readyState === WebSocket.OPEN; },
+          publish(topic, obj) {
+            if (!this.isOpen()) return false;
+            try { ws.send(makePublish(topic, JSON.stringify(obj))); return true; } catch (_) { return false; }
+          },
+          close() {
+            closed = true;
+            clearTimeout(connectTimeout); clearTimeout(subFallbackTimer); clearInterval(pingTimer);
+            try { ws && ws.close(); } catch (_) {}
+          }
+        };
+      }
+
+      return { encodeUTF8, encodeVarLen, makeConnect, makeSubscribe, makePublish, makePingReq, createParser, connect };
+    })();
+
+    function createHostTransport(roomCode, onMessage, onStatus, onBrokerChange) {
+      let mqtt = null, brokerIdx = 0, bc = null, destroyed = false, reconnectTimer = null;
+      const hostTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/h`;
+      const broadcastTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/b`;
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(BC_PREFIX + roomCode);
+          bc.onmessage = (ev) => { if (ev.data?.__from === 'client') onMessage(ev.data.clientId, ev.data.payload); };
+        }
+      } catch (_) {}
+
+      function connectBroker(idx) {
+        if (destroyed) return;
+        if (location.protocol === 'file:') { onStatus('local', 'Lokaal (tabblad-test)'); return; }
+        brokerIdx = idx % MQTT_BROKERS.length;
+        const br = MQTT_BROKERS[brokerIdx];
+        onStatus('connecting', `Verbinden (${br.name})…`);
+        if (mqtt) { try { mqtt.close(); } catch (_) {} }
+        mqtt = MiniMQTT.connect(br.url, {
+          topics: [hostTopic],
+          onReady() { onBrokerChange?.(brokerIdx); onStatus('online', 'Live (iPhone + Android)'); },
+          onMessage(_t, str) {
+            try {
+              const d = JSON.parse(str);
+              if (d?.clientId) {
+                if (d.payload?.type === 'PING') { mqtt.publish(`${ROOM_TOPIC_PREFIX}${roomCode}/c/${d.clientId}`, { type: 'PONG' }); return; }
+                onMessage(d.clientId, d.payload);
+              }
+            } catch (_) {}
+          },
+          onError() { onStatus('warn', 'Herverbinden…'); },
+          onClose(wasConn) {
+            if (destroyed) return;
+            onStatus('warn', 'Herverbinden…');
+            clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(() => connectBroker(wasConn ? brokerIdx : (brokerIdx + 1) % MQTT_BROKERS.length), wasConn ? 1500 : 400);
+          }
+        });
+      }
+
+      const onWake = () => { if (!destroyed && document.visibilityState === 'visible' && (!mqtt || !mqtt.isOpen())) connectBroker(brokerIdx); };
+      window.addEventListener('online', onWake);
+      document.addEventListener('visibilitychange', onWake);
+      connectBroker(0);
+
+      return {
+        sendTo(clientId, payload) {
+          if (mqtt?.isOpen()) mqtt.publish(`${ROOM_TOPIC_PREFIX}${roomCode}/c/${clientId}`, payload);
+          if (bc) { try { bc.postMessage({ __from: 'host', target: clientId, payload }); } catch (_) {} }
+        },
+        broadcast(payload) {
+          if (mqtt?.isOpen()) mqtt.publish(broadcastTopic, payload);
+          if (bc) { try { bc.postMessage({ __from: 'host', target: '*', payload }); } catch (_) {} }
+        },
+        destroy() {
+          destroyed = true; clearTimeout(reconnectTimer);
+          window.removeEventListener('online', onWake); document.removeEventListener('visibilitychange', onWake);
+          try { mqtt?.close(); } catch (_) {} try { bc?.close(); } catch (_) {}
+        }
+      };
+    }
+
+    function createClientTransport(roomCode, clientId, initialBrokerIdx, onHostPayload, onStatus) {
+      let mqtt = null, brokerIdx = initialBrokerIdx || 0, bc = null, connectedViaBc = false, gotServerReply = false;
+      let destroyed = false, reconnectTimer = null, altCheckTimer = null;
+      const hostTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/h`;
+      const myTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/c/${clientId}`;
+      const broadcastTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/b`;
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(BC_PREFIX + roomCode);
+          bc.onmessage = (ev) => {
+            const m = ev.data;
+            if (m?.__from === 'host' && (m.target === '*' || m.target === clientId)) {
+              connectedViaBc = true; gotServerReply = true;
+              onStatus('online', 'Verbonden');
+              onHostPayload(m.payload);
+            }
+          };
+        }
+      } catch (_) {}
+
+      function connectBroker(idx) {
+        if (destroyed) return;
+        if (location.protocol === 'file:') { onHostPayload({ type: '__CONNECTED__' }); return; }
+        clearTimeout(reconnectTimer); clearTimeout(altCheckTimer);
+        brokerIdx = idx % MQTT_BROKERS.length;
+        const br = MQTT_BROKERS[brokerIdx];
+        onStatus('connecting', `Verbinden (${br.name})…`);
+        if (mqtt) { try { mqtt.close(); } catch (_) {} }
+        mqtt = MiniMQTT.connect(br.url, {
+          topics: [myTopic, broadcastTopic],
+          onReady() {
+            onStatus('connecting', `Koppelen met ${roomCode}…`);
+            onHostPayload({ type: '__CONNECTED__' });
+            if (!gotServerReply) {
+              altCheckTimer = setTimeout(() => {
+                if (!destroyed && !gotServerReply && !connectedViaBc) {
+                  if (brokerIdx === (initialBrokerIdx || 0) && MQTT_BROKERS.length > 1) connectBroker((brokerIdx + 1) % MQTT_BROKERS.length);
+                  else onStatus('warn', `Kamer ${roomCode} reageert nog niet — tik op 🔄`);
+                }
+              }, 4500);
+            }
+          },
+          onMessage(_t, str) {
+            try {
+              const d = JSON.parse(str);
+              if (!d || d.type === 'PONG') return;
+              gotServerReply = true; clearTimeout(altCheckTimer);
+              onStatus('online', 'Verbonden met TV');
+              onHostPayload(d);
+            } catch (_) {}
+          },
+          onError() { if (!connectedViaBc) onStatus('warn', 'Herverbinden…'); },
+          onClose(wasConn) {
+            if (destroyed) return;
+            if (!connectedViaBc) onStatus('warn', 'Herverbinden…');
+            clearTimeout(reconnectTimer);
+            const nextIdx = (wasConn && gotServerReply) ? brokerIdx : (brokerIdx + 1) % MQTT_BROKERS.length;
+            reconnectTimer = setTimeout(() => { if (!destroyed && document.visibilityState !== 'hidden') connectBroker(nextIdx); }, wasConn ? 900 : 350);
+          }
+        });
+      }
+
+      const handleWake = () => {
+        if (destroyed || document.visibilityState !== 'visible') return;
+        if (bc) onHostPayload({ type: '__CONNECTED__' });
+        if (location.protocol === 'file:') return;
+        if (!mqtt || !mqtt.isOpen()) connectBroker(brokerIdx);
+        else onHostPayload({ type: '__CONNECTED__' });
+      };
+      document.addEventListener('visibilitychange', handleWake);
+      window.addEventListener('pageshow', (e) => { if (e?.persisted) handleWake(); });
+      window.addEventListener('focus', handleWake);
+      window.addEventListener('online', () => { if (!destroyed) connectBroker(brokerIdx); });
+      connectBroker(brokerIdx);
+
+      return {
+        send(payload) {
+          if (mqtt?.isOpen()) mqtt.publish(hostTopic, { clientId, payload });
+          if (bc) { try { bc.postMessage({ __from: 'client', clientId, payload }); } catch (_) {} }
+        },
+        forceReconnect() { gotServerReply = false; connectBroker(brokerIdx); },
+        destroy() {
+          destroyed = true; clearTimeout(reconnectTimer); clearTimeout(altCheckTimer);
+          document.removeEventListener('visibilitychange', handleWake);
+          try { mqtt?.close(); } catch (_) {} try { bc?.close(); } catch (_) {}
+        }
+      };
+    }
+
+    function showToast(text) {
+      const stream = document.getElementById('toastStream');
+      if (!stream) return;
+      const el = document.createElement('div');
+      el.className = 'sky-toast';
+      el.textContent = text;
+      stream.appendChild(el);
+      setTimeout(() => el.remove(), 4100);
+    }
+
+    /* =====================================================================
+       TV HOST CONTROLLER (8 BEKERS)
+    ===================================================================== */
+    function initTVHost() {
+      document.getElementById('tvRoot').classList.remove('hidden');
+      if (location.protocol === 'file:') document.getElementById('tvFileBanner').classList.remove('hidden');
+
+      const defaultState = {
+        roomCode: genRoomCode(),
+        viewMode: 'board', // 'board' | 'spotlight' | 'finale'
+        spotlightCupIdx: 0,
+        cups: createDefaultCups(),
+        players: {},
+        votes: {}, // cupId -> { playerId -> { quality, estPrice, rating, updatedAt } }
+        settings: {
+          hostPin: '2027',
+          hideBeforeLock: true
+        }
+      };
+
+      let state = loadState();
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const p = JSON.parse(raw);
+          const merged = {
+            ...structuredClone(defaultState),
+            ...p,
+            settings: { ...defaultState.settings, ...(p.settings || {}) },
+            players: p.players || {},
+            votes: p.votes || {}
+          };
+          if (!Array.isArray(merged.cups) || merged.cups.length !== 8) merged.cups = createDefaultCups();
+          if (!merged.roomCode || merged.roomCode.length < 4) merged.roomCode = genRoomCode();
+          return merged;
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
+      }
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+
+      let currentBrokerIdx = 0;
+      let pendingQuickRevealIdx = null;
+      const authorizedHostClients = new Set();
+
+      function getJoinUrl() {
+        const base = location.href.split('?')[0].split('#')[0];
+        const bParam = currentBrokerIdx ? `&b=${currentBrokerIdx}` : '';
+        return `${base}?room=${encodeURIComponent(state.roomCode)}${bParam}`;
+      }
+
+      function renderQR() {
+        const url = getJoinUrl();
+        document.getElementById('tvRoomBadge').textContent = state.roomCode;
+        document.getElementById('tvSidebarCode').textContent = state.roomCode;
+        document.getElementById('tvBigQrCode').textContent = state.roomCode;
+        document.getElementById('tvBigQrUrl').textContent = url;
+        if (window.TVGamesQR) {
+          document.getElementById('tvQrThumb').innerHTML = window.TVGamesQR.toSVG(url, { sizePx: 96, margin: 2 });
+          document.getElementById('tvBigQrBox').innerHTML = window.TVGamesQR.toSVG(url, { sizePx: 260, margin: 3 });
+        }
+      }
+
+      function sendHostSecrets(cid) {
+        transport.sendTo(cid, {
+          type: 'HOST_SECRETS',
+          cups: state.cups,
+          viewMode: state.viewMode,
+          spotlightCupIdx: state.spotlightCupIdx
+        });
+      }
+
+      function broadcastState() {
+        transport.broadcast(buildPublicState(state));
+        for (const cid of authorizedHostClients) sendHostSecrets(cid);
+      }
+
+      function sendPlayerFullSync(cid) {
+        transport.sendTo(cid, buildPublicState(state));
+        const myVotes = {};
+        for (const c of state.cups) {
+          if (state.votes[c.id]?.[cid]) myVotes[c.id] = state.votes[c.id][cid];
+        }
+        transport.sendTo(cid, { type: 'MY_VOTES', votes: myVotes });
+        if (authorizedHostClients.has(cid)) sendHostSecrets(cid);
+      }
+
+      function openSpotlight(idx) {
+        state.spotlightCupIdx = Math.max(0, Math.min(7, idx));
+        state.viewMode = 'spotlight';
+        saveState();
+        renderAll();
+        broadcastState();
+      }
+
+      function setCupStatus(idx, newStatus, forcedQuality) {
+        const c = state.cups[idx];
+        if (!c) return;
+        if (forcedQuality === 'high' || forcedQuality === 'low') c.quality = forcedQuality;
+
+        if (newStatus === 'revealed' && c.quality !== 'high' && c.quality !== 'low') {
+          pendingQuickRevealIdx = idx;
+          document.getElementById('qrModalTitle').textContent = `👑 Was Beker #${c.number} (${DRINK_TYPES[c.type].label}) Hoog of Laag?`;
+          document.getElementById('qrModalName').value = c.name || '';
+          document.getElementById('qrModalPrice').value = c.realPrice !== null ? c.realPrice.toFixed(2).replace('.', ',') : '';
+          document.getElementById('quickRevealModal').classList.remove('hidden');
+          return;
+        }
+
+        c.status = newStatus;
+        if (newStatus === 'locked') SoundFX.lock();
+        else if (newStatus === 'revealed') { SoundFX.reveal(); CellarFX.burst(75); }
+        else SoundFX.clink();
+
+        saveState();
+        renderAll();
+        broadcastState();
+      }
+
+      function handleClientMessage(clientId, payload) {
+        if (!payload || typeof payload !== 'object') return;
+
+        if (payload.type === 'JOIN') {
+          const name = String(payload.name || '').trim().slice(0, 16) || 'Proever';
+          const avatar = AVATARS.includes(payload.avatar) ? payload.avatar : '🍷';
+          const ex = state.players[clientId];
+          state.players[clientId] = { id: clientId, name, avatar, joinedAt: ex ? ex.joinedAt : Date.now() };
+          saveState();
+          renderAll();
+          sendPlayerFullSync(clientId);
+          broadcastState();
+          return;
+        }
+
+        if (payload.type === 'VOTE_CUP') {
+          if (!state.players[clientId]) return;
+          const cup = state.cups.find((x) => x.id === payload.cupId);
+          if (!cup || cup.status !== 'open') {
+            sendPlayerFullSync(clientId);
+            return;
+          }
+          const quality = payload.quality === 'high' ? 'high' : (payload.quality === 'low' ? 'low' : null);
+          if (!quality) return;
+          const estPrice = parsePrice(payload.estPrice);
+          const rating = clampRating(payload.rating);
+          if (!state.votes[cup.id]) state.votes[cup.id] = {};
+          const wasNew = !state.votes[cup.id][clientId];
+          state.votes[cup.id][clientId] = { quality, estPrice, rating, updatedAt: Date.now() };
+          saveState();
+          if (wasNew) SoundFX.votePop();
+          renderAll();
+          transport.sendTo(clientId, { type: 'VOTE_ACK', cupId: cup.id, vote: state.votes[cup.id][clientId] });
+          broadcastState();
+          return;
+        }
+
+        if (payload.type === 'TOAST') {
+          const p = state.players[clientId];
+          if (!p) return;
+          const msg = String(payload.text || '').trim().slice(0, 42);
+          if (msg) { showToast(`${p.avatar} ${p.name}: ${msg}`); SoundFX.clink(); }
+          return;
+        }
+
+        if (payload.type === 'HOST_AUTH') {
+          if (String(payload.pin || '').trim() === String(state.settings.hostPin || '2027')) {
+            authorizedHostClients.add(clientId);
+            transport.sendTo(clientId, { type: 'HOST_AUTH_OK' });
+            sendHostSecrets(clientId);
+          } else {
+            transport.sendTo(clientId, { type: 'HOST_AUTH_FAIL' });
+          }
+          return;
+        }
+
+        if (payload.type === 'HOST_CMD') {
+          if (String(payload.pin || '').trim() !== String(state.settings.hostPin || '2027')) {
+            transport.sendTo(clientId, { type: 'HOST_AUTH_FAIL' });
+            return;
+          }
+          authorizedHostClients.add(clientId);
+          const cmd = payload.cmd;
+          if (cmd === 'view_board') {
+            state.viewMode = 'board'; saveState(); renderAll(); broadcastState();
+          } else if (cmd === 'spotlight') {
+            openSpotlight(Number(payload.cupIdx) || 0);
+          } else if (cmd === 'finale') {
+            state.viewMode = 'finale'; saveState(); SoundFX.finale(); CellarFX.burst(130); renderAll(); broadcastState();
+          } else if (cmd === 'set_cup_status') {
+            const idx = Number(payload.cupIdx);
+            if (payload.spotlight) { state.spotlightCupIdx = idx; state.viewMode = 'spotlight'; }
+            setCupStatus(idx, payload.status, payload.quality);
+          } else if (cmd === 'lock_all') {
+            state.cups.forEach((c) => { if (c.status === 'open') c.status = 'locked'; });
+            SoundFX.lock(); saveState(); renderAll(); broadcastState();
+          } else if (cmd === 'update_cup') {
+            const idx = Number(payload.cupIdx);
+            const c = state.cups[idx];
+            if (c && payload.data) {
+              if (DRINK_TYPES[payload.data.type]) c.type = payload.data.type;
+              if (payload.data.quality === 'high' || payload.data.quality === 'low' || payload.data.quality === '') c.quality = payload.data.quality;
+              c.name = String(payload.data.name || '').trim().slice(0, 48);
+              c.realPrice = parsePrice(payload.data.realPrice);
+              c.note = String(payload.data.note || '').trim().slice(0, 48);
+              saveState();
+              renderAll();
+              broadcastState();
+              transport.sendTo(clientId, { type: 'HOST_CUP_SAVED', cupIdx: idx });
+            }
+          }
+        }
+      }
+
+      const transport = createHostTransport(
+        state.roomCode,
+        handleClientMessage,
+        (status, label) => {
+          document.getElementById('tvConnDot').className = 'dot ' + (status === 'online' || status === 'local' ? 'ok' : (status === 'err' ? 'err' : 'warn'));
+          document.getElementById('tvConnText').textContent = label;
+        },
+        (bIdx) => { currentBrokerIdx = bIdx; renderQR(); }
+      );
+
+      /* ---- TV RENDERERS ---- */
+      function renderLeaderboard() {
+        const lb = computeLeaderboard(state.players, state.cups, state.votes);
+        const listEl = document.getElementById('tvLeaderboard');
+        document.getElementById('tvPlayerCountBadge').textContent = `${lb.length} ${lb.length === 1 ? 'proever' : 'proevers'}`;
+        if (!lb.length) {
+          listEl.innerHTML = `<div style="color:var(--muted);font-size:13.5px;line-height:1.5;padding:18px 4px;text-align:center;">Scan de QR-code met je telefoon om op alle 8 bekers te stemmen! 🍷🍺</div>`;
+          return;
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        listEl.innerHTML = lb.map((p, i) => `
+          <div class="lb-row ${i === 0 ? 'rank-1' : (i === 1 ? 'rank-2' : (i === 2 ? 'rank-3' : ''))}">
+            <div class="lb-left">
+              <span class="lb-rank">${i < 3 ? medals[i] : `${i + 1}.`}</span>
+              <span style="font-size:19px;">${p.avatar}</span>
+              <div style="min-width:0;">
+                <div class="lb-name">${escapeHtml(p.name)}</div>
+                <div style="font-size:11px;color:var(--muted);">${p.correctCount} goed${p.priceWins ? ` · 🎯${p.priceWins}×` : ''}</div>
+              </div>
+            </div>
+            <span class="lb-score">${p.points} pt</span>
+          </div>
+        `).join('');
+      }
+
+      function renderBoard() {
+        const grid = document.getElementById('tvCupsGrid');
+        const totalPlayers = Object.keys(state.players).length;
+        const revCount = state.cups.filter((c) => c.status === 'revealed').length;
+        document.getElementById('tvRevealedCountPill').textContent = `${revCount} / 8 onthuld`;
+
+        grid.innerHTML = state.cups.map((c, idx) => {
+          const t = DRINK_TYPES[c.type] || DRINK_TYPES.white;
+          const st = computeCupStats(c, state.votes[c.id]);
+          const isRev = c.status === 'revealed';
+          const isLocked = c.status === 'locked';
+          const showStats = isRev || isLocked || !state.settings.hideBeforeLock;
+
+          let cls = `cup-card cat-${c.type}`;
+          if (isRev) cls += c.quality === 'high' ? ' revealed-high' : ' revealed-low';
+          else if (isLocked) cls += ' status-locked';
+
+          let statusTag = `<span class="cup-status-tag tag-open">🟢 Open</span>`;
+          if (isLocked) statusTag = `<span class="cup-status-tag tag-locked">🔒 Gesloten</span>`;
+          if (isRev) {
+            statusTag = c.quality === 'high'
+              ? `<span class="cup-status-tag tag-high">👑 Hoog</span>`
+              : `<span class="cup-status-tag tag-low">💸 Laag</span>`;
+          }
+
+          const votePct = totalPlayers ? Math.min(100, Math.round((st.totalVotes / totalPlayers) * 100)) : 0;
+
+          let bottomHtml = '';
+          if (isRev) {
+            const rightPct = c.quality === 'high' ? st.pctHigh : st.pctLow;
+            bottomHtml = `
+              <div class="cup-reveal-name">${escapeHtml(c.name || (c.quality === 'high' ? `Hoog · ${t.label}` : `Laag · ${t.label}`))}</div>
+              <div class="cup-metrics-mini">
+                <div class="mini-stat-row">
+                  <span class="k">Echt / Schatting</span>
+                  <span class="v">${c.realPrice !== null ? formatEuro(c.realPrice) : '—'} <span style="color:var(--muted);font-weight:700;">(${formatEuro(st.avgPrice)})</span></span>
+                </div>
+                <div class="mini-stat-row">
+                  <span class="k">Cijfer · Goed</span>
+                  <span class="v">${formatNL(st.avgRating)}★ · ${rightPct}%</span>
+                </div>
+              </div>
+            `;
+          } else if (showStats && st.totalVotes > 0) {
+            bottomHtml = `
+              <div class="cup-metrics-mini">
+                <div class="mini-stat-row">
+                  <span class="k">Denkt Hoog</span>
+                  <span class="v">${st.pctHigh}% (${st.countHigh}/${st.totalVotes})</span>
+                </div>
+                <div class="mini-stat-row">
+                  <span class="k">Gem. prijs · Cijfer</span>
+                  <span class="v">${formatEuro(st.avgPrice)} · ${formatNL(st.avgRating)}★</span>
+                </div>
+              </div>
+            `;
+          } else {
+            bottomHtml = `
+              <div class="cup-metrics-mini">
+                <div class="mini-stat-row">
+                  <span class="k">Gestemd</span>
+                  <span class="v">${st.totalVotes} / ${totalPlayers}</span>
+                </div>
+                <div class="vote-bar-mini"><div class="vote-bar-mini-fill" style="width:${votePct}%"></div></div>
+              </div>
+            `;
+          }
+
+          return `
+            <button type="button" class="${cls}" data-open-cup="${idx}">
+              <div class="cup-top-row">
+                <div class="cup-num-badge">
+                  <span class="cup-num-circle">${c.number}</span>
+                  <span>Beker ${c.number}</span>
+                </div>
+                ${statusTag}
+              </div>
+              <div class="cup-visual">
+                <div class="cup-svg-wrap">${renderCupSVG(c.type, isRev ? c.quality : null)}</div>
+                <div class="cup-cat-label">${t.emoji} ${t.label}</div>
+              </div>
+              ${bottomHtml}
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-cup]').forEach((btn) => {
+          btn.addEventListener('click', () => openSpotlight(Number(btn.dataset.openCup)));
+        });
+      }
+
+      function renderSpotlight() {
+        const el = document.getElementById('stageSpotlight');
+        const c = state.cups[state.spotlightCupIdx];
+        if (!c) return;
+        const t = DRINK_TYPES[c.type] || DRINK_TYPES.white;
+        const st = computeCupStats(c, state.votes[c.id]);
+        const playersArr = Object.values(state.players);
+        const isRev = c.status === 'revealed';
+        const showStats = isRev || c.status === 'locked' || !state.settings.hideBeforeLock;
+
+        const heroCls = isRev ? (c.quality === 'high' ? 'spot-hero is-high' : 'spot-hero is-low') : 'spot-hero';
+        const titleText = isRev
+          ? (c.name || (c.quality === 'high' ? `Hoog kwalitatieve ${t.label}` : `Laag kwalitatieve ${t.label}`))
+          : `Beker #${c.number} · ${t.label}`;
+
+        const roleBadge = isRev
+          ? (c.quality === 'high'
+            ? `<span class="pill pill-gold" style="font-size:15px;padding:8px 16px;">👑 HOOG KWALITATIEF</span>`
+            : `<span class="pill" style="font-size:15px;padding:8px 16px;background:rgba(148,163,184,0.22);border-color:#94a3b8;">💸 LAAG KWALITATIEF</span>`)
+          : (c.status === 'locked'
+            ? `<span class="pill pill-gold">🔒 Stembus gesloten · Klaar voor onthulling</span>`
+            : `<span class="pill pill-green">🟢 Stemmen open (${st.totalVotes}/${playersArr.length})</span>`);
+
+        const closestNames = st.closestPricePids.map((pid) => state.players[pid]?.name).filter(Boolean);
+
+        const boxesHtml = showStats ? `
+          <div class="spot-grid">
+            <div class="spot-box">
+              <div class="spot-box-label">👑 Hoog vs. 💸 Laag (Groep)</div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:24px;font-weight:900;color:#fde047;">${st.pctHigh}% Hoog</span>
+                <span style="font-size:18px;font-weight:800;color:#cbd5e1;">${st.pctLow}% Laag</span>
+              </div>
+              <div class="split-bar">
+                <div class="split-bar-high" style="width:${st.pctHigh}%"></div>
+                <div class="split-bar-low" style="width:${st.pctLow}%"></div>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);">${st.countHigh}× Hoog · ${st.countLow}× Laag (${st.totalVotes} stemmen)</div>
+            </div>
+
+            <div class="spot-box">
+              <div class="spot-box-label">💶 Indicatieve Prijs (${t.unitHint})</div>
+              <div class="spot-big-num">${isRev && c.realPrice !== null ? formatEuro(c.realPrice) : formatEuro(st.avgPrice)}</div>
+              <div style="font-size:13px;color:#d6cae4;">
+                ${isRev && c.realPrice !== null
+                  ? `Echte prijs · Groep schatte gem. <strong>${formatEuro(st.avgPrice)}</strong>`
+                  : `Groepsgemiddelde ${st.minPrice !== null ? `(${formatEuro(st.minPrice)} – ${formatEuro(st.maxPrice)})` : ''}`}
+              </div>
+              ${isRev && closestNames.length ? `<div class="pill pill-gold" style="align-self:flex-start;font-size:12px;">🎯 Dichtstbij (+5 pt): ${escapeHtml(closestNames.join(', '))}</div>` : ''}
+            </div>
+
+            <div class="spot-box">
+              <div class="spot-box-label">⭐ Gemiddeld Smaakcijfer</div>
+              <div class="spot-big-num">${formatNL(st.avgRating)} <span style="font-size:18px;color:var(--muted);">/ 5,0</span></div>
+              <div style="font-size:13px;color:#d6cae4;">${st.avgRating !== null ? ratingMood(st.avgRating) : 'Nog geen cijfers'}</div>
+            </div>
+          </div>
+        ` : `
+          <div style="padding:36px 20px;border-radius:20px;background:rgba(255,255,255,0.04);border:1.5px dashed rgba(255,255,255,0.18);text-align:center;">
+            <div style="font-size:48px;margin-bottom:8px;">${t.emoji}</div>
+            <div style="font-size:21px;font-weight:900;">Stemmen voor Beker #${c.number} zijn nog geopend!</div>
+            <div style="font-size:14.5px;color:var(--muted);margin-top:6px;">Sluit de stembus om de stemverdeling, geschatte prijzen en gemiddelde cijfers te zien.</div>
+          </div>
+        `;
+
+        const chipsHtml = playersArr.map((p) => {
+          const v = st.perPlayer[p.id];
+          if (isRev) {
+            if (!v) return `<span class="voter-chip">${p.avatar} ${escapeHtml(p.name)} · geen stem</span>`;
+            const right = v.quality === c.quality;
+            const bull = st.closestPricePids.includes(p.id);
+            return `<span class="voter-chip ${right ? 'voted' : 'wrong'} ${bull ? 'bullseye' : ''}">
+              ${right ? '✅' : '❌'} ${p.avatar} ${escapeHtml(p.name)} · ${v.quality === 'high' ? 'Hoog' : 'Laag'}${v.estPrice !== null ? ` · ${formatEuro(v.estPrice)}` : ''} · ${formatNL(v.rating)}★${bull ? ' 🎯' : ''}
+            </span>`;
+          }
+          return `<span class="voter-chip ${v ? 'voted' : ''}">${v ? '✅' : '⏳'} ${p.avatar} ${escapeHtml(p.name)}</span>`;
+        }).join('');
+
+        const nextUnrevealed = state.cups.findIndex((x, i) => i > state.spotlightCupIdx && x.status !== 'revealed');
+        const anyUnrevealed = state.cups.findIndex((x) => x.status !== 'revealed');
+        const nextIdx = nextUnrevealed >= 0 ? nextUnrevealed : anyUnrevealed;
+
+        el.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <button class="btn" id="spotBackBoardBtn">← Alle 8 bekers</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${state.cups.map((x, i) => `<button class="btn btn-sm ${i === state.spotlightCupIdx ? 'btn-gold' : ''}" data-spot-jump="${i}">#${x.number}${x.status === 'revealed' ? (x.quality === 'high' ? '👑' : '💸') : ''}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="${heroCls}">
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div>${renderCupSVG(c.type, isRev ? c.quality : null)}</div>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-soft);">BEKER #${c.number} · ${t.emoji} ${t.label.toUpperCase()}</div>
+                <div style="font-size:clamp(24px,3vw,40px);font-weight:900;line-height:1.1;margin-top:3px;">${escapeHtml(titleText)}</div>
+                ${isRev && c.note ? `<div style="font-size:14.5px;color:#d6cae4;margin-top:4px;">${escapeHtml(c.note)}</div>` : ''}
+              </div>
+            </div>
+            ${roleBadge}
+          </div>
+
+          ${boxesHtml}
+
+          <div class="voter-chips">${chipsHtml}</div>
+
+          <div class="stage-footer">
+            <div style="font-size:13.5px;color:#d6cae4;font-weight:700;">
+              ${isRev ? 'Uitslag verwerkt in de stand!' : (c.status === 'locked' ? 'Klaar om te onthullen!' : `${st.totalVotes} van ${playersArr.length} proevers gestemd`)}
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;">
+              ${c.status === 'open' ? `<button class="btn btn-gold btn-lg" id="spotLockBtn">🔒 Sluit stemmen &amp; toon prijzen</button><button class="btn btn-green btn-lg" id="spotDirectRevBtn">✨ Direct onthullen</button>` : ''}
+              ${c.status === 'locked' ? `<button class="btn" id="spotReopenBtn">🔓 Heropen</button><button class="btn btn-gold btn-lg" id="spotRevealBtn">🎉 ONTHUL BEKER #${c.number}!</button>` : ''}
+              ${isRev ? `<button class="btn" id="spotReopenBtn">🔄 Opnieuw openen</button>${nextIdx >= 0 ? `<button class="btn btn-gold btn-lg" id="spotNextBtn">▶️ Naar Beker #${state.cups[nextIdx].number}</button>` : `<button class="btn btn-gold btn-lg" id="spotFinaleBtn">🏆 Bekijk Einduitslag!</button>`}` : ''}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('spotBackBoardBtn').addEventListener('click', () => { state.viewMode = 'board'; saveState(); renderAll(); broadcastState(); });
+        el.querySelectorAll('[data-spot-jump]').forEach((b) => b.addEventListener('click', () => openSpotlight(Number(b.dataset.spotJump))));
+        document.getElementById('spotLockBtn')?.addEventListener('click', () => setCupStatus(state.spotlightCupIdx, 'locked'));
+        document.getElementById('spotDirectRevBtn')?.addEventListener('click', () => setCupStatus(state.spotlightCupIdx, 'revealed'));
+        document.getElementById('spotRevealBtn')?.addEventListener('click', () => setCupStatus(state.spotlightCupIdx, 'revealed'));
+        document.getElementById('spotReopenBtn')?.addEventListener('click', () => setCupStatus(state.spotlightCupIdx, 'open'));
+        document.getElementById('spotNextBtn')?.addEventListener('click', () => openSpotlight(nextIdx));
+        document.getElementById('spotFinaleBtn')?.addEventListener('click', () => { state.viewMode = 'finale'; saveState(); SoundFX.finale(); CellarFX.burst(130); renderAll(); broadcastState(); });
+      }
+
+      function renderFinale() {
+        const lb = computeLeaderboard(state.players, state.cups, state.votes);
+        const order = [lb[1], lb[0], lb[2]];
+        const slots = [
+          { rank: 2, medal: '🥈', title: 'Zilveren Neus', cls: '' },
+          { rank: 1, medal: '🥇', title: 'Gouden Sommelier', cls: 'p-1' },
+          { rank: 3, medal: '🥉', title: 'Bronzen Proever', cls: '' }
+        ];
+        document.getElementById('tvFinalePodium').innerHTML = order.map((p, i) => {
+          const s = slots[i];
+          if (!p) return `<div class="podium-card" style="opacity:0.4;"><div style="font-size:28px;">${s.medal}</div><div>—</div></div>`;
+          return `
+            <div class="podium-card ${s.cls}">
+              <div style="font-size:${s.rank === 1 ? '40px' : '28px'};">${s.medal}</div>
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold-soft);font-weight:800;">${s.title}</div>
+              <div style="font-size:30px;">${p.avatar}</div>
+              <div style="font-size:19px;font-weight:900;">${escapeHtml(p.name)}</div>
+              <div style="font-family:ui-monospace,monospace;font-size:20px;font-weight:900;color:#fde047;">${p.points} pt</div>
+              <div style="font-size:12px;color:#d6cae4;">${p.correctCount}/8 goed${p.avgPriceErr !== null ? ` · gem. ±${formatEuro(p.avgPriceErr)}` : ''}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Awards
+        const bestPricer = lb.filter((p) => p.avgPriceErr !== null).sort((a, b) => a.avgPriceErr - b.avgPriceErr)[0] || null;
+        const budgetFan = lb.filter((p) => p.budgetAvg !== null).sort((a, b) => b.budgetAvg - a.budgetAvg)[0] || null;
+        let topCup = null;
+        for (const c of state.cups) {
+          if (c.status !== 'revealed') continue;
+          const st = computeCupStats(c, state.votes[c.id]);
+          if (st.avgRating !== null && (!topCup || st.avgRating > topCup.avgRating)) {
+            topCup = { cup: c, avgRating: st.avgRating };
+          }
+        }
+
+        document.getElementById('tvFinaleAwards').innerHTML = `
+          <div class="award-mini">
+            <div class="lbl">🎯 Beste Prijsschatter</div>
+            <div class="val">${bestPricer ? `${bestPricer.avatar} ${escapeHtml(bestPricer.name)}` : '—'}</div>
+            <div class="sub">${bestPricer ? `Gemiddeld slechts ${formatEuro(bestPricer.avgPriceErr)} naast de echte prijs!` : 'Vul echte prijzen in voor deze award'}</div>
+          </div>
+          <div class="award-mini">
+            <div class="lbl">🏆 Lekkerste Beker</div>
+            <div class="val">${topCup ? `#${topCup.cup.number} ${escapeHtml(topCup.cup.name || DRINK_TYPES[topCup.cup.type].label)}` : '—'}</div>
+            <div class="sub">${topCup ? `Gem. ${formatNL(topCup.avgRating)} ★ · ${topCup.cup.quality === 'high' ? '👑 Hoog kwalitatief' : '💸 Laag kwalitatief!'}` : 'Nog geen cijfers'}</div>
+          </div>
+          <div class="award-mini">
+            <div class="lbl">💸 Grootste Budget-fan</div>
+            <div class="val">${budgetFan ? `${budgetFan.avatar} ${escapeHtml(budgetFan.name)}` : '—'}</div>
+            <div class="sub">${budgetFan ? `Gaf lage kwaliteit gem. een ${formatNL(budgetFan.budgetAvg)} ★` : 'Nog geen cijfers'}</div>
+          </div>
+        `;
+
+        document.getElementById('tvFinaleTable').innerHTML = `
+          <thead>
+            <tr><th>Beker</th><th>Type</th><th>Kwaliteit</th><th>Drank</th><th>Echt vs Schatting</th><th>Cijfer</th><th>Goed</th></tr>
+          </thead>
+          <tbody>
+            ${state.cups.map((c) => {
+              const t = DRINK_TYPES[c.type];
+              const st = computeCupStats(c, state.votes[c.id]);
+              if (c.status !== 'revealed') {
+                return `<tr><td><strong>#${c.number}</strong></td><td>${t.emoji} ${t.label}</td><td colspan="5" style="color:var(--muted);">Nog niet onthuld</td></tr>`;
+              }
+              const rightPct = c.quality === 'high' ? st.pctHigh : st.pctLow;
+              return `
+                <tr>
+                  <td><strong>#${c.number}</strong></td>
+                  <td>${t.emoji} ${t.label}</td>
+                  <td>${c.quality === 'high' ? '<span style="color:#fde047;font-weight:800;">👑 Hoog</span>' : '<span style="color:#cbd5e1;">💸 Laag</span>'}</td>
+                  <td><strong>${escapeHtml(c.name || '—')}</strong></td>
+                  <td style="font-family:ui-monospace,monospace;">${formatEuro(c.realPrice)} <span style="color:var(--muted);">(${formatEuro(st.avgPrice)})</span></td>
+                  <td style="font-family:ui-monospace,monospace;font-weight:800;">${formatNL(st.avgRating)}★</td>
+                  <td style="font-family:ui-monospace,monospace;font-weight:800;">${rightPct}%</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        `;
+      }
+
+      function renderAll() {
+        renderLeaderboard();
+        document.getElementById('stageBoard').classList.toggle('hidden', state.viewMode !== 'board');
+        document.getElementById('stageSpotlight').classList.toggle('hidden', state.viewMode !== 'spotlight');
+        document.getElementById('stageFinale').classList.toggle('hidden', state.viewMode !== 'finale');
+
+        if (state.viewMode === 'board') renderBoard();
+        else if (state.viewMode === 'spotlight') renderSpotlight();
+        else renderFinale();
+      }
+
+      /* ---- 8 CUPS SETUP MODAL (TV/LAPTOP) ---- */
+      function updateModalBalance() {
+        let hi = 0, lo = 0;
+        for (let i = 0; i < 8; i++) {
+          const v = document.getElementById(`edQual_${i}`)?.value;
+          if (v === 'high') hi++;
+          else if (v === 'low') lo++;
+        }
+        document.getElementById('cupsModalBalance').textContent = `${hi} Hoog · ${lo} Laag (doel 4/4)`;
+      }
+
+      function openCupsModal() {
+        const list = document.getElementById('cupsModalList');
+        list.innerHTML = state.cups.map((c, i) => `
+          <div class="cup-edit-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <strong style="font-size:15px;">Beker #${c.number}</strong>
+              <select class="input-field" id="edType_${i}" style="width:auto;padding:5px 10px;font-size:13px;">
+                ${Object.values(DRINK_TYPES).map((dt) => `<option value="${dt.id}" ${c.type === dt.id ? 'selected' : ''}>${dt.emoji} ${dt.label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="qual-toggle-row">
+              <button type="button" class="qual-btn ${c.quality === 'high' ? 'active-high' : ''}" data-ed-q="${i}:high">👑 Hoog kwalitatief</button>
+              <button type="button" class="qual-btn ${c.quality === 'low' ? 'active-low' : ''}" data-ed-q="${i}:low">💸 Laag kwalitatief</button>
+            </div>
+            <input type="hidden" id="edQual_${i}" value="${escapeHtml(c.quality)}" />
+            <input class="input-field" id="edName_${i}" placeholder="Naam fles/blik (bijv. Chablis / Huiswijn)" value="${escapeHtml(c.name)}" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input class="input-field" id="edPrice_${i}" type="text" inputmode="decimal" placeholder="Echte prijs € (bijv. 14,95)" value="${c.realPrice !== null ? c.realPrice.toFixed(2).replace('.', ',') : ''}" />
+              <input class="input-field" id="edNote_${i}" placeholder="Winkel / notitie" value="${escapeHtml(c.note)}" />
+            </div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-ed-q]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [idx, q] = btn.dataset.edQ.split(':');
+            document.getElementById(`edQual_${idx}`).value = q;
+            list.querySelectorAll(`[data-ed-q^="${idx}:"]`).forEach((b) => {
+              b.classList.remove('active-high', 'active-low');
+              if (b.dataset.edQ === `${idx}:${q}`) b.classList.add(q === 'high' ? 'active-high' : 'active-low');
+            });
+            updateModalBalance();
+          });
+        });
+
+        updateModalBalance();
+        document.getElementById('cupsModal').classList.remove('hidden');
+      }
+
+      document.getElementById('saveCupsModalBtn').addEventListener('click', () => {
+        state.cups.forEach((c, i) => {
+          c.type = document.getElementById(`edType_${i}`).value;
+          c.quality = document.getElementById(`edQual_${i}`).value;
+          c.name = document.getElementById(`edName_${i}`).value.trim();
+          c.realPrice = parsePrice(document.getElementById(`edPrice_${i}`).value);
+          c.note = document.getElementById(`edNote_${i}`).value.trim();
+        });
+        saveState();
+        document.getElementById('cupsModal').classList.add('hidden');
+        renderAll();
+        broadcastState();
+        showToast('🍾 Alle 8 bekers geheim opgeslagen!');
+      });
+
+      /* ---- QUICK REVEAL MODAL ACTIONS ---- */
+      function finishQuickReveal(qual) {
+        if (pendingQuickRevealIdx === null) return;
+        const c = state.cups[pendingQuickRevealIdx];
+        const nm = document.getElementById('qrModalName').value.trim();
+        const pr = parsePrice(document.getElementById('qrModalPrice').value);
+        if (nm) c.name = nm;
+        if (pr !== null) c.realPrice = pr;
+        document.getElementById('quickRevealModal').classList.add('hidden');
+        const idx = pendingQuickRevealIdx;
+        pendingQuickRevealIdx = null;
+        setCupStatus(idx, 'revealed', qual);
+      }
+      document.getElementById('qrModalHighBtn').addEventListener('click', () => finishQuickReveal('high'));
+      document.getElementById('qrModalLowBtn').addEventListener('click', () => finishQuickReveal('low'));
+      document.getElementById('closeQuickRevealBtn').addEventListener('click', () => { pendingQuickRevealIdx = null; document.getElementById('quickRevealModal').classList.add('hidden'); });
+
+      /* ---- EVENT WIRING (TV) ---- */
+      document.getElementById('tvSetupCupsBtn').addEventListener('click', openCupsModal);
+      document.getElementById('closeCupsModalBtn').addEventListener('click', () => document.getElementById('cupsModal').classList.add('hidden'));
+      document.getElementById('cancelCupsModalBtn').addEventListener('click', () => document.getElementById('cupsModal').classList.add('hidden'));
+
+      document.getElementById('tvLockAllBtn').addEventListener('click', () => {
+        state.cups.forEach((c) => { if (c.status === 'open') c.status = 'locked'; });
+        SoundFX.lock(); saveState(); renderAll(); broadcastState();
+        showToast('🔒 Alle open bekers gesloten!');
+      });
+
+      document.getElementById('tvRevealNextBtn').addEventListener('click', () => {
+        const nextIdx = state.cups.findIndex((c) => c.status !== 'revealed');
+        if (nextIdx >= 0) openSpotlight(nextIdx);
+        else { state.viewMode = 'finale'; saveState(); SoundFX.finale(); CellarFX.burst(130); renderAll(); broadcastState(); }
+      });
+
+      document.getElementById('tvOpenFinaleBtn').addEventListener('click', () => {
+        state.viewMode = 'finale'; saveState(); SoundFX.finale(); CellarFX.burst(120); renderAll(); broadcastState();
+      });
+      document.getElementById('tvFinaleBackBtn').addEventListener('click', () => {
+        state.viewMode = 'board'; saveState(); renderAll(); broadcastState();
+      });
+      document.getElementById('tvRestartBtn').addEventListener('click', () => {
+        if (!confirm('Nieuwe proeverij starten? Stemmen en stand worden gewist, ingestelde bekers blijven staan.')) return;
+        state.votes = {};
+        state.cups.forEach((c) => { c.status = 'open'; });
+        state.viewMode = 'board';
+        saveState(); renderAll(); broadcastState();
+      });
+
+      document.getElementById('tvBigQrBtn').addEventListener('click', () => document.getElementById('qrModal').classList.remove('hidden'));
+      document.getElementById('tvQrCompactBox').addEventListener('click', () => document.getElementById('qrModal').classList.remove('hidden'));
+      document.getElementById('closeQrModalBtn').addEventListener('click', () => document.getElementById('qrModal').classList.add('hidden'));
+      document.getElementById('tvCopyJoinLinkBtn').addEventListener('click', () => {
+        navigator.clipboard?.writeText(getJoinUrl()).then(() => showToast('📋 Link gekopieerd!')).catch(() => {});
+      });
+      document.getElementById('tvTestPlayerBtn').addEventListener('click', () => window.open(getJoinUrl(), '_blank'));
+
+      document.getElementById('tvSettingsBtn').addEventListener('click', () => {
+        document.getElementById('setHostPin').value = state.settings.hostPin || '2027';
+        document.getElementById('setHideBeforeLock').checked = !!state.settings.hideBeforeLock;
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.hostPin = document.getElementById('setHostPin').value.trim() || '2027';
+        state.settings.hideBeforeLock = document.getElementById('setHideBeforeLock').checked;
+        saveState(); document.getElementById('settingsModal').classList.add('hidden');
+        renderAll(); broadcastState(); showToast('⚙️ Instellingen opgeslagen!');
+      });
+
+      document.getElementById('resetVotesBtn').addEventListener('click', () => {
+        if (!confirm('Alle stemmen & scores resetten? (Ingestelde bekers blijven bewaard)')) return;
+        state.votes = {};
+        state.cups.forEach((c) => { c.status = 'open'; });
+        state.viewMode = 'board';
+        saveState(); document.getElementById('settingsModal').classList.add('hidden');
+        renderAll(); broadcastState(); showToast('🔄 Stemmen & scores gereset!');
+      });
+
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        if (!confirm('Alles resetten inclusief ingestelde bekers, spelers en scores?')) return;
+        const code = state.roomCode;
+        state = structuredClone(defaultState);
+        state.roomCode = code;
+        saveState(); document.getElementById('settingsModal').classList.add('hidden');
+        renderAll(); broadcastState(); showToast('🗑️ Volledig gereset!');
+      });
+
+      document.getElementById('tvSoundBtn').addEventListener('click', () => {
+        SoundFX.setEnabled(!SoundFX.isEnabled());
+        document.getElementById('tvSoundBtn').textContent = SoundFX.isEnabled() ? '🔊 Geluid aan' : '🔇 Geluid uit';
+      });
+
+      function toggleFs() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      }
+      document.getElementById('tvFsBtn').addEventListener('click', toggleFs);
+      document.addEventListener('fullscreenchange', () => {
+        document.getElementById('tvFsBtn').textContent = document.fullscreenElement ? '⛶ Sluit Fullscreen' : '⛶ Fullscreen';
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'f' || e.key === 'F') toggleFs();
+      });
+
+      renderQR();
+      renderAll();
+    }
+
+    /* =====================================================================
+       MOBILE PLAYER CONTROLLER (+ SECRET 8-CUP HOST REMOTE)
+    ===================================================================== */
+    function initMobilePlayer(initialRoom, initialBrokerIdx) {
+      document.getElementById('playerRoot').classList.remove('hidden');
+
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY) || '{}'); } catch (_) {}
+
+      const clientId = saved.clientId || ('p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
+      let myName = saved.name || '';
+      let myAvatar = AVATARS.includes(saved.avatar) ? saved.avatar : AVATARS[0];
+      let roomCode = (initialRoom || saved.roomCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+
+      let transport = null;
+      let latestState = null;
+      let selectedCupIdx = 0;
+      let myVotes = {}; // cupId -> { quality, estPrice, rating }
+      let draftByCup = {}; // cupId -> { quality, estPriceStr, rating }
+
+      let hostPin = '';
+      let hostUnlocked = false;
+      let hostSecrets = null;
+      let hostEditCupIdx = 0;
+      let toastCooldownUntil = 0;
+
+      document.getElementById('joinRoomInput').value = roomCode;
+      document.getElementById('joinNameInput').value = myName;
+
+      const avatarGrid = document.getElementById('avatarGrid');
+      function renderAvatars() {
+        avatarGrid.innerHTML = AVATARS.map((av) => `
+          <button type="button" class="avatar-opt ${av === myAvatar ? 'selected' : ''}" data-av="${av}">${av}</button>
+        `).join('');
+        avatarGrid.querySelectorAll('[data-av]').forEach((b) => b.addEventListener('click', () => { myAvatar = b.dataset.av; renderAvatars(); }));
+      }
+      renderAvatars();
+
+      document.getElementById('switchToTvBtn').addEventListener('click', () => { location.href = location.href.split('?')[0]; });
+
+      function saveProfile() {
+        try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify({ clientId, name: myName, avatar: myAvatar, roomCode })); } catch (_) {}
+      }
+
+      function getDraft(cup) {
+        if (!draftByCup[cup.id]) {
+          const ex = myVotes[cup.id];
+          const dt = DRINK_TYPES[cup.type] || DRINK_TYPES.white;
+          draftByCup[cup.id] = ex
+            ? {
+                quality: ex.quality,
+                estPriceStr: ex.estPrice !== null ? ex.estPrice.toFixed(2).replace('.', ',') : '',
+                rating: clampRating(ex.rating)
+              }
+            : {
+                quality: '',
+                estPriceStr: dt.defaultGuess.toFixed(2).replace('.', ','),
+                rating: 3.0
+              };
+        }
+        return draftByCup[cup.id];
+      }
+
+      function renderCupsNav() {
+        const nav = document.getElementById('pCupsNav');
+        if (!latestState) { nav.innerHTML = ''; return; }
+
+        let hiCount = 0, loCount = 0;
+        for (const c of latestState.cups) {
+          const v = myVotes[c.id];
+          if (v?.quality === 'high') hiCount++;
+          else if (v?.quality === 'low') loCount++;
+        }
+        const warn = hiCount > 4 || loCount > 4;
+        document.getElementById('pMyBalancePill').innerHTML = warn
+          ? `<span style="color:#fda4af;">⚠️ ${hiCount} Hoog · ${loCount} Laag (er zijn er 4/4!)</span>`
+          : `👑 ${hiCount} Hoog · 💸 ${loCount} Laag (doel: 4/4)`;
+
+        nav.innerHTML = latestState.cups.map((c, idx) => {
+          const t = DRINK_TYPES[c.type] || DRINK_TYPES.white;
+          const v = myVotes[c.id];
+          let cls = 'm-cup-tab';
+          if (idx === selectedCupIdx) cls += ' active';
+          if (c.status === 'revealed') cls += ' is-revealed';
+          else if (v?.quality === 'high') cls += ' voted-high';
+          else if (v?.quality === 'low') cls += ' voted-low';
+
+          let badge = '—';
+          if (c.status === 'revealed') {
+            badge = v ? (v.quality === c.quality ? '✅' : '❌') : (c.quality === 'high' ? '👑' : '💸');
+          } else if (v) {
+            badge = v.quality === 'high' ? '👑' : '💸';
+          } else if (c.status === 'locked') {
+            badge = '🔒';
+          }
+
+          return `
+            <button type="button" class="${cls}" data-m-cup="${idx}">
+              <span>${t.emoji} #${c.number}</span>
+              <span class="m-cup-dot">${badge}</span>
+            </button>
+          `;
+        }).join('');
+
+        nav.querySelectorAll('[data-m-cup]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedCupIdx = Number(b.dataset.mCup);
+            renderPlayerMain();
+          });
+        });
+      }
+
+      function renderPlayerMain() {
+        const card = document.getElementById('pMainCard');
+        if (!latestState) {
+          card.innerHTML = `<div style="text-align:center;padding:22px 6px;"><div style="font-size:36px;">🍷</div><div style="font-weight:800;margin-top:6px;">Verbinden met TV-kamer ${escapeHtml(roomCode)}…</div></div>`;
+          return;
+        }
+
+        const lb = latestState.leaderboard || [];
+        const myIdx = lb.findIndex((x) => x.id === clientId);
+        const me = myIdx >= 0 ? lb[myIdx] : null;
+        document.getElementById('pTopMeta').textContent = `Kamer ${latestState.roomCode} · ${myIdx >= 0 ? `#${myIdx + 1}` : 'Live'}`;
+        document.getElementById('pScoreText').textContent = `${me ? me.points : 0} pt`;
+
+        renderCupsNav();
+
+        if (latestState.viewMode === 'finale') {
+          card.innerHTML = `
+            <div style="text-align:center;display:flex;flex-direction:column;gap:9px;padding:8px 4px;">
+              <div style="font-size:48px;">🏆</div>
+              <h2 style="font-size:22px;font-weight:900;">Einduitslag!</h2>
+              ${me ? `
+                <div style="font-size:19px;font-weight:900;color:#fde047;">Plek #${myIdx + 1} · ${me.points} punten</div>
+                <div style="font-size:13.5px;color:#d6cae4;">${me.correctCount}/8 goed geraden${me.avgPriceErr !== null ? ` · gem. prijsafwijking ${formatEuro(me.avgPriceErr)}` : ''}</div>
+              ` : ''}
+              <p style="font-size:13px;color:var(--muted);">Bekijk het volledige podium en alle 8 bekers op de TV!</p>
+            </div>
+          `;
+          return;
+        }
+
+        const cup = latestState.cups[selectedCupIdx];
+        if (!cup) return;
+        const dt = DRINK_TYPES[cup.type] || DRINK_TYPES.white;
+        const mv = myVotes[cup.id];
+
+        if (cup.status === 'open') {
+          const d = getDraft(cup);
+          const parsedPr = parsePrice(d.estPriceStr);
+          const isSavedMatch = mv &&
+            mv.quality === d.quality &&
+            mv.estPrice === parsedPr &&
+            clampRating(mv.rating) === clampRating(d.rating);
+
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="pill pill-gold">BEKER #${cup.number} · ${dt.emoji} ${dt.label}</span>
+              <span style="font-size:12px;color:#86efac;font-weight:800;">🟢 Stemmen open</span>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.11em;color:var(--muted);font-weight:800;margin-bottom:4px;">1. Kwaliteit raden</div>
+              <div style="font-size:16px;font-weight:900;">Is Beker #${cup.number} hoog of laag kwalitatief?</div>
+            </div>
+
+            <div class="m-qual-grid">
+              <button type="button" class="m-qual-card pick-high ${d.quality === 'high' ? 'selected' : ''}" id="mPickHigh">
+                <span style="font-size:28px;">👑</span>
+                <strong style="font-size:15px;">Hoog kwalitatief</strong>
+                <span style="font-size:11.5px;color:#fef08a;">De goede / duurdere</span>
+              </button>
+              <button type="button" class="m-qual-card pick-low ${d.quality === 'low' ? 'selected' : ''}" id="mPickLow">
+                <span style="font-size:28px;">💸</span>
+                <strong style="font-size:15px;">Laag kwalitatief</strong>
+                <span style="font-size:11.5px;color:#cbd5e1;">De goedkope / budget</span>
+              </button>
+            </div>
+
+            <!-- 2. Indicatieve prijs -->
+            <div class="price-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-weight:900;font-size:14px;">2. Indicatieve prijs</span>
+                <span style="font-size:11.5px;color:var(--muted);">${dt.unitHint}</span>
+              </div>
+              <div class="price-input-row">
+                <button type="button" class="step-btn" id="mPriceMinus">−${dt.step.toFixed(2).replace('.', ',').replace(/0$/, '')}</button>
+                <div class="euro-wrap">
+                  <span>€</span>
+                  <input type="text" inputmode="decimal" id="mPriceInput" value="${escapeHtml(d.estPriceStr)}" placeholder="0,00" />
+                </div>
+                <button type="button" class="step-btn" id="mPricePlus">+${dt.step.toFixed(2).replace('.', ',').replace(/0$/, '')}</button>
+              </div>
+              <div class="quick-prices">
+                ${dt.quickPrices.map((p) => `<button type="button" class="qp-chip" data-qp="${p}">${formatEuro(p)}</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- 3. Cijfer 1,0 - 5,0 in tienden -->
+            <div class="rating-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <div style="font-weight:900;font-size:14px;">3. Smaakcijfer (1,0 – 5,0)</div>
+                  <div style="font-size:12px;color:#d6cae4;font-weight:700;" id="mRatingMood">${ratingMood(d.rating)}</div>
+                </div>
+                <div style="font-family:ui-monospace,monospace;font-size:28px;font-weight:900;color:#fde047;" id="mRatingVal">${formatNL(d.rating)}</div>
+              </div>
+              <div class="slider-controls">
+                <button type="button" class="step-btn" id="mRateMinus">−0,1</button>
+                <input type="range" class="taste-slider" id="mRateSlider" min="1.0" max="5.0" step="0.1" value="${d.rating.toFixed(1)}" />
+                <button type="button" class="step-btn" id="mRatePlus">+0,1</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn ${isSavedMatch ? 'btn-green' : 'btn-gold'} btn-lg" id="mSaveCupVoteBtn" style="width:100%;" ${!d.quality ? 'disabled' : ''}>
+              ${!d.quality
+                ? '👆 Kies eerst Hoog of Laag kwalitatief'
+                : (isSavedMatch ? `✅ Beker #${cup.number} opgeslagen!` : (mv ? `💾 Beker #${cup.number} bijwerken` : `✅ Stem voor Beker #${cup.number} opslaan`))}
+            </button>
+
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <button type="button" class="btn btn-sm" id="mPrevCupBtn" ${selectedCupIdx === 0 ? 'disabled' : ''}>← Beker #${Math.max(1, cup.number - 1)}</button>
+              <button type="button" class="btn btn-sm" id="mNextCupBtn" ${selectedCupIdx === 7 ? 'disabled' : ''}>Beker #${Math.min(8, cup.number + 1)} →</button>
+            </div>
+          `;
+
+          const markDirtyBtn = () => {
+            const btn = document.getElementById('mSaveCupVoteBtn');
+            if (btn && d.quality) {
+              btn.disabled = false;
+              btn.className = 'btn btn-gold btn-lg';
+              btn.textContent = mv ? `💾 Beker #${cup.number} bijwerken` : `✅ Stem voor Beker #${cup.number} opslaan`;
+            }
+          };
+
+          document.getElementById('mPickHigh').addEventListener('click', () => { d.quality = 'high'; renderPlayerMain(); });
+          document.getElementById('mPickLow').addEventListener('click', () => { d.quality = 'low'; renderPlayerMain(); });
+
+          const priceInput = document.getElementById('mPriceInput');
+          const setPriceVal = (num) => {
+            const clamped = Math.max(0, Math.round(num * 100) / 100);
+            d.estPriceStr = clamped.toFixed(2).replace('.', ',');
+            priceInput.value = d.estPriceStr;
+            markDirtyBtn();
+          };
+          priceInput.addEventListener('input', () => { d.estPriceStr = priceInput.value; markDirtyBtn(); });
+          document.getElementById('mPriceMinus').addEventListener('click', () => setPriceVal((parsePrice(d.estPriceStr) ?? dt.defaultGuess) - dt.step));
+          document.getElementById('mPricePlus').addEventListener('click', () => setPriceVal((parsePrice(d.estPriceStr) ?? dt.defaultGuess) + dt.step));
+          card.querySelectorAll('[data-qp]').forEach((b) => b.addEventListener('click', () => setPriceVal(Number(b.dataset.qp))));
+
+          const slider = document.getElementById('mRateSlider');
+          const setRatingVal = (num) => {
+            d.rating = clampRating(num);
+            slider.value = d.rating.toFixed(1);
+            document.getElementById('mRatingVal').textContent = formatNL(d.rating);
+            document.getElementById('mRatingMood').textContent = ratingMood(d.rating);
+            markDirtyBtn();
+          };
+          slider.addEventListener('input', () => setRatingVal(slider.value));
+          document.getElementById('mRateMinus').addEventListener('click', () => setRatingVal(d.rating - 0.1));
+          document.getElementById('mRatePlus').addEventListener('click', () => setRatingVal(d.rating + 0.1));
+
+          document.getElementById('mSaveCupVoteBtn').addEventListener('click', () => {
+            if (!d.quality || !transport) return;
+            const pr = parsePrice(d.estPriceStr);
+            const vote = { quality: d.quality, estPrice: pr, rating: clampRating(d.rating) };
+            myVotes[cup.id] = vote;
+            transport.send({ type: 'VOTE_CUP', cupId: cup.id, ...vote });
+            renderPlayerMain();
+          });
+
+          document.getElementById('mPrevCupBtn').addEventListener('click', () => { if (selectedCupIdx > 0) { selectedCupIdx--; renderPlayerMain(); } });
+          document.getElementById('mNextCupBtn').addEventListener('click', () => { if (selectedCupIdx < 7) { selectedCupIdx++; renderPlayerMain(); } });
+          return;
+        }
+
+        if (cup.status === 'locked') {
+          card.innerHTML = `
+            <div style="text-align:center;display:flex;flex-direction:column;gap:10px;padding:6px 2px;">
+              <span class="pill pill-gold" style="margin:0 auto;">🔒 BEKER #${cup.number} · ${dt.emoji} ${dt.label}</span>
+              <h2 style="font-size:20px;font-weight:900;">Stemmen gesloten!</h2>
+              <p style="font-size:13.5px;color:#d6cae4;">Kijk naar de TV voor de cijfers en de onthulling…</p>
+              ${mv ? `
+                <div style="padding:11px 13px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid var(--border);font-size:13.5px;">
+                  <div>Jouw gok: <strong style="color:#fde047;">${mv.quality === 'high' ? '👑 Hoog kwalitatief' : '💸 Laag kwalitatief'}</strong></div>
+                  <div style="margin-top:4px;">Prijs: <strong>${formatEuro(mv.estPrice)}</strong> · Cijfer: <strong>${formatNL(mv.rating)} ★</strong></div>
+                </div>
+              ` : `<div style="font-size:13px;color:var(--muted);">Je hebt voor deze beker niet gestemd.</div>`}
+            </div>
+          `;
+          return;
+        }
+
+        if (cup.status === 'revealed') {
+          const right = mv && mv.quality === cup.quality;
+          const bull = cup.stats?.closestPricePids?.includes(clientId);
+          card.innerHTML = `
+            <div style="text-align:center;display:flex;flex-direction:column;gap:10px;">
+              <span class="pill ${cup.quality === 'high' ? 'pill-gold' : ''}" style="margin:0 auto;">BEKER #${cup.number} · ${cup.quality === 'high' ? '👑 HOOG KWALITATIEF' : '💸 LAAG KWALITATIEF'}</span>
+              <h2 style="font-size:21px;font-weight:900;">${escapeHtml(cup.name || dt.label)}</h2>
+              ${cup.realPrice !== null ? `<div style="font-family:ui-monospace,monospace;font-size:22px;font-weight:900;color:#fde047;">Echte prijs: ${formatEuro(cup.realPrice)}</div>` : ''}
+              ${cup.note ? `<div style="font-size:13px;color:#d6cae4;">${escapeHtml(cup.note)}</div>` : ''}
+
+              ${mv ? `
+                <div style="padding:12px 13px;border-radius:14px;background:${right ? 'rgba(34,197,94,0.16)' : 'rgba(239,68,68,0.14)'};border:1.5px solid ${right ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.42)'};">
+                  <div style="font-weight:900;font-size:15px;">${right ? '🎉 Goed geraden! (+10 pt)' : '😅 Helaas niet goed geraden'}</div>
+                  ${bull ? `<div style="font-weight:900;color:#fde047;margin-top:4px;">🎯 Dichtst bij de prijs! (+5 bonuspt)</div>` : ''}
+                  <div style="font-size:12.5px;color:#e2e8f0;margin-top:5px;">Jouw schatting: <strong>${formatEuro(mv.estPrice)}</strong> · Cijfer: <strong>${formatNL(mv.rating)} ★</strong></div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+      }
+
+      /* ---- MOBILE HOST REMOTE ---- */
+      function sendHostCmd(cmd, extra = {}) {
+        if (!transport || !hostUnlocked) return;
+        transport.send({ type: 'HOST_CMD', pin: hostPin, cmd, ...extra });
+      }
+
+      function renderHostRemote() {
+        if (!hostUnlocked || !hostSecrets) return;
+
+        // 8 quick spotlight buttons
+        const btns = document.getElementById('pRemoteCupBtns');
+        btns.innerHTML = hostSecrets.cups.map((c, i) => {
+          const active = hostSecrets.viewMode === 'spotlight' && hostSecrets.spotlightCupIdx === i;
+          const ic = c.status === 'revealed' ? (c.quality === 'high' ? '👑' : '💸') : (c.status === 'locked' ? '🔒' : '');
+          return `<button type="button" class="btn btn-sm ${active ? 'btn-gold' : ''}" data-hr-spot="${i}">#${c.number}${ic}</button>`;
+        }).join('');
+        btns.querySelectorAll('[data-hr-spot]').forEach((b) => b.addEventListener('click', () => sendHostCmd('spotlight', { cupIdx: Number(b.dataset.hrSpot) })));
+
+        const act = document.getElementById('pRemoteDynamicActions');
+        const warn = document.getElementById('pRemoteWarnBox');
+        warn.classList.add('hidden');
+
+        if (hostSecrets.viewMode === 'spotlight') {
+          const c = hostSecrets.cups[hostSecrets.spotlightCupIdx];
+          const pubC = latestState?.cups?.[hostSecrets.spotlightCupIdx];
+          act.innerHTML = `
+            <div style="font-size:12px;color:#fef9c3;">Spotlight TV: <strong>Beker #${c.number} (${DRINK_TYPES[c.type].label})</strong> · ${pubC ? `${pubC.totalVotes}/${latestState.playerCount} stemmen` : ''}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              ${c.status === 'open' ? `<button class="btn btn-gold btn-sm" id="hrLockC">🔒 Sluit #${c.number}</button><button class="btn btn-green btn-sm" id="hrRevC">🎉 Onthul #${c.number}</button>` : ''}
+              ${c.status === 'locked' ? `<button class="btn btn-sm" id="hrOpenC">🔓 Heropen</button><button class="btn btn-gold btn-sm" id="hrRevC">🎉 ONTHUL #${c.number}</button>` : ''}
+              ${c.status === 'revealed' ? `<button class="btn btn-sm" id="hrOpenC">🔄 Opnieuw</button><button class="btn btn-gold btn-sm" id="hrBoard">📋 Alle 8 bekers</button>` : ''}
+            </div>
+            <button class="btn btn-sm" id="hrBoard2">← Terug naar 8-bekers overzicht</button>
+          `;
+          document.getElementById('hrLockC')?.addEventListener('click', () => sendHostCmd('set_cup_status', { cupIdx: hostSecrets.spotlightCupIdx, status: 'locked', spotlight: true }));
+          document.getElementById('hrOpenC')?.addEventListener('click', () => sendHostCmd('set_cup_status', { cupIdx: hostSecrets.spotlightCupIdx, status: 'open', spotlight: true }));
+          document.getElementById('hrRevC')?.addEventListener('click', () => {
+            if (c.quality !== 'high' && c.quality !== 'low') {
+              warn.innerHTML = `Stel eerst Hoog of Laag in voor Beker #${c.number}:<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;"><button class="btn btn-gold btn-sm" id="hrQuickHi">👑 Hoog &amp; Onthul</button><button class="btn btn-sm" id="hrQuickLo">💸 Laag &amp; Onthul</button></div>`;
+              warn.classList.remove('hidden');
+              document.getElementById('hrQuickHi').addEventListener('click', () => sendHostCmd('set_cup_status', { cupIdx: hostSecrets.spotlightCupIdx, status: 'revealed', quality: 'high', spotlight: true }));
+              document.getElementById('hrQuickLo').addEventListener('click', () => sendHostCmd('set_cup_status', { cupIdx: hostSecrets.spotlightCupIdx, status: 'revealed', quality: 'low', spotlight: true }));
+            } else {
+              sendHostCmd('set_cup_status', { cupIdx: hostSecrets.spotlightCupIdx, status: 'revealed', spotlight: true });
+            }
+          });
+          document.getElementById('hrBoard')?.addEventListener('click', () => sendHostCmd('view_board'));
+          document.getElementById('hrBoard2')?.addEventListener('click', () => sendHostCmd('view_board'));
+        } else {
+          act.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button class="btn btn-sm" id="hrLockAll">🔒 Sluit alle open</button>
+              <button class="btn btn-gold btn-sm" id="hrFinale">🏆 Einduitslag TV</button>
+            </div>
+            ${hostSecrets.viewMode === 'finale' ? `<button class="btn btn-sm" id="hrBackBoard">📋 Terug naar 8 bekers</button>` : ''}
+          `;
+          document.getElementById('hrLockAll').addEventListener('click', () => sendHostCmd('lock_all'));
+          document.getElementById('hrFinale').addEventListener('click', () => sendHostCmd('finale'));
+          document.getElementById('hrBackBoard')?.addEventListener('click', () => sendHostCmd('view_board'));
+        }
+
+        // Balance tag & edit tabs
+        const hi = hostSecrets.cups.filter((x) => x.quality === 'high').length;
+        const lo = hostSecrets.cups.filter((x) => x.quality === 'low').length;
+        document.getElementById('pRemoteBalanceTag').textContent = `${hi} Hoog · ${lo} Laag`;
+
+        const edTabs = document.getElementById('pEditCupTabs');
+        edTabs.innerHTML = hostSecrets.cups.map((c, i) => `
+          <button type="button" class="btn btn-sm ${i === hostEditCupIdx ? 'btn-gold' : ''}" data-ed-c="${i}">#${c.number}${c.quality === 'high' ? '👑' : (c.quality === 'low' ? '💸' : '')}</button>
+        `).join('');
+        edTabs.querySelectorAll('[data-ed-c]').forEach((b) => b.addEventListener('click', () => {
+          hostEditCupIdx = Number(b.dataset.edC);
+          renderHostCupForm();
+          renderHostRemote();
+        }));
+      }
+
+      function renderHostCupForm() {
+        if (!hostUnlocked || !hostSecrets) return;
+        const c = hostSecrets.cups[hostEditCupIdx];
+        if (!c) return;
+        const form = document.getElementById('pEditCupForm');
+        form.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="color:#fef08a;">Beker #${c.number}</strong>
+            <select id="mEdType" class="input-field" style="width:auto;padding:5px 9px;font-size:13px;">
+              ${Object.values(DRINK_TYPES).map((dt) => `<option value="${dt.id}" ${c.type === dt.id ? 'selected' : ''}>${dt.emoji} ${dt.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="qual-toggle-row">
+            <button type="button" class="qual-btn ${c.quality === 'high' ? 'active-high' : ''}" id="mEdHi">👑 Hoog kwalitatief</button>
+            <button type="button" class="qual-btn ${c.quality === 'low' ? 'active-low' : ''}" id="mEdLo">💸 Laag kwalitatief</button>
+          </div>
+          <input id="mEdName" class="input-field" style="padding:8px 10px;font-size:13.5px;" placeholder="Naam drank (bijv. Chablis / Huiswijn)" value="${escapeHtml(c.name)}" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input id="mEdPrice" class="input-field" type="text" inputmode="decimal" style="padding:8px 10px;font-size:13.5px;" placeholder="Echte prijs € (14,95)" value="${c.realPrice !== null ? c.realPrice.toFixed(2).replace('.', ',') : ''}" />
+            <input id="mEdNote" class="input-field" style="padding:8px 10px;font-size:13.5px;" placeholder="Winkel / notitie" value="${escapeHtml(c.note)}" />
+          </div>
+          <button type="button" class="btn btn-gold" id="mEdSaveCup">💾 Geheim opslaan naar TV</button>
+          <div id="mEdSavedMsg" class="hidden" style="font-size:12px;color:#86efac;text-align:center;font-weight:800;">✅ Opgeslagen (onzichtbaar op TV)!</div>
+        `;
+
+        let q = c.quality;
+        document.getElementById('mEdHi').addEventListener('click', () => {
+          q = 'high';
+          document.getElementById('mEdHi').classList.add('active-high');
+          document.getElementById('mEdLo').classList.remove('active-low');
+        });
+        document.getElementById('mEdLo').addEventListener('click', () => {
+          q = 'low';
+          document.getElementById('mEdLo').classList.add('active-low');
+          document.getElementById('mEdHi').classList.remove('active-high');
+        });
+        document.getElementById('mEdSaveCup').addEventListener('click', () => {
+          sendHostCmd('update_cup', {
+            cupIdx: hostEditCupIdx,
+            data: {
+              type: document.getElementById('mEdType').value,
+              quality: q,
+              name: document.getElementById('mEdName').value.trim(),
+              realPrice: document.getElementById('mEdPrice').value.trim(),
+              note: document.getElementById('mEdNote').value.trim()
+            }
+          });
+        });
+      }
+
+      /* ---- JOIN & CONNECT ---- */
+      function connectAsPlayer() {
+        roomCode = document.getElementById('joinRoomInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        myName = document.getElementById('joinNameInput').value.trim().slice(0, 16);
+        const err = document.getElementById('joinErrorMsg');
+        if (roomCode.length < 4) { err.textContent = 'Vul de 4-letter kamercode van de TV in.'; err.classList.remove('hidden'); return; }
+        if (!myName) { err.textContent = 'Vul eerst je naam in.'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden');
+        saveProfile();
+
+        document.getElementById('playerJoinView').classList.add('hidden');
+        document.getElementById('playerPlayView').classList.remove('hidden');
+        document.getElementById('pTopAvatar').textContent = myAvatar;
+        document.getElementById('pTopName').textContent = myName;
+        renderPlayerMain();
+
+        if (transport) transport.destroy();
+        transport = createClientTransport(
+          roomCode, clientId, initialBrokerIdx,
+          (msg) => {
+            if (!msg) return;
+            if (msg.type === '__CONNECTED__') {
+              transport.send({ type: 'JOIN', name: myName, avatar: myAvatar });
+              if (hostUnlocked && hostPin) transport.send({ type: 'HOST_AUTH', pin: hostPin });
+              return;
+            }
+            if (msg.type === 'STATE') {
+              const prevMode = latestState?.viewMode;
+              const prevSpot = latestState?.spotlightCupIdx;
+              latestState = msg;
+              // Follow TV spotlight automatically when host spotlights a cup to reveal!
+              if (msg.viewMode === 'spotlight' && (prevMode !== 'spotlight' || prevSpot !== msg.spotlightCupIdx)) {
+                selectedCupIdx = msg.spotlightCupIdx;
+              }
+              renderPlayerMain();
+              if (hostUnlocked) renderHostRemote();
+              return;
+            }
+            if (msg.type === 'MY_VOTES') {
+              myVotes = msg.votes || {};
+              for (const [cid, v] of Object.entries(myVotes)) {
+                draftByCup[cid] = {
+                  quality: v.quality,
+                  estPriceStr: v.estPrice !== null ? v.estPrice.toFixed(2).replace('.', ',') : '',
+                  rating: clampRating(v.rating)
+                };
+              }
+              renderPlayerMain();
+              return;
+            }
+            if (msg.type === 'VOTE_ACK') {
+              myVotes[msg.cupId] = msg.vote;
+              renderPlayerMain();
+              return;
+            }
+            if (msg.type === 'HOST_AUTH_OK') {
+              hostUnlocked = true;
+              document.getElementById('pHostPinArea').classList.add('hidden');
+              document.getElementById('pHostUnlockedArea').classList.remove('hidden');
+              document.getElementById('pHostPinError').classList.add('hidden');
+              return;
+            }
+            if (msg.type === 'HOST_AUTH_FAIL') {
+              hostUnlocked = false;
+              document.getElementById('pHostPinError').classList.remove('hidden');
+              return;
+            }
+            if (msg.type === 'HOST_SECRETS') {
+              const first = !hostSecrets;
+              hostSecrets = msg;
+              renderHostRemote();
+              if (first) renderHostCupForm();
+              return;
+            }
+            if (msg.type === 'HOST_CUP_SAVED') {
+              const m = document.getElementById('mEdSavedMsg');
+              if (m) { m.classList.remove('hidden'); setTimeout(() => m.classList.add('hidden'), 2400); }
+            }
+          },
+          (status) => {
+            document.getElementById('pConnDot').className = 'dot ' + (status === 'online' ? 'ok' : (status === 'err' ? 'err' : 'warn'));
+          }
+        );
+      }
+
+      document.getElementById('joinSubmitBtn').addEventListener('click', connectAsPlayer);
+      document.getElementById('joinNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') connectAsPlayer(); });
+      document.getElementById('pReconnectBtn').addEventListener('click', () => {
+        if (transport) { transport.forceReconnect(); setTimeout(() => transport.send({ type: 'JOIN', name: myName, avatar: myAvatar }), 500); }
+      });
+
+      document.getElementById('pHostToggleBtn').addEventListener('click', () => document.getElementById('pHostRemoteBar').classList.toggle('hidden'));
+      document.getElementById('pHostHideBtn').addEventListener('click', () => document.getElementById('pHostRemoteBar').classList.add('hidden'));
+      document.getElementById('pHostPinSubmit').addEventListener('click', () => {
+        hostPin = document.getElementById('pHostPinInput').value.trim();
+        if (transport && hostPin) transport.send({ type: 'HOST_AUTH', pin: hostPin });
+      });
+      document.getElementById('pTabCtrlBtn').addEventListener('click', () => {
+        document.getElementById('pTabCtrlBtn').classList.add('active');
+        document.getElementById('pTabCupsBtn').classList.remove('active');
+        document.getElementById('pRemoteCtrlPane').classList.remove('hidden');
+        document.getElementById('pRemoteCupsPane').classList.add('hidden');
+      });
+      document.getElementById('pTabCupsBtn').addEventListener('click', () => {
+        document.getElementById('pTabCupsBtn').classList.add('active');
+        document.getElementById('pTabCtrlBtn').classList.remove('active');
+        document.getElementById('pRemoteCupsPane').classList.remove('hidden');
+        document.getElementById('pRemoteCtrlPane').classList.add('hidden');
+        renderHostCupForm();
+      });
+
+      document.querySelectorAll('[data-quick-toast]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (Date.now() < toastCooldownUntil || !transport) return;
+          toastCooldownUntil = Date.now() + 5000;
+          transport.send({ type: 'TOAST', text: btn.dataset.quickToast });
+          document.getElementById('pToastCooldown').textContent = 'Verstuurd! 🥂';
+          setTimeout(() => { document.getElementById('pToastCooldown').textContent = 'Klaar!'; }, 5000);
+        });
+      });
+
+      if (initialRoom && myName && saved.roomCode === roomCode) connectAsPlayer();
+    }
+
+    /* =====================================================================
+       BOOT ROUTER
+    ===================================================================== */
+    if (typeof window !== 'undefined') {
+      window.__GoudenSlokExports = {
+        MiniMQTT, DRINK_TYPES, createDefaultCups, computeCupStats, computeLeaderboard, buildPublicState, clampRating, parsePrice, formatNL, formatEuro
+      };
+    }
+
+    (function boot() {
+      const params = new URLSearchParams(location.search);
+      const room = params.get('room');
+      const mode = params.get('mode');
+      const brokerIdx = Number(params.get('b') || '0') || 0;
+      if (room || mode === 'player') initMobilePlayer(room || '', brokerIdx);
+      else initTVHost();
+    })();
+  </script>
+</body>
+</html>
