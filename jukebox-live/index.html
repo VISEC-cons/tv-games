@@ -49,6 +49,7 @@
     }
 
     .hidden { display: none !important; }
+    body.is-embedded a[href="../index.html"], body.is-embedded #tvFsBtn { display: none !important; }
 
     /* Shared UI primitives */
     .btn {
@@ -1514,7 +1515,9 @@
       }
     }
 
+    let externalMute = false;
     function playWinnerChime() {
+      if (externalMute) return;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
@@ -2355,6 +2358,22 @@
        TV HOST CONTROLLER
     ===================================================================== */
     function initTVHost() {
+      const isEmbedded = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
+      if (isEmbedded) {
+        document.body.classList.add('is-embedded');
+        window.addEventListener('message', (ev) => {
+          const msg = ev.data;
+          if (msg && msg.source === 'tvgames-carrousel' && msg.type === 'SET_MUTE') {
+            externalMute = !!msg.muted;
+          }
+        });
+      }
+      function notifyParent(payload) {
+        if (!isEmbedded) return;
+        try {
+          window.parent.postMessage(Object.assign({ source: 'tvgames-child', app: 'jukebox-live' }, payload), '*');
+        } catch (_) {}
+      }
       document.getElementById('tvView').classList.remove('hidden');
 
       let state = loadTVState();
@@ -2560,6 +2579,13 @@
         document.getElementById('tvPickTop3Btn').disabled = !sorted.some((s) => s.voters.length > 0);
         document.getElementById('tvCopyNewWinnersBtn').disabled = unaddedCount === 0;
         document.getElementById('tvMarkAllAddedBtn').disabled = unaddedCount === 0;
+        notifyParent({
+          type: 'STATUS',
+          roomCode: state.roomCode,
+          guestCount: Object.keys(state.players).length,
+          queueCount: sorted.length,
+          unaddedWinners: unaddedCount
+        });
 
         // Hero #1 Spotlight
         const heroEl = document.getElementById('tvHeroCard');
@@ -2882,7 +2908,16 @@
       document.getElementById('tvFsBtn').addEventListener('click', toggleFS);
       document.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-        if (e.key === 'f' || e.key === 'F') toggleFS();
+        if (e.key === 'f' || e.key === 'F') {
+          if (isEmbedded) notifyParent({ type: 'SHORTCUT', key: 'f' });
+          else toggleFS();
+        } else if (isEmbedded && (e.key === 'h' || e.key === 'H')) {
+          notifyParent({ type: 'SHORTCUT', key: 'h' });
+        } else if (isEmbedded && (e.key === 's' || e.key === 'S')) {
+          notifyParent({ type: 'SHORTCUT', key: 's' });
+        } else if (isEmbedded && (e.key === 'p' || e.key === 'P')) {
+          notifyParent({ type: 'SHORTCUT', key: 'p' });
+        }
         else if (e.key === 'w' || e.key === 'W') document.getElementById('tvPickWinnerBtn').click();
         else if (e.key === 'g' || e.key === 'G') {
           const m = document.getElementById('winnersModal');

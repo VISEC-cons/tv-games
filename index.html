@@ -46,11 +46,11 @@
       min-height: 100vh;
       max-width: 1440px;
       margin: 0 auto;
-      padding: clamp(20px, 3vw, 44px);
+      padding: clamp(18px, 2.5vw, 36px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 28px;
+      gap: 22px;
     }
 
     header {
@@ -126,14 +126,20 @@
       letter-spacing: 0.14em;
       color: var(--muted);
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
       align-items: stretch;
+    }
+
+    @media (max-width: 1020px) {
+      .games-grid {
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      }
     }
 
     .game-card {
@@ -146,8 +152,8 @@
       background: var(--card);
       border: 1.5px solid var(--card-border);
       border-radius: 24px;
-      padding: 28px;
-      min-height: 320px;
+      padding: 24px;
+      min-height: 292px;
       overflow: hidden;
       transition: transform 0.22s cubic-bezier(.2,.8,.2,1), border-color 0.22s ease, box-shadow 0.22s ease;
       backdrop-filter: blur(12px);
@@ -175,12 +181,29 @@
         rgba(255, 255, 255, 0.06);
     }
 
+    /* Full-width Featured Carrousel Card bridging Jukebox & WoordVuurwerk */
+    .game-card.playable.theme-carrousel {
+      grid-column: 1 / -1;
+      min-height: 0;
+      padding: 20px 26px;
+      flex-direction: row;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      background:
+        radial-gradient(circle at 12% 50%, rgba(34, 211, 238, 0.24), transparent 46%),
+        radial-gradient(circle at 88% 50%, rgba(250, 204, 21, 0.24), transparent 48%),
+        radial-gradient(circle at 50% 0%, rgba(236, 72, 153, 0.16), transparent 60%),
+        rgba(255, 255, 255, 0.065);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
     .game-card.playable:hover,
     .game-card.playable:focus-visible,
     .game-card.playable.selected {
-      transform: translateY(-6px) scale(1.015);
+      transform: translateY(-5px) scale(1.012);
       border-color: #c084fc;
-      box-shadow: 0 24px 60px rgba(168, 85, 247, 0.32), 0 0 0 3px rgba(192, 132, 252, 0.25);
+      box-shadow: 0 22px 54px rgba(168, 85, 247, 0.32), 0 0 0 3px rgba(192, 132, 252, 0.25);
       outline: none;
     }
 
@@ -188,20 +211,22 @@
     .game-card.playable.theme-nye:focus-visible,
     .game-card.playable.theme-nye.selected {
       border-color: #fde047;
-      box-shadow: 0 24px 60px rgba(250, 204, 21, 0.28), 0 0 0 3px rgba(250, 204, 21, 0.22);
+      box-shadow: 0 22px 54px rgba(250, 204, 21, 0.28), 0 0 0 3px rgba(250, 204, 21, 0.22);
     }
 
     .game-card.playable.theme-jukebox:hover,
     .game-card.playable.theme-jukebox:focus-visible,
     .game-card.playable.theme-jukebox.selected {
       border-color: #22d3ee;
-      box-shadow: 0 24px 60px rgba(34, 211, 238, 0.3), 0 0 0 3px rgba(34, 211, 238, 0.22);
+      box-shadow: 0 22px 54px rgba(34, 211, 238, 0.3), 0 0 0 3px rgba(34, 211, 238, 0.22);
     }
 
-    .game-card.coming-soon {
-      opacity: 0.56;
-      border-style: dashed;
-      cursor: default;
+    .game-card.playable.theme-carrousel:hover,
+    .game-card.playable.theme-carrousel:focus-visible,
+    .game-card.playable.theme-carrousel.selected {
+      transform: translateY(-4px) scale(1.006);
+      border-color: #fde047;
+      box-shadow: 0 22px 56px rgba(34, 211, 238, 0.26), 0 0 0 3px rgba(250, 204, 21, 0.24);
     }
 
     .card-top {
@@ -209,19 +234,20 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .game-art {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
+      width: 68px;
+      height: 68px;
+      border-radius: 19px;
       display: grid;
       place-items: center;
-      font-size: 38px;
+      font-size: 36px;
       background: linear-gradient(135deg, rgba(168,85,247,.35), rgba(59,130,246,.35));
       border: 1px solid rgba(255,255,255,0.18);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+      flex-shrink: 0;
     }
 
     .game-card.theme-nye .game-art {
@@ -230,6 +256,12 @@
 
     .game-card.theme-jukebox .game-art {
       background: linear-gradient(135deg, rgba(34,211,238,.36), rgba(236,72,153,.36));
+    }
+
+    .game-card.theme-carrousel .game-art {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, rgba(34,211,238,.38), rgba(250,204,21,.38));
     }
 
     .vinyl-spin {
@@ -268,36 +300,36 @@
       border-color: rgba(34, 211, 238, 0.48);
     }
 
-    .badge.soon {
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.25);
+    .badge.combo-tag {
+      background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(250,204,21,0.22));
+      color: #fef9c3;
+      border-color: rgba(250, 204, 21, 0.5);
     }
 
     .game-card h2 {
-      font-size: clamp(24px, 2.2vw, 30px);
+      font-size: clamp(22px, 2vw, 28px);
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .game-card .desc {
       color: #cbd5e1;
-      font-size: 15px;
-      line-height: 1.55;
-      margin-bottom: 20px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
     }
 
     .color-dots {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .color-dot {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       box-shadow: 0 0 12px currentColor;
     }
@@ -307,9 +339,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--muted);
     }
 
@@ -317,13 +349,14 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14.5px;
       color: #0b0717;
       background: linear-gradient(135deg, #facc15, #f97316);
       box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+      white-space: nowrap;
     }
 
     .game-card.theme-jukebox .play-cta {
@@ -332,11 +365,69 @@
       box-shadow: 0 8px 24px rgba(34, 211, 238, 0.32);
     }
 
+    .game-card.theme-carrousel .play-cta {
+      background: linear-gradient(135deg, #22d3ee, #facc15);
+      color: #060913;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.32);
+    }
+
+    /* Carrousel wide banner layout */
+    .carrousel-main {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 280px;
+    }
+    .carrousel-text { min-width: 0; }
+    .carrousel-head-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .carrousel-head-row h2 { margin-bottom: 0; font-size: clamp(20px, 1.9vw, 26px); }
+    .carrousel-text .desc { margin-bottom: 0; font-size: 14px; max-width: 760px; }
+
+    .carrousel-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quick-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .quick-pill {
+      text-decoration: none;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .quick-pill:hover {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #fff;
+    }
+
     .how-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      padding: 18px 22px;
+      padding: 16px 20px;
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -395,7 +486,7 @@
     </header>
 
     <main>
-      <div class="section-label">Kies een app of game (<span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Enter</span>)</div>
+      <div class="section-label">Kies een app, game of wisselmodus (<span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Enter</span>)</div>
       <div class="games-grid" id="gamesGrid"></div>
     </main>
 
@@ -406,7 +497,7 @@
       </div>
       <div class="how-step">
         <div class="how-num">2</div>
-        <div>Kies een app en laat de <strong>QR-code</strong> op het TV-scherm zien.</div>
+        <div>Kies een losse game (zoals <strong>Beat Bingo</strong>) of start de <strong>Feest-Carrousel</strong> voor automatisch wisselen.</div>
       </div>
       <div class="how-step">
         <div class="how-num">3</div>
@@ -425,7 +516,7 @@
         spinIcon: true,
         status: 'SPEELBAAR',
         playable: true,
-        players: '2–12+ spelers · Solo tegen elkaar',
+        players: '2–12+ spelers · Blijft op scherm staan',
         ctaLabel: 'Start Game →',
         description:
           'Speel met je eigen muziekkaarten of de ingebouwde TV Muziekbox ieder voor zich! Draai het kleurenrad op de TV, raad als snelste de categorie op je mobiel en streep jouw 5×5 bingokaart vol.',
@@ -453,13 +544,28 @@
         icon: '🎵',
         themeClass: 'theme-jukebox',
         badgeClass: 'cyan-tag',
-        status: 'NIEUW · VERZOEKNUMMERS',
+        status: 'VERZOEKNUMMERS',
         playable: true,
         players: 'Onbeperkt gasten · iPhone + Android',
         ctaLabel: 'Open Jukebox →',
         description:
           'Drop tot 3 verzoeknummers vanaf je telefoon en breng jouw enige stem uit op je favoriet van een ander! Op de TV staat live de ranglijst én de lijst met gewonnen nummers voor de DJ.',
         colors: ['#22d3ee', '#ec4899', '#facc15', '#a855f7']
+      },
+      {
+        id: 'feest-carrousel',
+        layout: 'wide',
+        title: 'Feest-Carrousel · Jukebox ↔ Quiz/Klok',
+        href: './carrousel/index.html',
+        icon: '🔄',
+        themeClass: 'theme-carrousel',
+        badgeClass: 'combo-tag',
+        status: 'NIEUW · AUTO-WISSEL',
+        playable: true,
+        ctaLabel: 'Start Carrousel →',
+        quickIntervals: [2, 5, 10, 15],
+        description:
+          'Wissel op de TV automatisch om de X minuten tussen Jukebox Live en WoordVuurwerk 2027 — beide QR-rooms blijven tegelijk live, met slimme voorrang bij nieuwe quizvragen & 00:00. Open Beat Bingo met 1 klik (dan blijft hij gewoon op Beat Bingo staan).'
       }
     ];
 
@@ -469,6 +575,48 @@
     function renderGames() {
       grid.innerHTML = '';
       GAMES.forEach((g, idx) => {
+        if (g.layout === 'wide') {
+          const el = document.createElement('div');
+          el.className = `game-card playable ${g.themeClass || ''} ${idx === selectedIndex ? 'selected' : ''}`;
+          el.tabIndex = 0;
+          el.role = 'link';
+          el.dataset.idx = idx;
+
+          const quickHtml = (g.quickIntervals || [])
+            .map((m) => `<a class="quick-pill" href="${g.href}?interval=${m}" title="Start direct met ${m} minuten interval">${m} min</a>`)
+            .join('');
+
+          el.innerHTML = `
+            <div class="carrousel-main">
+              <div class="game-art"><span>${g.icon}</span></div>
+              <div class="carrousel-text">
+                <div class="carrousel-head-row">
+                  <h2>${g.title}</h2>
+                  <span class="badge ${g.badgeClass || ''}">${g.status}</span>
+                </div>
+                <p class="desc">${g.description}</p>
+              </div>
+            </div>
+            <div class="carrousel-actions">
+              <div class="quick-pills" title="Snelstart met gekozen wisselinterval">
+                ${quickHtml}
+              </div>
+              <a class="play-cta" href="${g.href}" style="text-decoration:none;">${g.ctaLabel}</a>
+            </div>
+          `;
+
+          el.addEventListener('click', (ev) => {
+            if (ev.target.closest('a')) return;
+            window.location.href = g.href;
+          });
+          el.addEventListener('mouseenter', () => {
+            selectedIndex = idx;
+            updateSelection();
+          });
+          grid.appendChild(el);
+          return;
+        }
+
         const el = document.createElement(g.playable ? 'a' : 'div');
         el.className = `game-card ${g.playable ? 'playable' : 'coming-soon'} ${g.themeClass || ''} ${idx === selectedIndex ? 'selected' : ''}`;
         if (g.playable) el.href = g.href;
@@ -528,12 +676,12 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'f' || e.key === 'F') {
         toggleFullscreen();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         const playable = GAMES.map((g, i) => g.playable ? i : -1).filter(i => i >= 0);
         const pos = playable.indexOf(selectedIndex);
         selectedIndex = playable[(pos + 1) % playable.length];
         updateSelection();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         const playable = GAMES.map((g, i) => g.playable ? i : -1).filter(i => i >= 0);
         const pos = playable.indexOf(selectedIndex);
         selectedIndex = playable[(pos - 1 + playable.length) % playable.length];

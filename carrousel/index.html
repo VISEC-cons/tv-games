@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Feest-Carrousel — Jukebox Live ↔ WoordVuurwerk 2027</title>
+  <style>
+    :root {
+      --bg: #050610;
+      --bar-h: 54px;
+      --bar-bg: rgba(9, 11, 26, 0.94);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --pink: #ec4899;
+      --gold: #facc15;
+      --purple: #a855f7;
+      --green: #22c55e;
+      --red: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       TOP CONTROL BAR (Slim TV Dock — never overlaps child app content)
+    ===================================================================== */
+    #controlBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--bar-h);
+      z-index: 40;
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      transition: transform 0.24s cubic-bezier(.2, .8, .2, 1), opacity 0.24s ease;
+    }
+
+    body.bar-hidden #controlBar {
+      transform: translateY(-105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bar-left, .bar-center, .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bar-left { flex-shrink: 0; }
+    .bar-right { flex-shrink: 0; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-icon { padding: 6px 9px; font-size: 14px; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #0b0714;
+      border: none;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fef08a, #fb923c);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(59, 130, 246, 0.35));
+      border-color: rgba(192, 132, 252, 0.55);
+      color: #f3e8ff;
+    }
+
+    .btn-danger-soft {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    /* App Switcher Tabs */
+    .mode-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .mode-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+
+    .mode-tab.active-jukebox {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(236, 72, 153, 0.22));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.22);
+    }
+    .mode-tab.active-woordvuurwerk {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(249, 115, 22, 0.22));
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef9c3;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.2);
+    }
+    .mode-tab.active-beat-bingo {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(34, 197, 94, 0.24));
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
+    }
+
+    .live-badge {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.22);
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+    .live-badge.cyan {
+      background: rgba(34, 211, 238, 0.2);
+      color: #a5f3fc;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    .live-badge.pulse {
+      animation: pulseBadge 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.07); opacity: 0.82; }
+    }
+
+    .bar-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 2px;
+    }
+
+    /* Countdown Pill */
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .timer-pill.is-paused {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .timer-pill.is-locked {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(192, 132, 252, 0.55);
+      color: #f3e8ff;
+    }
+    .timer-pill.is-midnight {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: rgba(250, 204, 21, 0.65);
+      color: #fef08a;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .timer-pill.is-paused .status-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .timer-pill.is-locked .status-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+    .timer-pill.is-midnight .status-dot { background: #facc15; box-shadow: 0 0 10px #facc15; }
+
+    .bar-select {
+      background: #141936;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+    .bar-select:focus { border-color: var(--cyan); }
+
+    /* Progress bar along bottom of controlBar */
+    .bar-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    .bar-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22d3ee, #ec4899, #facc15);
+      transition: width 0.25s linear;
+    }
+
+    /* Edge progress line & floating mini-pill when bar is hidden */
+    #topEdgeProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    body.bar-hidden #topEdgeProgress { opacity: 1; }
+    #topEdgeProgressFill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22d3ee, #ec4899, #facc15);
+      transition: width 0.25s linear;
+    }
+
+    #miniPill {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 46;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(9, 11, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.24s ease, transform 0.24s ease, background 0.15s ease;
+    }
+    body.bar-hidden #miniPill {
+      opacity: 0.62;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    body.bar-hidden #miniPill:hover {
+      opacity: 1;
+      background: rgba(9, 11, 26, 0.96);
+    }
+
+    /* =====================================================================
+       PERSISTENT MULTI-APP IFRAME STAGE
+    ===================================================================== */
+    #stage {
+      position: fixed;
+      top: var(--bar-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      background: var(--bg);
+      transition: top 0.24s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    body.bar-hidden #stage {
+      top: 0;
+    }
+
+    .app-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #060712;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.52s cubic-bezier(.25, .8, .25, 1);
+    }
+
+    body.transition-instant .app-frame {
+      transition: none;
+    }
+
+    .app-frame.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 3;
+    }
+
+    /* =====================================================================
+       TOAST & SETTINGS MODAL
+    ===================================================================== */
+    #carrouselToast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 70;
+      padding: 11px 20px;
+      border-radius: 14px;
+      background: rgba(11, 15, 34, 0.95);
+      border: 1.5px solid rgba(34, 211, 238, 0.5);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.6);
+      transition: transform 0.28s cubic-bezier(.2, .9, .2, 1);
+      max-width: 92vw;
+      text-align: center;
+      pointer-events: none;
+    }
+    #carrouselToast.show { transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 5, 16, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 610px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #10142d;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { font-size: 20px; font-weight: 900; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row label { font-size: 14px; font-weight: 800; display: block; }
+    .setting-row .hint { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+    .num-input {
+      width: 86px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #171d3e;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .num-input:focus { border-color: var(--cyan); }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:hover, .chip-btn.selected {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #f8fafc;
+    }
+
+    .shortcuts-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    @media (max-width: 1080px) {
+      .hide-md { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Slim TV Top Control Bar -->
+  <header id="controlBar">
+    <div class="bar-left">
+      <a href="../index.html" class="btn" title="Terug naar TV Games Hub">← Hub</a>
+
+      <div class="mode-group" role="tablist" aria-label="TV Schermen">
+        <button class="mode-tab active-jukebox" id="tabJukebox" role="tab" title="Toon Jukebox Live (1)">
+          <span>🎵</span>
+          <span>Jukebox</span>
+          <span class="live-badge cyan hidden" id="badgeJukebox"></span>
+        </button>
+        <button class="mode-tab" id="tabWoordvuurwerk" role="tab" title="Toon WoordVuurwerk 2027 (2)">
+          <span>🎆</span>
+          <span>Quiz &amp; Klok</span>
+          <span class="live-badge hidden" id="badgeWoordvuurwerk"></span>
+        </button>
+        <div class="bar-divider"></div>
+        <button class="mode-tab" id="tabBeatBingo" role="tab" title="Speel Beat Bingo — wisselen pauzeert automatisch (3)">
+          <span>🪩</span>
+          <span>Beat Bingo</span>
+        </button>
+      </div>
+
+      <!-- Appears only when Beat Bingo is active -->
+      <button class="btn btn-gold hidden" id="returnCarouselBtn" title="Terug naar de wisselmodus tussen Jukebox en Quiz/Klok">
+        🔄 Terug naar Carrousel
+      </button>
+      <button class="btn btn-danger-soft hidden" id="closeBeatBingoBtn" title="Sluit Beat Bingo-sessie en keer terug naar Carrousel">
+        ✕ Sluit Bingo
+      </button>
+
+      <!-- Appears only if midnight hits while playing Beat Bingo -->
+      <button class="btn btn-gold live-badge pulse hidden" id="midnightAlertBtn" style="padding:6px 12px;font-size:13px;">
+        🎆 Bijna 00:00! Naar aftelklok →
+      </button>
+    </div>
+
+    <div class="bar-right">
+      <div class="timer-pill" id="timerPill" title="Tijd tot de volgende automatische wissel">
+        <span class="status-dot"></span>
+        <span id="timerLabel">Wisselt over</span>
+        <strong id="timerValue">05:00</strong>
+      </div>
+
+      <select id="barIntervalSelect" class="bar-select" title="Wisselinterval tussen Jukebox en Quiz/Klok">
+        <option value="0.5">Elke 30 sec (test)</option>
+        <option value="1">Elke 1 min</option>
+        <option value="2">Elke 2 min</option>
+        <option value="3">Elke 3 min</option>
+        <option value="5" selected>Elke 5 min</option>
+        <option value="10">Elke 10 min</option>
+        <option value="15">Elke 15 min</option>
+        <option value="20">Elke 20 min</option>
+        <option value="30">Elke 30 min</option>
+        <option value="custom">⚙️ Aangepast…</option>
+      </select>
+
+      <button class="btn" id="switchNowBtn" title="Wissel nu direct tussen Jukebox en Quiz/Klok (S)">⇄ <span class="hide-md">Wissel</span></button>
+      <button class="btn btn-icon" id="pauseBtn" title="Pauzeer of hervat automatisch wisselen (P)">⏸</button>
+      <button class="btn btn-icon" id="settingsBtn" title="Carrousel-instellingen">⚙️</button>
+      <button class="btn btn-icon" id="hideBarBtn" title="Verberg balk voor maximaal TV-beeld (H)">👁️</button>
+      <button class="btn btn-icon" id="fsBtn" title="Volledig scherm (F)">⛶</button>
+    </div>
+
+    <div class="bar-progress-track">
+      <div class="bar-progress-fill" id="barProgressFill"></div>
+    </div>
+  </header>
+
+  <!-- Minimal top progress strip + floating corner pill when bar is hidden -->
+  <div id="topEdgeProgress"><div id="topEdgeProgressFill"></div></div>
+  <div id="miniPill">
+    <span id="miniPillText">🎵 Jukebox · 05:00</span>
+    <button class="btn btn-icon" id="miniSwitchBtn" title="Nu wisselen (S)" style="padding:3px 7px;font-size:12px;">⇄</button>
+    <button class="btn btn-icon" id="miniShowBarBtn" title="Toon balk weer (H)" style="padding:3px 8px;font-size:12px;">☰ Balk</button>
+  </div>
+
+  <!-- Persistent Live Iframe Stage -->
+  <main id="stage">
+    <iframe
+      id="frameJukebox"
+      class="app-frame is-active"
+      src="../jukebox-live/index.html?embed=1"
+      title="Jukebox Live"
+      allow="autoplay; clipboard-write; fullscreen"
+    ></iframe>
+    <iframe
+      id="frameWoordvuurwerk"
+      class="app-frame"
+      src="../oud-en-nieuw/index.html?embed=1"
+      title="WoordVuurwerk 2027"
+      allow="autoplay; clipboard-write; fullscreen"
+    ></iframe>
+    <iframe
+      id="frameBeatBingo"
+      class="app-frame"
+      src="about:blank"
+      title="Beat Bingo"
+      allow="autoplay; clipboard-write; fullscreen"
+    ></iframe>
+  </main>
+
+  <!-- Toast -->
+  <div id="carrouselToast" role="status" aria-live="polite"></div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🔄 Feest-Carrousel Instellingen</h2>
+        <button class="btn" id="closeSettingsBtn">✕ Sluiten</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setIntervalMin">Wisselinterval (minuten)</label>
+          <div class="hint">Hoe vaak de TV automatisch wisselt tussen Verzoeknummers en Quiz/Aftelklok.</div>
+          <div class="preset-chips" id="presetChips">
+            <button type="button" class="chip-btn" data-min="0.5">30s</button>
+            <button type="button" class="chip-btn" data-min="1">1m</button>
+            <button type="button" class="chip-btn" data-min="2">2m</button>
+            <button type="button" class="chip-btn" data-min="3">3m</button>
+            <button type="button" class="chip-btn" data-min="5">5m</button>
+            <button type="button" class="chip-btn" data-min="10">10m</button>
+            <button type="button" class="chip-btn" data-min="15">15m</button>
+            <button type="button" class="chip-btn" data-min="20">20m</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input id="setIntervalMin" class="num-input" type="number" min="0.5" max="120" step="0.5" value="5" />
+          <span style="font-size:13px;color:var(--muted);font-weight:700;">min</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setSeparateDurations">Aparte duur per scherm instellen</label>
+          <div class="hint">Bijv. 5 minuten Jukebox Live en 2 minuten Aftelklok/Quiz.</div>
+        </div>
+        <input id="setSeparateDurations" type="checkbox" style="width:20px;height:20px;cursor:pointer;accent-color:#22d3ee;" />
+      </div>
+
+      <div id="separateDurationsGroup" class="hidden" style="padding:8px 14px;border-radius:14px;background:rgba(255,255,255,0.04);margin-bottom:6px;">
+        <div class="setting-row" style="padding:8px 0;">
+          <label for="setJukeboxMin">🎵 Jukebox Live tonen (minuten)</label>
+          <input id="setJukeboxMin" class="num-input" type="number" min="0.5" max="120" step="0.5" value="5" />
+        </div>
+        <div class="setting-row" style="padding:8px 0;">
+          <label for="setWoordMin">🎆 WoordVuurwerk tonen (minuten)</label>
+          <input id="setWoordMin" class="num-input" type="number" min="0.5" max="120" step="0.5" value="3" />
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setQuizPriority">Slimme voorrang bij Dikke Van Dale-quiz</label>
+          <div class="hint">Wat er gebeurt als op het halve/hele uur een nieuwe quizvraag of onthulling start.</div>
+        </div>
+        <select id="setQuizPriority" class="bar-select" style="max-width:250px;">
+          <option value="jump" selected>Spring direct (daarna gewoon wisselen)</option>
+          <option value="hold">Blijf staan tijdens hele vraag</option>
+          <option value="off">Uit (strikt om de X min)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setMidnightPriority">Voorrang voor 00:00 Middernacht-finale</label>
+          <div class="hint">Springt automatisch naar WoordVuurwerk in de laatste minuut van 2026 en pauzeert wisselen (onderbreekt Beat Bingo niet).</div>
+        </div>
+        <input id="setMidnightPriority" type="checkbox" checked style="width:20px;height:20px;cursor:pointer;accent-color:#facc15;" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setMuteBg">Demp geluid van verborgen schermen</label>
+          <div class="hint">Voorkomt dat quiz- of winnaargeluidjes door Beat Bingo of het andere scherm heen klinken.</div>
+        </div>
+        <input id="setMuteBg" type="checkbox" checked style="width:20px;height:20px;cursor:pointer;accent-color:#22d3ee;" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setStartScreen">Startscherm bij openen</label>
+          <div class="hint">Welk scherm als eerste in beeld staat als je de Carrousel opent.</div>
+        </div>
+        <select id="setStartScreen" class="bar-select">
+          <option value="jukebox" selected>🎵 Jukebox Live</option>
+          <option value="woordvuurwerk">🎆 WoordVuurwerk 2027</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <label for="setTransition">Overgangsstijl</label>
+          <div class="hint">Zachte vloeiende crossfade of directe wissel.</div>
+        </div>
+        <select id="setTransition" class="bar-select">
+          <option value="fade" selected>Zachte fade</option>
+          <option value="instant">Direct</option>
+        </select>
+      </div>
+
+      <div class="shortcuts-box">
+        <span><span class="kbd">F</span> Fullscreen</span>
+        <span><span class="kbd">S</span> Nu wisselen</span>
+        <span><span class="kbd">P</span> Pauzeer/Hervat</span>
+        <span><span class="kbd">H</span> Balk verbergen</span>
+        <span><span class="kbd">1</span> Jukebox</span>
+        <span><span class="kbd">2</span> Quiz/Klok</span>
+        <span><span class="kbd">3</span> Beat Bingo</span>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button class="btn" id="cancelSettingsBtn">Annuleren</button>
+        <button class="btn btn-gold" id="saveSettingsBtn">✓ Opslaan &amp; toepassen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'tvgames_carrousel_settings_v1';
+    const PRESET_INTERVALS = [0.5, 1, 2, 3, 5, 10, 15, 20, 30];
+
+    /* =====================================================================
+       PURE CARROUSEL ENGINE (Deterministic & unit-testable in Node.js)
+    ===================================================================== */
+    const CarrouselEngine = (() => {
+      function defaultSettings() {
+        return {
+          intervalMin: 5,
+          separateDurations: false,
+          jukeboxMin: 5,
+          woordvuurwerkMin: 3,
+          startScreen: 'jukebox',       // 'jukebox' | 'woordvuurwerk'
+          quizPriority: 'jump',         // 'jump' | 'hold' | 'off'
+          midnightPriority: true,
+          muteBackground: true,
+          transitionStyle: 'fade'       // 'fade' | 'instant'
+        };
+      }
+
+      function clampMinutes(val, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0.5) return fallback;
+        return Math.min(120, Math.round(n * 2) / 2);
+      }
+
+      function sanitizeSettings(raw) {
+        const d = defaultSettings();
+        const src = raw && typeof raw === 'object' ? raw : {};
+        return {
+          intervalMin: clampMinutes(src.intervalMin, d.intervalMin),
+          separateDurations: !!src.separateDurations,
+          jukeboxMin: clampMinutes(src.jukeboxMin, d.jukeboxMin),
+          woordvuurwerkMin: clampMinutes(src.woordvuurwerkMin, d.woordvuurwerkMin),
+          startScreen: src.startScreen === 'woordvuurwerk' ? 'woordvuurwerk' : 'jukebox',
+          quizPriority: ['jump', 'hold', 'off'].includes(src.quizPriority) ? src.quizPriority : d.quizPriority,
+          midnightPriority: src.midnightPriority !== undefined ? !!src.midnightPriority : d.midnightPriority,
+          muteBackground: src.muteBackground !== undefined ? !!src.muteBackground : d.muteBackground,
+          transitionStyle: src.transitionStyle === 'instant' ? 'instant' : 'fade'
+        };
+      }
+
+      function getDurationMs(state, view) {
+        const s = state.settings;
+        let mins = s.intervalMin;
+        if (s.separateDurations) {
+          mins = view === 'woordvuurwerk' ? s.woordvuurwerkMin : s.jukeboxMin;
+        }
+        return Math.max(5000, Math.round(mins * 60 * 1000));
+      }
+
+      function createState(rawSettings) {
+        const settings = sanitizeSettings(rawSettings);
+        const startView = settings.startScreen;
+        const st = {
+          settings,
+          activeView: startView,        // 'jukebox' | 'woordvuurwerk' | 'beat-bingo'
+          lastCarouselView: startView,  // 'jukebox' | 'woordvuurwerk'
+          paused: false,
+          remainingMs: 0,
+          totalMs: 0,
+          beatBingoLoaded: false,
+          childStatus: {
+            jukebox: { roomCode: '', guestCount: 0, queueCount: 0, unaddedWinners: 0 },
+            woordvuurwerk: { roomCode: '', phase: 'STANDBY', midnightActive: false, playerCount: 0, questionWord: null }
+          }
+        };
+        const dur = getDurationMs(st, startView);
+        st.remainingMs = dur;
+        st.totalMs = dur;
+        return st;
+      }
+
+      function getRotationStatus(state) {
+        if (state.activeView === 'beat-bingo') return 'BEAT_BINGO';
+        if (state.settings.midnightPriority && state.childStatus.woordvuurwerk.midnightActive) return 'MIDNIGHT_LOCKED';
+        if (
+          state.settings.quizPriority === 'hold' &&
+          (state.childStatus.woordvuurwerk.phase === 'QUESTION' || state.childStatus.woordvuurwerk.phase === 'REVEAL')
+        ) {
+          return 'QUIZ_HOLD';
+        }
+        if (state.paused) return 'PAUSED';
+        return 'RUNNING';
+      }
+
+      function switchTo(state, targetView, opts = {}) {
+        if (!['jukebox', 'woordvuurwerk', 'beat-bingo'].includes(targetView)) return { changed: false };
+        const prev = state.activeView;
+        state.activeView = targetView;
+
+        if (targetView === 'beat-bingo') {
+          state.beatBingoLoaded = true;
+          return { changed: prev !== targetView, prev, next: targetView, reason: opts.reason || 'manual' };
+        }
+
+        state.lastCarouselView = targetView;
+        if (opts.resetTimer !== false) {
+          const dur = getDurationMs(state, targetView);
+          state.remainingMs = dur;
+          state.totalMs = dur;
+        }
+        return { changed: prev !== targetView, prev, next: targetView, reason: opts.reason || 'manual' };
+      }
+
+      function toggleCarouselScreen(state) {
+        const next = state.activeView === 'jukebox' ? 'woordvuurwerk' : 'jukebox';
+        return switchTo(state, next, { resetTimer: true, reason: 'manual_toggle' });
+      }
+
+      function returnFromBeatBingo(state, opts = {}) {
+        const target = state.lastCarouselView === 'woordvuurwerk' ? 'woordvuurwerk' : 'jukebox';
+        if (opts.unloadBeatBingo) state.beatBingoLoaded = false;
+        return switchTo(state, target, { resetTimer: true, reason: 'return_from_bingo' });
+      }
+
+      function updateSettings(state, nextRaw) {
+        const prevDur = getDurationMs(state, state.lastCarouselView);
+        state.settings = sanitizeSettings(Object.assign({}, state.settings, nextRaw));
+        const newDur = getDurationMs(state, state.lastCarouselView);
+        if (newDur !== prevDur) {
+          state.totalMs = newDur;
+          state.remainingMs = newDur;
+        }
+        return state.settings;
+      }
+
+      function tick(state, deltaMs) {
+        const dt = Math.max(0, Number(deltaMs) || 0);
+        const status = getRotationStatus(state);
+
+        if (status === 'MIDNIGHT_LOCKED' && state.activeView !== 'woordvuurwerk') {
+          return Object.assign({ status }, switchTo(state, 'woordvuurwerk', { resetTimer: true, reason: 'midnight' }));
+        }
+        if (status === 'QUIZ_HOLD' && state.activeView !== 'woordvuurwerk') {
+          return Object.assign({ status }, switchTo(state, 'woordvuurwerk', { resetTimer: true, reason: 'quiz_hold' }));
+        }
+        if (status !== 'RUNNING') {
+          return { status, changed: false };
+        }
+
+        state.remainingMs = Math.max(0, state.remainingMs - dt);
+        if (state.remainingMs <= 0) {
+          const next = state.activeView === 'jukebox' ? 'woordvuurwerk' : 'jukebox';
+          const res = switchTo(state, next, { resetTimer: true, reason: 'timer' });
+          return Object.assign({ status: 'RUNNING' }, res);
+        }
+        return { status: 'RUNNING', changed: false };
+      }
+
+      function handleChildMessage(state, msg) {
+        if (!msg || msg.source !== 'tvgames-child') return { changed: false };
+
+        if (msg.app === 'jukebox-live' && msg.type === 'STATUS') {
+          state.childStatus.jukebox = {
+            roomCode: msg.roomCode || state.childStatus.jukebox.roomCode,
+            guestCount: Number(msg.guestCount) || 0,
+            queueCount: Number(msg.queueCount) || 0,
+            unaddedWinners: Number(msg.unaddedWinners) || 0
+          };
+          return { changed: false, statusUpdated: 'jukebox' };
+        }
+
+        if (msg.app === 'oud-en-nieuw' && msg.type === 'STATUS') {
+          const prevMidnight = state.childStatus.woordvuurwerk.midnightActive;
+          state.childStatus.woordvuurwerk = {
+            roomCode: msg.roomCode || state.childStatus.woordvuurwerk.roomCode,
+            phase: msg.phase || 'STANDBY',
+            midnightActive: !!msg.midnightActive,
+            playerCount: Number(msg.playerCount) || 0,
+            questionWord: msg.questionWord || null
+          };
+          // Never yank away from Beat Bingo!
+          if (state.activeView === 'beat-bingo') {
+            return {
+              changed: false,
+              statusUpdated: 'woordvuurwerk',
+              midnightDuringBingo: !prevMidnight && !!msg.midnightActive
+            };
+          }
+          if (state.settings.midnightPriority && msg.midnightActive && state.activeView !== 'woordvuurwerk') {
+            const res = switchTo(state, 'woordvuurwerk', { resetTimer: true, reason: 'midnight' });
+            return Object.assign({ statusUpdated: 'woordvuurwerk' }, res);
+          }
+          return { changed: false, statusUpdated: 'woordvuurwerk' };
+        }
+
+        if (msg.app === 'oud-en-nieuw' && msg.type === 'EVENT') {
+          // Never interrupt an active Beat Bingo game
+          if (state.activeView === 'beat-bingo') {
+            return {
+              changed: false,
+              midnightDuringBingo: msg.event === 'MIDNIGHT_START'
+            };
+          }
+
+          if (msg.event === 'MIDNIGHT_START' && state.settings.midnightPriority) {
+            state.childStatus.woordvuurwerk.midnightActive = true;
+            return switchTo(state, 'woordvuurwerk', { resetTimer: true, reason: 'midnight' });
+          }
+
+          if (msg.event === 'MIDNIGHT_END') {
+            state.childStatus.woordvuurwerk.midnightActive = false;
+            const dur = getDurationMs(state, state.activeView);
+            state.remainingMs = dur;
+            state.totalMs = dur;
+            return { changed: false, statusUpdated: 'woordvuurwerk' };
+          }
+
+          if (
+            (msg.event === 'QUESTION_START' || msg.event === 'QUESTION_REVEAL') &&
+            (state.settings.quizPriority === 'jump' || state.settings.quizPriority === 'hold')
+          ) {
+            state.childStatus.woordvuurwerk.phase = msg.event === 'QUESTION_START' ? 'QUESTION' : 'REVEAL';
+            if (msg.word) state.childStatus.woordvuurwerk.questionWord = msg.word;
+            const res = switchTo(state, 'woordvuurwerk', {
+              resetTimer: true,
+              reason: msg.event === 'QUESTION_START' ? 'quiz_start' : 'quiz_reveal'
+            });
+            return Object.assign({ word: msg.word || '' }, res);
+          }
+        }
+
+        return { changed: false };
+      }
+
+      function computeMuteTargets(state) {
+        if (!state.settings.muteBackground) {
+          return { jukebox: false, woordvuurwerk: false };
+        }
+        return {
+          jukebox: state.activeView !== 'jukebox',
+          woordvuurwerk: state.activeView !== 'woordvuurwerk'
+        };
+      }
+
+      function formatCountdown(ms) {
+        const sec = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      return {
+        defaultSettings,
+        sanitizeSettings,
+        getDurationMs,
+        createState,
+        getRotationStatus,
+        switchTo,
+        toggleCarouselScreen,
+        returnFromBeatBingo,
+        updateSettings,
+        tick,
+        handleChildMessage,
+        computeMuteTargets,
+        formatCountdown
+      };
+    })();
+
+    if (typeof window !== 'undefined') {
+      window.__CarrouselTestExports = { CarrouselEngine };
+    }
+
+    /* =====================================================================
+       UI CONTROLLER
+    ===================================================================== */
+    function loadSavedSettings() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      } catch (_) {}
+
+      // Optional URL overrides (?interval=5&start=woordvuurwerk)
+      try {
+        const params = new URLSearchParams(location.search);
+        const qInt = params.get('interval') || params.get('min');
+        if (qInt !== null && qInt !== '') {
+          const parsed = Number(qInt);
+          if (Number.isFinite(parsed) && parsed >= 0.5 && parsed <= 120) {
+            saved.intervalMin = parsed;
+            saved.separateDurations = false;
+          }
+        }
+        const qStart = params.get('start');
+        if (qStart === 'jukebox' || qStart === 'woordvuurwerk') {
+          saved.startScreen = qStart;
+        }
+      } catch (_) {}
+
+      return saved;
+    }
+
+    function saveSettings(settings) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('carrouselToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function playPriorityChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const notes = [587.33, 880];
+        const now = ctx.currentTime;
+        notes.forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + i * 0.1);
+          g.gain.setValueAtTime(0.001, now + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.09, now + i * 0.1 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + i * 0.1);
+          o.stop(now + i * 0.1 + 0.28);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 700);
+      } catch (_) {}
+    }
+
+    function initApp() {
+      const state = CarrouselEngine.createState(loadSavedSettings());
+      saveSettings(state.settings);
+
+      const frameJukebox = document.getElementById('frameJukebox');
+      const frameWoord = document.getElementById('frameWoordvuurwerk');
+      const frameBingo = document.getElementById('frameBeatBingo');
+
+      const tabJukebox = document.getElementById('tabJukebox');
+      const tabWoord = document.getElementById('tabWoordvuurwerk');
+      const tabBingo = document.getElementById('tabBeatBingo');
+      const badgeJukebox = document.getElementById('badgeJukebox');
+      const badgeWoord = document.getElementById('badgeWoordvuurwerk');
+
+      const returnCarouselBtn = document.getElementById('returnCarouselBtn');
+      const closeBeatBingoBtn = document.getElementById('closeBeatBingoBtn');
+      const midnightAlertBtn = document.getElementById('midnightAlertBtn');
+
+      const timerPill = document.getElementById('timerPill');
+      const timerLabel = document.getElementById('timerLabel');
+      const timerValue = document.getElementById('timerValue');
+      const barProgressFill = document.getElementById('barProgressFill');
+      const topEdgeProgressFill = document.getElementById('topEdgeProgressFill');
+      const miniPillText = document.getElementById('miniPillText');
+
+      const barIntervalSelect = document.getElementById('barIntervalSelect');
+      const switchNowBtn = document.getElementById('switchNowBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const hideBarBtn = document.getElementById('hideBarBtn');
+      const fsBtn = document.getElementById('fsBtn');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const setIntervalMin = document.getElementById('setIntervalMin');
+      const setSeparateDurations = document.getElementById('setSeparateDurations');
+      const separateDurationsGroup = document.getElementById('separateDurationsGroup');
+      const setJukeboxMin = document.getElementById('setJukeboxMin');
+      const setWoordMin = document.getElementById('setWoordMin');
+      const setQuizPriority = document.getElementById('setQuizPriority');
+      const setMidnightPriority = document.getElementById('setMidnightPriority');
+      const setMuteBg = document.getElementById('setMuteBg');
+      const setStartScreen = document.getElementById('setStartScreen');
+      const setTransition = document.getElementById('setTransition');
+
+      function postMuteToChildren() {
+        const mutes = CarrouselEngine.computeMuteTargets(state);
+        try {
+          frameJukebox.contentWindow?.postMessage(
+            { source: 'tvgames-carrousel', type: 'SET_MUTE', muted: mutes.jukebox },
+            '*'
+          );
+        } catch (_) {}
+        try {
+          frameWoord.contentWindow?.postMessage(
+            { source: 'tvgames-carrousel', type: 'SET_MUTE', muted: mutes.woordvuurwerk },
+            '*'
+          );
+        } catch (_) {}
+      }
+
+      function ensureBeatBingoLoaded() {
+        if (!frameBingo.getAttribute('src') || frameBingo.getAttribute('src') === 'about:blank') {
+          frameBingo.src = '../beat-bingo/index.html?embed=1';
+        }
+      }
+
+      function unloadBeatBingo() {
+        frameBingo.src = 'about:blank';
+        state.beatBingoLoaded = false;
+      }
+
+      // Cleanly hide redundant Hub/Fullscreen buttons inside Beat Bingo when same-origin
+      frameBingo.addEventListener('load', () => {
+        try {
+          const loc = frameBingo.contentWindow?.location?.pathname || '';
+          if (!loc || loc === 'blank') return;
+          if (!loc.includes('beat-bingo')) {
+            // User clicked Beat Bingo's own "← Hub" link: navigate whole page back to Hub
+            window.location.href = '../index.html';
+            return;
+          }
+          const doc = frameBingo.contentDocument;
+          if (doc && !doc.getElementById('carrouselEmbedStyle')) {
+            const st = doc.createElement('style');
+            st.id = 'carrouselEmbedStyle';
+            st.textContent = 'a[href="../index.html"], #fsBtn, #tvFsBtn { display: none !important; }';
+            doc.head.appendChild(st);
+          }
+        } catch (_) {
+          // Cross-origin under file:// — safe to ignore
+        }
+      });
+
+      frameJukebox.addEventListener('load', postMuteToChildren);
+      frameWoord.addEventListener('load', postMuteToChildren);
+
+      function syncIntervalDropdown() {
+        // Remove any previous dynamic custom option
+        const oldDyn = barIntervalSelect.querySelector('option[data-dynamic="1"]');
+        if (oldDyn) oldDyn.remove();
+
+        if (state.settings.separateDurations) {
+          const opt = document.createElement('option');
+          opt.value = '__sep__';
+          opt.dataset.dynamic = '1';
+          opt.textContent = `🎵 ${state.settings.jukeboxMin}m / 🎆 ${state.settings.woordvuurwerkMin}m`;
+          barIntervalSelect.insertBefore(opt, barIntervalSelect.lastElementChild);
+          barIntervalSelect.value = '__sep__';
+          return;
+        }
+
+        const val = state.settings.intervalMin;
+        if (PRESET_INTERVALS.includes(val)) {
+          barIntervalSelect.value = String(val);
+        } else {
+          const opt = document.createElement('option');
+          opt.value = '__custom_val__';
+          opt.dataset.dynamic = '1';
+          opt.textContent = `Elke ${val} min`;
+          barIntervalSelect.insertBefore(opt, barIntervalSelect.lastElementChild);
+          barIntervalSelect.value = '__custom_val__';
+        }
+      }
+
+      function renderUI() {
+        document.body.classList.toggle('transition-instant', state.settings.transitionStyle === 'instant');
+
+        // Active iframes
+        frameJukebox.classList.toggle('is-active', state.activeView === 'jukebox');
+        frameWoord.classList.toggle('is-active', state.activeView === 'woordvuurwerk');
+        frameBingo.classList.toggle('is-active', state.activeView === 'beat-bingo');
+
+        // Tabs
+        tabJukebox.className = 'mode-tab' + (state.activeView === 'jukebox' ? ' active-jukebox' : '');
+        tabWoord.className = 'mode-tab' + (state.activeView === 'woordvuurwerk' ? ' active-woordvuurwerk' : '');
+        tabBingo.className = 'mode-tab' + (state.activeView === 'beat-bingo' ? ' active-beat-bingo' : '');
+
+        // Live child status badges
+        const jb = state.childStatus.jukebox;
+        if (jb.unaddedWinners > 0) {
+          badgeJukebox.textContent = `🏆 ${jb.unaddedWinners}`;
+          badgeJukebox.classList.remove('hidden');
+        } else if (jb.queueCount > 0) {
+          badgeJukebox.textContent = `🔥 ${jb.queueCount}`;
+          badgeJukebox.classList.remove('hidden');
+        } else {
+          badgeJukebox.classList.add('hidden');
+        }
+
+        const wv = state.childStatus.woordvuurwerk;
+        if (wv.midnightActive) {
+          badgeWoord.textContent = '00:00!';
+          badgeWoord.classList.remove('hidden');
+          badgeWoord.classList.add('pulse');
+        } else if (wv.phase === 'QUESTION') {
+          badgeWoord.textContent = 'QUIZ!';
+          badgeWoord.classList.remove('hidden');
+          badgeWoord.classList.add('pulse');
+        } else if (wv.phase === 'REVEAL') {
+          badgeWoord.textContent = 'UITSlag'.toUpperCase();
+          badgeWoord.classList.remove('hidden');
+          badgeWoord.classList.remove('pulse');
+        } else {
+          badgeWoord.classList.add('hidden');
+          badgeWoord.classList.remove('pulse');
+        }
+
+        // Beat Bingo contextual buttons
+        const inBingo = state.activeView === 'beat-bingo';
+        returnCarouselBtn.classList.toggle('hidden', !inBingo);
+        closeBeatBingoBtn.classList.toggle('hidden', !inBingo);
+        midnightAlertBtn.classList.toggle('hidden', !(inBingo && wv.midnightActive));
+        switchNowBtn.disabled = inBingo;
+        pauseBtn.disabled = inBingo;
+
+        // Timer pill & progress bar
+        const status = CarrouselEngine.getRotationStatus(state);
+        const pct = state.totalMs > 0 ? Math.max(0, Math.min(100, (state.remainingMs / state.totalMs) * 100)) : 0;
+        const timeStr = CarrouselEngine.formatCountdown(state.remainingMs);
+
+        timerPill.className = 'timer-pill';
+        if (status === 'BEAT_BINGO') {
+          timerPill.classList.add('is-locked');
+          timerLabel.textContent = '🪩 Beat Bingo';
+          timerValue.textContent = 'Blijft staan';
+          barProgressFill.style.width = '100%';
+          topEdgeProgressFill.style.width = '100%';
+        } else if (status === 'MIDNIGHT_LOCKED') {
+          timerPill.classList.add('is-midnight');
+          timerLabel.textContent = '🎆 00:00 Finale';
+          timerValue.textContent = 'Vergrendeld';
+          barProgressFill.style.width = '100%';
+          topEdgeProgressFill.style.width = '100%';
+        } else if (status === 'QUIZ_HOLD') {
+          timerPill.classList.add('is-locked');
+          timerLabel.textContent = '📚 Quiz actief';
+          timerValue.textContent = 'Wacht af';
+          barProgressFill.style.width = '100%';
+          topEdgeProgressFill.style.width = '100%';
+        } else if (status === 'PAUSED') {
+          timerPill.classList.add('is-paused');
+          timerLabel.textContent = '⏸ Gepauzeerd';
+          timerValue.textContent = timeStr;
+          barProgressFill.style.width = `${pct}%`;
+          topEdgeProgressFill.style.width = `${pct}%`;
+        } else {
+          timerLabel.textContent = state.activeView === 'jukebox' ? '→ Quiz/Klok' : '→ Jukebox';
+          timerValue.textContent = timeStr;
+          barProgressFill.style.width = `${pct}%`;
+          topEdgeProgressFill.style.width = `${pct}%`;
+        }
+
+        pauseBtn.textContent = state.paused ? '▶' : '⏸';
+        pauseBtn.title = state.paused ? 'Hervat automatisch wisselen (P)' : 'Pauzeer automatisch wisselen (P)';
+
+        // Mini floating pill text
+        const appName =
+          state.activeView === 'jukebox' ? '🎵 Jukebox' :
+          state.activeView === 'woordvuurwerk' ? '🎆 Quiz/Klok' :
+          '🪩 Beat Bingo';
+        const miniSuffix =
+          status === 'BEAT_BINGO' ? 'blijft staan' :
+          status === 'MIDNIGHT_LOCKED' ? '00:00 Finale' :
+          status === 'QUIZ_HOLD' ? 'Quiz actief' :
+          status === 'PAUSED' ? '⏸' :
+          timeStr;
+        miniPillText.textContent = `${appName} · ${miniSuffix}`;
+
+        syncIntervalDropdown();
+        postMuteToChildren();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      function toggleBarVisibility() {
+        const hidden = document.body.classList.toggle('bar-hidden');
+        if (hidden) showToast('👁️ Balk verborgen — druk op H of klik rechtsonder om terug te halen');
+      }
+
+      function openSettingsModal() {
+        const s = state.settings;
+        setIntervalMin.value = String(s.intervalMin);
+        setSeparateDurations.checked = !!s.separateDurations;
+        separateDurationsGroup.classList.toggle('hidden', !s.separateDurations);
+        setJukeboxMin.value = String(s.jukeboxMin);
+        setWoordMin.value = String(s.woordvuurwerkMin);
+        setQuizPriority.value = s.quizPriority;
+        setMidnightPriority.checked = !!s.midnightPriority;
+        setMuteBg.checked = !!s.muteBackground;
+        setStartScreen.value = s.startScreen;
+        setTransition.value = s.transitionStyle;
+        updatePresetChipHighlight();
+        settingsModal.classList.remove('hidden');
+      }
+
+      function updatePresetChipHighlight() {
+        const cur = Number(setIntervalMin.value);
+        document.querySelectorAll('#presetChips .chip-btn').forEach((btn) => {
+          btn.classList.toggle('selected', Number(btn.dataset.min) === cur);
+        });
+      }
+
+      // Wire controls
+      tabJukebox.addEventListener('click', () => {
+        CarrouselEngine.switchTo(state, 'jukebox', { resetTimer: true });
+        renderUI();
+      });
+
+      tabWoord.addEventListener('click', () => {
+        CarrouselEngine.switchTo(state, 'woordvuurwerk', { resetTimer: true });
+        renderUI();
+      });
+
+      tabBingo.addEventListener('click', () => {
+        ensureBeatBingoLoaded();
+        const res = CarrouselEngine.switchTo(state, 'beat-bingo');
+        if (res.changed) {
+          showToast('🪩 Beat Bingo actief — automatisch wisselen is gepauzeerd (Jukebox & Quiz blijven op de achtergrond live)');
+        }
+        renderUI();
+      });
+
+      returnCarouselBtn.addEventListener('click', () => {
+        CarrouselEngine.returnFromBeatBingo(state, { unloadBeatBingo: false });
+        showToast('🔄 Terug naar de Feest-Carrousel!');
+        renderUI();
+      });
+
+      closeBeatBingoBtn.addEventListener('click', () => {
+        unloadBeatBingo();
+        CarrouselEngine.returnFromBeatBingo(state, { unloadBeatBingo: true });
+        showToast('🪩 Beat Bingo afgesloten — Carrousel hervat');
+        renderUI();
+      });
+
+      midnightAlertBtn.addEventListener('click', () => {
+        CarrouselEngine.switchTo(state, 'woordvuurwerk', { resetTimer: true, reason: 'midnight_user' });
+        renderUI();
+      });
+
+      switchNowBtn.addEventListener('click', () => {
+        if (state.activeView === 'beat-bingo') return;
+        CarrouselEngine.toggleCarouselScreen(state);
+        renderUI();
+      });
+
+      document.getElementById('miniSwitchBtn').addEventListener('click', () => {
+        if (state.activeView === 'beat-bingo') {
+          CarrouselEngine.returnFromBeatBingo(state, { unloadBeatBingo: false });
+        } else {
+          CarrouselEngine.toggleCarouselScreen(state);
+        }
+        renderUI();
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        if (state.activeView === 'beat-bingo') return;
+        state.paused = !state.paused;
+        showToast(state.paused ? '⏸ Automatisch wisselen gepauzeerd' : '▶ Automatisch wisselen hervat');
+        renderUI();
+      });
+
+      barIntervalSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val === 'custom') {
+          syncIntervalDropdown();
+          openSettingsModal();
+          return;
+        }
+        if (val === '__sep__' || val === '__custom_val__') return;
+        const mins = Number(val);
+        if (Number.isFinite(mins) && mins >= 0.5) {
+          CarrouselEngine.updateSettings(state, { intervalMin: mins, separateDurations: false });
+          saveSettings(state.settings);
+          const lbl = mins === 0.5 ? '30 seconden' : mins === 1 ? '1 minuut' : `${mins} minuten`;
+          showToast(`⏱️ Wisselinterval ingesteld op elke ${lbl}`);
+          renderUI();
+        }
+      });
+
+      settingsBtn.addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+      document.getElementById('cancelSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+      setSeparateDurations.addEventListener('change', () => {
+        separateDurationsGroup.classList.toggle('hidden', !setSeparateDurations.checked);
+      });
+
+      setIntervalMin.addEventListener('input', updatePresetChipHighlight);
+      document.getElementById('presetChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        setIntervalMin.value = btn.dataset.min;
+        setSeparateDurations.checked = false;
+        separateDurationsGroup.classList.add('hidden');
+        updatePresetChipHighlight();
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        CarrouselEngine.updateSettings(state, {
+          intervalMin: Number(setIntervalMin.value),
+          separateDurations: setSeparateDurations.checked,
+          jukeboxMin: Number(setJukeboxMin.value),
+          woordvuurwerkMin: Number(setWoordMin.value),
+          quizPriority: setQuizPriority.value,
+          midnightPriority: setMidnightPriority.checked,
+          muteBackground: setMuteBg.checked,
+          startScreen: setStartScreen.value,
+          transitionStyle: setTransition.value
+        });
+        saveSettings(state.settings);
+        settingsModal.classList.add('hidden');
+        showToast('⚙️ Carrousel-instellingen opgeslagen!');
+        renderUI();
+      });
+
+      hideBarBtn.addEventListener('click', toggleBarVisibility);
+      document.getElementById('miniShowBarBtn').addEventListener('click', toggleBarVisibility);
+      fsBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', () => {
+        fsBtn.textContent = document.fullscreenElement ? '✕⛶' : '⛶';
+      });
+
+      // Listen for status, priority events & forwarded shortcuts from child iframes
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.source !== 'tvgames-child') return;
+
+        if (msg.type === 'SHORTCUT') {
+          if (msg.key === 'f') toggleFullscreen();
+          else if (msg.key === 'h') toggleBarVisibility();
+          else if (msg.key === 's' && state.activeView !== 'beat-bingo') {
+            CarrouselEngine.toggleCarouselScreen(state);
+            renderUI();
+          } else if (msg.key === 'p' && state.activeView !== 'beat-bingo') {
+            state.paused = !state.paused;
+            showToast(state.paused ? '⏸ Automatisch wisselen gepauzeerd' : '▶ Automatisch wisselen hervat');
+            renderUI();
+          }
+          return;
+        }
+
+        const res = CarrouselEngine.handleChildMessage(state, msg);
+        if (res.changed) {
+          if (res.reason === 'midnight') {
+            showToast('🎆 00:00 Finale gestart — overgeschakeld naar WoordVuurwerk!');
+          } else if (res.reason === 'quiz_start') {
+            const w = res.word ? `: “${res.word}”` : '';
+            showToast(`📚 Nieuwe Dikke Van Dale-vraag${w} — overgeschakeld naar WoordVuurwerk!`);
+            playPriorityChime();
+          } else if (res.reason === 'quiz_reveal') {
+            showToast('👀 Quiz-antwoord onthuld — overgeschakeld naar WoordVuurwerk!');
+            playPriorityChime();
+          }
+          renderUI();
+        } else if (res.midnightDuringBingo) {
+          showToast('🎆 Bijna 00:00! Klik bovenin om naar de aftelklok te gaan.');
+          renderUI();
+        } else if (res.statusUpdated) {
+          renderUI();
+        }
+      });
+
+      // Parent keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          toggleBarVisibility();
+        } else if (e.key === 's' || e.key === 'S') {
+          if (state.activeView !== 'beat-bingo') {
+            e.preventDefault();
+            CarrouselEngine.toggleCarouselScreen(state);
+            renderUI();
+          }
+        } else if (e.key === 'p' || e.key === 'P') {
+          if (state.activeView !== 'beat-bingo') {
+            e.preventDefault();
+            state.paused = !state.paused;
+            showToast(state.paused ? '⏸ Automatisch wisselen gepauzeerd' : '▶ Automatisch wisselen hervat');
+            renderUI();
+          }
+        } else if (e.key === '1') {
+          CarrouselEngine.switchTo(state, 'jukebox', { resetTimer: true });
+          renderUI();
+        } else if (e.key === '2') {
+          CarrouselEngine.switchTo(state, 'woordvuurwerk', { resetTimer: true });
+          renderUI();
+        } else if (e.key === '3') {
+          ensureBeatBingoLoaded();
+          CarrouselEngine.switchTo(state, 'beat-bingo');
+          renderUI();
+        } else if (e.key === 'Escape') {
+          settingsModal.classList.add('hidden');
+        }
+      });
+
+      // 250ms smooth countdown ticker using real elapsed wall-clock time
+      let lastTickAt = Date.now();
+      setInterval(() => {
+        const now = Date.now();
+        const dt = Math.min(2000, Math.max(0, now - lastTickAt));
+        lastTickAt = now;
+        const res = CarrouselEngine.tick(state, dt);
+        renderUI();
+        if (res.changed && res.reason === 'timer') {
+          // Subtle non-intrusive switch (no noisy toast on normal scheduled cycle)
+        }
+      }, 250);
+
+      renderUI();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

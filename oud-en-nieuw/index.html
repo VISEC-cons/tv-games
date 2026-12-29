@@ -57,6 +57,7 @@
     }
 
     .hidden { display: none !important; }
+    body.is-embedded a[href="../index.html"], body.is-embedded #tvFsBtn { display: none !important; }
 
     /* Shared UI primitives */
     .btn {
@@ -1998,9 +1999,10 @@
     const SoundFX = (() => {
       let ctx = null;
       let enabled = true;
+      let externalMute = false;
 
       function getCtx() {
-        if (!enabled) return null;
+        if (!enabled || externalMute) return null;
         if (!ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
@@ -2029,6 +2031,7 @@
 
       return {
         setEnabled(v) { enabled = !!v; },
+        setExternalMute(v) { externalMute = !!v; },
         isEnabled() { return enabled; },
         newQuestion() {
           tone(523.25, 0.16, 'triangle', 0.11, 0);
@@ -2431,6 +2434,35 @@
        TV HOST CONTROLLER
     ===================================================================== */
     function initTVHost() {
+      const isEmbedded = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
+      let lastNotifiedMidnight = false;
+      if (isEmbedded) {
+        document.body.classList.add('is-embedded');
+        window.addEventListener('message', (ev) => {
+          const msg = ev.data;
+          if (msg && msg.source === 'tvgames-carrousel' && msg.type === 'SET_MUTE') {
+            SoundFX.setExternalMute(!!msg.muted);
+          }
+        });
+      }
+      function notifyParent(payload) {
+        if (!isEmbedded) return;
+        try {
+          window.parent.postMessage(Object.assign({ source: 'tvgames-child', app: 'oud-en-nieuw' }, payload), '*');
+        } catch (_) {}
+      }
+      function emitParentStatus() {
+        const overlayEl = document.getElementById('midnightOverlay');
+        const midnightActive = !!(overlayEl && !overlayEl.classList.contains('hidden'));
+        notifyParent({
+          type: 'STATUS',
+          roomCode: state.roomCode,
+          phase: state.phase,
+          midnightActive,
+          playerCount: Object.keys(state.players).length,
+          questionWord: state.currentQ ? state.currentQ.word : null
+        });
+      }
       document.getElementById('tvRoot').classList.remove('hidden');
 
       const STORAGE_KEY = 'woordvuurwerk_tv_state_v1';
@@ -2620,6 +2652,7 @@
         persist();
         renderTV();
         broadcastState();
+        notifyParent({ type: 'EVENT', event: 'QUESTION_START', word: w.word });
       }
 
       function revealCurrentQuestion() {
@@ -2663,6 +2696,7 @@
         persist();
         renderTV();
         broadcastState();
+        notifyParent({ type: 'EVENT', event: 'QUESTION_REVEAL', word: q.word });
       }
 
       function returnToStandby() {
@@ -2878,6 +2912,7 @@
       }
 
       function renderTV() {
+        emitParentStatus();
         const isStandby = state.phase === 'STANDBY';
         const isQuestion = state.phase === 'QUESTION';
         const isReveal = state.phase === 'REVEAL';
@@ -3053,6 +3088,12 @@
           overlay.classList.add('hidden');
           Fireworks.setIntensity(state.settings.fireworksLevel);
         }
+        const nowMidnightVisible = !overlay.classList.contains('hidden');
+        if (nowMidnightVisible !== lastNotifiedMidnight) {
+          lastNotifiedMidnight = nowMidnightVisible;
+          notifyParent({ type: 'EVENT', event: nowMidnightVisible ? 'MIDNIGHT_START' : 'MIDNIGHT_END' });
+          emitParentStatus();
+        }
 
         // Format main countdown clock
         const posDiffSec = Math.max(0, Math.ceil(diffMs / 1000));
@@ -3168,6 +3209,11 @@
         if (!wasSimulated) state.midnightDismissed = true;
         document.getElementById('midnightOverlay').classList.add('hidden');
         Fireworks.setIntensity(state.settings.fireworksLevel);
+        if (lastNotifiedMidnight) {
+          lastNotifiedMidnight = false;
+          notifyParent({ type: 'EVENT', event: 'MIDNIGHT_END' });
+          emitParentStatus();
+        }
       };
 
       // Settings modal
@@ -3252,7 +3298,16 @@
       // Keyboard shortcuts on TV
       document.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-        if (e.key === 'f' || e.key === 'F') toggleFs();
+        if (e.key === 'f' || e.key === 'F') {
+          if (isEmbedded) notifyParent({ type: 'SHORTCUT', key: 'f' });
+          else toggleFs();
+        } else if (isEmbedded && (e.key === 'h' || e.key === 'H')) {
+          notifyParent({ type: 'SHORTCUT', key: 'h' });
+        } else if (isEmbedded && (e.key === 's' || e.key === 'S')) {
+          notifyParent({ type: 'SHORTCUT', key: 's' });
+        } else if (isEmbedded && (e.key === 'p' || e.key === 'P')) {
+          notifyParent({ type: 'SHORTCUT', key: 'p' });
+        }
         else if (e.key === 'm' || e.key === 'M') toggleSound();
         else if (e.key === 'q' || e.key === 'Q') document.getElementById('qrModal').classList.toggle('hidden');
         else if (e.key === ' ' || e.key === 'n' || e.key === 'N') {
