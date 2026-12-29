@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WoordVuurwerk 2027 — Oud & Nieuw TV Board</title>
   <script src="../shared/qr.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);})()"></script>
   <style>
     :root {
       --bg-0: #04040e;
@@ -1349,6 +1348,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <span class="pill" style="padding:4px 10px;font-size:12px;color:#fde047;"><span class="dot ok" id="pConnDot"></span><span id="pScoreText">0 pt</span></span>
+          <button class="btn" id="pReconnectBtn" style="padding:6px 10px;font-size:12px;" title="Opnieuw verbinden">🔄</button>
           <button class="btn" id="pHostToggleBtn" style="padding:6px 10px;font-size:12px;" title="Host-afstandsbediening">🎛️</button>
         </div>
       </div>
@@ -2236,37 +2236,242 @@
     })();
 
     /* =====================================================================
-       DUAL TRANSPORT (PeerJS WebRTC + BroadcastChannel voor lokaal testen)
+       PURE-JS CROSS-OS TRANSPORT: MiniMQTT (MQTT 3.1.1 over WSS) + BroadcastChannel
+       Works seamlessly across iPhone Safari <-> Android Chrome <-> Windows <-> Mac
     ===================================================================== */
-    const PEER_PREFIX = 'tvgames-woordvuurwerk-v1-';
-    const PEER_CONFIG = {
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ]
+    const ROOM_TOPIC_PREFIX = 'tvgames/woordvuurwerk/v1/';
+    const BC_PREFIX = 'tvgames-woordvuurwerk-bc-';
+    const MQTT_BROKERS = [
+      { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+    ];
+
+    const MiniMQTT = (() => {
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+
+      function encodeUTF8(str) {
+        const b = enc.encode(str);
+        const out = new Uint8Array(2 + b.length);
+        out[0] = (b.length >> 8) & 0xff;
+        out[1] = b.length & 0xff;
+        out.set(b, 2);
+        return out;
       }
-    };
 
-    function waitForPeer(cb, maxMs = 4500) {
-      if (location.protocol === 'file:') { cb(false); return; }
-      const start = Date.now();
-      (function poll() {
-        if (typeof window.Peer !== 'undefined') { cb(true); return; }
-        if (Date.now() - start >= maxMs) { cb(false); return; }
-        setTimeout(poll, 120);
-      })();
-    }
+      function encodeVarLen(len) {
+        const out = [];
+        do {
+          let d = len & 0x7f;
+          len >>= 7;
+          if (len > 0) d |= 0x80;
+          out.push(d);
+        } while (len > 0);
+        return out;
+      }
 
-    function createHostTransport(roomCode, onMessage, onStatus) {
-      let peer = null;
-      const conns = new Map();
+      function buildPacket(typeByte, parts) {
+        let remLen = 0;
+        for (const p of parts) remLen += p.length;
+        const vl = encodeVarLen(remLen);
+        const pkt = new Uint8Array(1 + vl.length + remLen);
+        pkt[0] = typeByte;
+        for (let i = 0; i < vl.length; i++) pkt[1 + i] = vl[i];
+        let off = 1 + vl.length;
+        for (const p of parts) { pkt.set(p, off); off += p.length; }
+        return pkt;
+      }
+
+      function makeConnect(clientId, keepAliveSec = 30) {
+        const varHdr = new Uint8Array([
+          0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, // "MQTT"
+          0x04,                               // Protocol Level 4 (3.1.1)
+          0x02,                               // Clean Session = 1
+          (keepAliveSec >> 8) & 0xff, keepAliveSec & 0xff
+        ]);
+        return buildPacket(0x10, [varHdr, encodeUTF8(clientId)]);
+      }
+
+      function makeSubscribe(pktId, topicFilter) {
+        const idBytes = new Uint8Array([(pktId >> 8) & 0xff, pktId & 0xff]);
+        const qosByte = new Uint8Array([0x00]);
+        return buildPacket(0x82, [idBytes, encodeUTF8(topicFilter), qosByte]);
+      }
+
+      function makePublish(topic, textPayload) {
+        return buildPacket(0x30, [encodeUTF8(topic), enc.encode(textPayload)]);
+      }
+
+      function makePingReq() {
+        return new Uint8Array([0xc0, 0x00]);
+      }
+
+      function createParser(handlers) {
+        let buf = new Uint8Array(0);
+        return function feed(chunk) {
+          const next = new Uint8Array(buf.length + chunk.length);
+          next.set(buf, 0);
+          next.set(chunk, buf.length);
+          buf = next;
+
+          while (buf.length >= 2) {
+            let mult = 1, remLen = 0, idx = 1, complete = false;
+            while (idx < buf.length && idx <= 4) {
+              const b = buf[idx++];
+              remLen += (b & 0x7f) * mult;
+              if ((b & 0x80) === 0) { complete = true; break; }
+              mult *= 128;
+            }
+            if (!complete) break;
+            const total = idx + remLen;
+            if (buf.length < total) break;
+
+            const pkt = buf.subarray(0, total);
+            buf = buf.subarray(total);
+            const pType = pkt[0] & 0xf0;
+
+            if (pType === 0x20 && pkt.length >= 4) {
+              handlers.onConnAck?.(pkt[3]);
+            } else if (pType === 0x90) {
+              handlers.onSubAck?.();
+            } else if (pType === 0xd0) {
+              handlers.onPingResp?.();
+            } else if (pType === 0x30) {
+              const qos = (pkt[0] >> 1) & 0x03;
+              let pos = idx;
+              if (pos + 2 <= total) {
+                const tLen = (pkt[pos] << 8) | pkt[pos + 1];
+                pos += 2;
+                const topic = dec.decode(pkt.subarray(pos, pos + tLen));
+                pos += tLen;
+                if (qos > 0) pos += 2;
+                const payload = dec.decode(pkt.subarray(pos, total));
+                handlers.onPublish?.(topic, payload);
+              }
+            }
+          }
+        };
+      }
+
+      function connect(brokerUrl, { topics, onReady, onMessage, onClose, onError }) {
+        let ws = null;
+        let closed = false;
+        let connAcked = false;
+        let readyFired = false;
+        let subAckCount = 0;
+        let pktId = 1;
+        let pingTimer = null;
+        let connectTimeout = null;
+        let subFallbackTimer = null;
+        const topicList = topics || [];
+        const clientId = 'wv_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+        const fireReadyOnce = () => {
+          if (readyFired || closed) return;
+          readyFired = true;
+          clearTimeout(subFallbackTimer);
+          onReady?.();
+        };
+
+        const parse = createParser({
+          onConnAck(rc) {
+            clearTimeout(connectTimeout);
+            if (rc !== 0) {
+              onError?.('MQTT geweigerd (code ' + rc + ')');
+              try { ws.close(); } catch (_) {}
+              return;
+            }
+            connAcked = true;
+            for (const t of topicList) {
+              try { ws.send(makeSubscribe(pktId++, t)); } catch (_) {}
+            }
+            if (topicList.length === 0) fireReadyOnce();
+            else subFallbackTimer = setTimeout(fireReadyOnce, 400);
+
+            pingTimer = setInterval(() => {
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                try { ws.send(makePingReq()); } catch (_) {}
+              }
+            }, 20000);
+          },
+          onSubAck() {
+            subAckCount++;
+            if (subAckCount >= topicList.length) fireReadyOnce();
+          },
+          onPublish(topic, payload) { onMessage?.(topic, payload); }
+        });
+
+        try {
+          ws = new WebSocket(brokerUrl, 'mqtt');
+          ws.binaryType = 'arraybuffer';
+        } catch (err) {
+          onError?.(err?.message || 'WebSocket fout');
+          return { publish() { return false; }, isOpen() { return false; }, close() {} };
+        }
+
+        connectTimeout = setTimeout(() => {
+          if (!connAcked && !closed) {
+            onError?.('Timeout bij verbinden met server');
+            try { ws.close(); } catch (_) {}
+          }
+        }, 5000);
+
+        ws.onopen = () => {
+          if (closed) { try { ws.close(); } catch (_) {} return; }
+          try { ws.send(makeConnect(clientId, 30)); } catch (_) {}
+        };
+        ws.onmessage = (ev) => {
+          if (closed) return;
+          if (ev.data instanceof ArrayBuffer) {
+            parse(new Uint8Array(ev.data));
+          } else if (ev.data && typeof ev.data.arrayBuffer === 'function') {
+            ev.data.arrayBuffer().then((ab) => { if (!closed) parse(new Uint8Array(ab)); }).catch(() => {});
+          }
+        };
+        ws.onerror = () => {
+          if (!closed) onError?.('WebSocket verbindingsfout');
+        };
+        ws.onclose = () => {
+          clearTimeout(connectTimeout);
+          clearTimeout(subFallbackTimer);
+          clearInterval(pingTimer);
+          if (!closed) onClose?.(connAcked);
+        };
+
+        return {
+          isOpen() { return !closed && connAcked && ws && ws.readyState === WebSocket.OPEN; },
+          publish(topic, obj) {
+            if (!this.isOpen()) return false;
+            try {
+              ws.send(makePublish(topic, JSON.stringify(obj)));
+              return true;
+            } catch (_) { return false; }
+          },
+          close() {
+            closed = true;
+            clearTimeout(connectTimeout);
+            clearTimeout(subFallbackTimer);
+            clearInterval(pingTimer);
+            try { ws && ws.close(); } catch (_) {}
+          }
+        };
+      }
+
+      return { encodeUTF8, encodeVarLen, makeConnect, makeSubscribe, makePublish, makePingReq, createParser, connect };
+    })();
+
+    function createHostTransport(roomCode, onMessage, onStatus, onBrokerChange) {
+      let mqtt = null;
+      let brokerIdx = 0;
       let bc = null;
+      let destroyed = false;
+      let reconnectTimer = null;
+      const hostTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/h`;
+      const broadcastTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/b`;
 
       try {
         if (typeof BroadcastChannel !== 'undefined') {
-          bc = new BroadcastChannel(PEER_PREFIX + roomCode);
+          bc = new BroadcastChannel(BC_PREFIX + roomCode);
           bc.onmessage = (ev) => {
             const msg = ev.data;
             if (msg && msg.__from === 'client') {
@@ -2276,155 +2481,211 @@
         }
       } catch (_) {}
 
-      function startPeer(hasPeer) {
+      function connectBroker(idx) {
+        if (destroyed) return;
         if (location.protocol === 'file:') {
           onStatus('local', 'Lokaal (tabblad-test)');
           return;
         }
-        if (!hasPeer) {
-          onStatus('local', 'Offline / Lokaal');
-          return;
-        }
-        onStatus('connecting', 'WebRTC verbinden…');
-        try {
-          peer = new window.Peer(PEER_PREFIX + roomCode, PEER_CONFIG);
-          peer.on('open', () => onStatus('online', 'Live voor telefoons'));
-          peer.on('connection', (conn) => {
-            conn.on('data', (data) => {
+        brokerIdx = idx % MQTT_BROKERS.length;
+        const br = MQTT_BROKERS[brokerIdx];
+        onStatus('connecting', `Verbinden (${br.name})…`);
+        if (mqtt) { try { mqtt.close(); } catch (_) {} }
+
+        mqtt = MiniMQTT.connect(br.url, {
+          topics: [hostTopic],
+          onReady() {
+            onBrokerChange?.(brokerIdx);
+            onStatus('online', 'Live (iPhone + Android)');
+          },
+          onMessage(_topic, payloadStr) {
+            try {
+              const data = JSON.parse(payloadStr);
               if (data && data.clientId) {
-                conns.set(data.clientId, conn);
+                if (data.payload && data.payload.type === 'PING') {
+                  mqtt.publish(`${ROOM_TOPIC_PREFIX}${roomCode}/c/${data.clientId}`, { type: 'PONG' });
+                  return;
+                }
                 onMessage(data.clientId, data.payload);
               }
-            });
-            conn.on('close', () => {
-              for (const [k, v] of conns.entries()) if (v === conn) conns.delete(k);
-            });
-          });
-          peer.on('error', () => onStatus('warn', 'Lokaal / Herverbinden…'));
-          peer.on('disconnected', () => {
+            } catch (_) {}
+          },
+          onError() {
             onStatus('warn', 'Herverbinden…');
-            setTimeout(() => { try { peer && !peer.destroyed && peer.reconnect(); } catch (_) {} }, 2500);
-          });
-        } catch (_) {
-          onStatus('local', 'Lokaal');
-        }
+          },
+          onClose(wasConnected) {
+            if (destroyed) return;
+            onStatus('warn', 'Herverbinden…');
+            clearTimeout(reconnectTimer);
+            const nextIdx = wasConnected ? brokerIdx : (brokerIdx + 1) % MQTT_BROKERS.length;
+            reconnectTimer = setTimeout(() => connectBroker(nextIdx), wasConnected ? 1500 : 400);
+          }
+        });
       }
 
-      waitForPeer(startPeer);
+      const onOnline = () => { if (!destroyed && (!mqtt || !mqtt.isOpen())) connectBroker(brokerIdx); };
+      const onVis = () => { if (!destroyed && document.visibilityState === 'visible' && (!mqtt || !mqtt.isOpen())) connectBroker(brokerIdx); };
+      window.addEventListener('online', onOnline);
+      document.addEventListener('visibilitychange', onVis);
+
+      connectBroker(0);
 
       return {
+        getBrokerIdx() { return brokerIdx; },
         sendTo(clientId, payload) {
-          const conn = conns.get(clientId);
-          if (conn && conn.open) {
-            try { conn.send(payload); } catch (_) {}
+          if (mqtt && mqtt.isOpen()) {
+            mqtt.publish(`${ROOM_TOPIC_PREFIX}${roomCode}/c/${clientId}`, payload);
           }
           if (bc) {
             try { bc.postMessage({ __from: 'host', target: clientId, payload }); } catch (_) {}
           }
         },
         broadcast(payload) {
-          for (const conn of conns.values()) {
-            if (conn.open) {
-              try { conn.send(payload); } catch (_) {}
-            }
+          if (mqtt && mqtt.isOpen()) {
+            mqtt.publish(broadcastTopic, payload);
           }
           if (bc) {
             try { bc.postMessage({ __from: 'host', target: '*', payload }); } catch (_) {}
           }
+        },
+        destroy() {
+          destroyed = true;
+          clearTimeout(reconnectTimer);
+          window.removeEventListener('online', onOnline);
+          document.removeEventListener('visibilitychange', onVis);
+          try { mqtt && mqtt.close(); } catch (_) {}
+          try { bc && bc.close(); } catch (_) {}
         }
       };
     }
 
-    function createClientTransport(roomCode, clientId, onHostPayload, onStatus) {
-      let peer = null;
-      let conn = null;
+    function createClientTransport(roomCode, clientId, initialBrokerIdx, onHostPayload, onStatus) {
+      let mqtt = null;
+      let brokerIdx = initialBrokerIdx || 0;
       let bc = null;
       let connectedViaBc = false;
+      let gotServerReply = false;
       let destroyed = false;
+      let reconnectTimer = null;
+      let altCheckTimer = null;
+      const hostTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/h`;
+      const myTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/c/${clientId}`;
+      const broadcastTopic = `${ROOM_TOPIC_PREFIX}${roomCode}/b`;
 
       try {
         if (typeof BroadcastChannel !== 'undefined') {
-          bc = new BroadcastChannel(PEER_PREFIX + roomCode);
+          bc = new BroadcastChannel(BC_PREFIX + roomCode);
           bc.onmessage = (ev) => {
             const msg = ev.data;
             if (msg && msg.__from === 'host' && (msg.target === '*' || msg.target === clientId)) {
               connectedViaBc = true;
-              onStatus('online');
+              gotServerReply = true;
+              onStatus('online', 'Verbonden');
               onHostPayload(msg.payload);
             }
           };
         }
       } catch (_) {}
 
-      function connectPeer(hasPeer) {
-        if (destroyed || !hasPeer) return;
-        onStatus('connecting');
-        try {
-          peer = new window.Peer(undefined, PEER_CONFIG);
-          peer.on('open', () => {
-            openConn();
-          });
-          peer.on('disconnected', () => {
-            if (!connectedViaBc) onStatus('warn');
-            setTimeout(() => {
-              if (!destroyed && peer && !peer.destroyed) {
-                try { peer.reconnect(); } catch (_) {}
-              }
-            }, 2200);
-          });
-          peer.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
-        } catch (_) {}
-      }
+      function connectBroker(idx) {
+        if (destroyed) return;
+        if (location.protocol === 'file:') {
+          onHostPayload({ type: '__CONNECTED__' });
+          return;
+        }
+        clearTimeout(reconnectTimer);
+        clearTimeout(altCheckTimer);
+        brokerIdx = idx % MQTT_BROKERS.length;
+        const br = MQTT_BROKERS[brokerIdx];
+        onStatus('connecting', `Verbinden (${br.name})…`);
+        if (mqtt) { try { mqtt.close(); } catch (_) {} }
 
-      function openConn() {
-        if (destroyed || !peer || peer.destroyed) return;
-        try {
-          conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
-          conn.on('open', () => {
-            onStatus('online');
+        mqtt = MiniMQTT.connect(br.url, {
+          topics: [myTopic, broadcastTopic],
+          onReady() {
+            onStatus('connecting', `Koppelen met TV-kamer ${roomCode}…`);
             onHostPayload({ type: '__CONNECTED__' });
-          });
-          conn.on('data', (data) => onHostPayload(data));
-          conn.on('close', () => {
-            if (!connectedViaBc) onStatus('warn');
-            setTimeout(() => { if (!destroyed) openConn(); }, 2500);
-          });
-          conn.on('error', () => { if (!connectedViaBc) onStatus('warn'); });
-        } catch (_) {}
+            if (!gotServerReply) {
+              altCheckTimer = setTimeout(() => {
+                if (!destroyed && !gotServerReply && !connectedViaBc) {
+                  if (brokerIdx === (initialBrokerIdx || 0) && MQTT_BROKERS.length > 1) {
+                    connectBroker((brokerIdx + 1) % MQTT_BROKERS.length);
+                  } else {
+                    onStatus('warn', `TV-kamer ${roomCode} reageert nog niet — tik op 🔄.`);
+                  }
+                }
+              }, 4500);
+            }
+          },
+          onMessage(_topic, payloadStr) {
+            try {
+              const data = JSON.parse(payloadStr);
+              if (!data) return;
+              if (data.type === 'PONG') return;
+              gotServerReply = true;
+              clearTimeout(altCheckTimer);
+              onStatus('online', 'Verbonden met TV');
+              onHostPayload(data);
+            } catch (_) {}
+          },
+          onError() {
+            if (!connectedViaBc) onStatus('warn', `Serverfout (${br.name}) — overschakelen…`);
+          },
+          onClose(wasConnected) {
+            if (destroyed) return;
+            if (!connectedViaBc) onStatus('warn', 'Verbinding verbroken — herverbinden…');
+            clearTimeout(reconnectTimer);
+            const nextIdx = (wasConnected && gotServerReply) ? brokerIdx : (brokerIdx + 1) % MQTT_BROKERS.length;
+            reconnectTimer = setTimeout(() => {
+              if (!destroyed && document.visibilityState !== 'hidden') connectBroker(nextIdx);
+            }, wasConnected ? 900 : 350);
+          }
+        });
       }
 
-      // Auto-reconnect when waking phone back up 30 min later!
+      // Auto-reconnect when waking phone back up 30 min later or switching WiFi/4G!
       const handleWake = () => {
         if (destroyed || document.visibilityState !== 'visible') return;
-        if (conn && conn.open) {
+        if (bc) onHostPayload({ type: '__CONNECTED__' });
+        if (location.protocol === 'file:') return;
+        if (!mqtt || !mqtt.isOpen()) {
+          connectBroker(brokerIdx);
+        } else {
           onHostPayload({ type: '__CONNECTED__' });
-        } else if (peer && !peer.destroyed) {
-          if (peer.disconnected) {
-            try { peer.reconnect(); } catch (_) {}
-          }
-          openConn();
         }
       };
-      document.addEventListener('visibilitychange', handleWake);
-      window.addEventListener('focus', handleWake);
+      const handlePageShow = (ev) => { if (ev && ev.persisted) handleWake(); };
+      const handleOnline = () => { if (!destroyed) connectBroker(brokerIdx); };
 
-      waitForPeer(connectPeer);
+      document.addEventListener('visibilitychange', handleWake);
+      window.addEventListener('pageshow', handlePageShow);
+      window.addEventListener('focus', handleWake);
+      window.addEventListener('online', handleOnline);
+
+      connectBroker(brokerIdx);
 
       return {
         send(payload) {
-          if (conn && conn.open) {
-            try { conn.send({ clientId, payload }); } catch (_) {}
+          if (mqtt && mqtt.isOpen()) {
+            mqtt.publish(hostTopic, { clientId, payload });
           }
           if (bc) {
             try { bc.postMessage({ __from: 'client', clientId, payload }); } catch (_) {}
           }
         },
+        forceReconnect() {
+          gotServerReply = false;
+          connectBroker(brokerIdx);
+        },
         destroy() {
           destroyed = true;
+          clearTimeout(reconnectTimer);
+          clearTimeout(altCheckTimer);
           document.removeEventListener('visibilitychange', handleWake);
+          window.removeEventListener('pageshow', handlePageShow);
           window.removeEventListener('focus', handleWake);
-          try { conn && conn.close(); } catch (_) {}
-          try { peer && peer.destroy(); } catch (_) {}
+          window.removeEventListener('online', handleOnline);
+          try { mqtt && mqtt.close(); } catch (_) {}
           try { bc && bc.close(); } catch (_) {}
         }
       };
@@ -2529,9 +2790,11 @@
 
       Fireworks.setIntensity(state.settings.fireworksLevel);
 
+      let activeBrokerIdx = 0;
       function getJoinUrl() {
         const base = location.href.split('?')[0].split('#')[0];
-        return `${base}?room=${encodeURIComponent(state.roomCode)}`;
+        const bParam = activeBrokerIdx > 0 ? `&b=${activeBrokerIdx}` : '';
+        return `${base}?room=${encodeURIComponent(state.roomCode)}${bParam}`;
       }
 
       function renderQRs() {
@@ -2779,6 +3042,12 @@
           const dot = document.getElementById('tvConnDot');
           dot.className = 'dot ' + (status === 'online' ? 'ok' : status === 'warn' ? 'warn' : status === 'local' ? 'ok' : 'warn');
           document.getElementById('tvConnText').textContent = label;
+        },
+        (newBrokerIdx) => {
+          if (newBrokerIdx !== activeBrokerIdx) {
+            activeBrokerIdx = newBrokerIdx;
+            renderQRs();
+          }
         }
       );
 
@@ -3324,7 +3593,7 @@
     /* =====================================================================
        MOBILE PLAYER CONTROLLER
     ===================================================================== */
-    function initMobilePlayer(initialRoom) {
+    function initMobilePlayer(initialRoom, initialBrokerIdx = 0) {
       document.getElementById('playerRoot').classList.remove('hidden');
       Fireworks.setIntensity('low');
 
@@ -3398,6 +3667,7 @@
         clientNet = createClientTransport(
           roomCode,
           playerId,
+          initialBrokerIdx,
           (payload) => {
             if (!payload) return;
             if (payload.type === '__CONNECTED__') {
@@ -3419,9 +3689,11 @@
               renderPlayer();
             }
           },
-          (status) => {
+          (status, label) => {
             const dot = document.getElementById('pConnDot');
             dot.className = 'dot ' + (status === 'online' ? 'ok' : status === 'warn' ? 'warn' : 'warn');
+            const waitNote = document.getElementById('pWaitStatusText');
+            if (waitNote && label) waitNote.textContent = label;
           }
         );
 
@@ -3439,7 +3711,7 @@
             <div style="text-align:center;padding:18px 6px;">
               <div style="font-size:36px;margin-bottom:8px;">📡</div>
               <div style="font-weight:800;font-size:17px;">Verbinden met TV kamer ${escapeHtml(roomCode)}…</div>
-              <p style="color:var(--muted);font-size:13px;margin-top:6px;">Zorg dat het TV-bord openstaat met dezelfde kamercode.</p>
+              <p id="pWaitStatusText" style="color:var(--muted);font-size:13px;margin-top:6px;">Zorg dat het TV-bord openstaat met dezelfde kamercode.</p>
             </div>`;
           return;
         }
@@ -3612,6 +3884,11 @@
         btn.onclick = () => sendFirework(btn.dataset.quickToast);
       });
 
+      // Manual reconnect button on mobile
+      document.getElementById('pReconnectBtn').onclick = () => {
+        if (clientNet) clientNet.forceReconnect();
+      };
+
       // Host Remote on mobile
       document.getElementById('pHostToggleBtn').onclick = () => {
         document.getElementById('pHostRemoteBar').classList.toggle('hidden');
@@ -3647,12 +3924,17 @@
     /* =====================================================================
        BOOT ROUTER: ?room=XXXX => Mobile Player, anders => TV Host
     ===================================================================== */
+    if (typeof window !== 'undefined') {
+      window.__WoordVuurwerkTestExports = { MiniMQTT };
+    }
+
     (function boot() {
       const params = new URLSearchParams(location.search);
       const room = params.get('room');
       const mode = params.get('mode');
+      const brokerIdx = Number(params.get('b') || '0') || 0;
       if (room || mode === 'player') {
-        initMobilePlayer(room || '');
+        initMobilePlayer(room || '', brokerIdx);
       } else {
         initTVHost();
       }
